@@ -46,16 +46,29 @@ final class WhisperInput implements Listening {
     private static final int RATE = 16000;
     private static final int FRAME = 320;            // 20 ms
     private static final int SPEECH_FRAMES = 4;      // 80 ms above the noise to count as speech
+    /** With the voice model: 200 ms of speech to count (a cough or a click is shorter). */
+    private static final int SPEECH_FRAMES_VAD = 10;
     private static final int END_SILENCE = 40;       // 800 ms of quiet ends it
-    /** More quiet allowed after a word a sentence does not end on ("und", "auf"). */
-    private static final int THINKING = 40;          // 800 ms more
+    /**
+     * More quiet allowed after a word a sentence does not end on ("und", "auf") or a sound
+     * of thinking ("äh"): 2.2 s in all, as one takes for a breath and the next words.
+     */
+    private static final int THINKING = 70;          // 1.4 s more
     /** Words a sentence goes on after: a pause there is for thinking, not the end. */
     private static final java.util.regex.Pattern OPEN_END = java.util.regex.Pattern.compile(
-            "(?iu)\\b(und|oder|aber|auf|in|im|mit|für|von|vom|zu|zum|zur|nach|bei|am|um"
+            "(?iu)(\\b(und|oder|aber|auf|in|im|mit|für|von|vom|zu|zum|zur|nach|bei|am|um"
             + "|der|die|das|den|dem|des|ein|eine|einen|einem|dass|weil|wenn|ob|wie|also|bis"
-            + "|and|or|but|to|for|of|with|the|a|at|in)[\\s.,…]*$");
+            + "|äh|ähm|öhm|ehm|hm|hmm|so|and|or|but|to|for|of|with|the|a|at|uh|uhm|like)"
+            + "[\\s.…]*|,\\s*|…\\s*)$");
+    /**
+     * Without the voice model, a steady noise can pass for a voice: once the words read
+     * so far stay the same this long while "speaking" goes on, the question is over.
+     */
+    private static final long WORDS_STILL_MS = 2500;
     /** What has been read of the recording so far (live), for the end above. */
     private volatile String mSoFar = "";
+    /** When the words so far last changed (elapsedRealtime). */
+    private volatile long mSoFarChanged;
     private static final int MAX_FRAMES = 15 * 50;  // 15 s at most
     private static final int PARTIAL_EVERY = 60;     // a live transcript every 1.2 s
     private static final long PARTIAL_TOO_SLOW = 2500;
@@ -137,8 +150,23 @@ final class WhisperInput implements Listening {
 
     /** The recording (16-bit PCM) as text, from the tablet's own model or the server. */
     private String transcribePcm(byte[] pcm) throws IOException {
-        return local(mContext) ? LocalSpeech.transcribe(mContext, pcm, 0)
-                : transcribe(wav(pcm));
+        if (local(mContext)) {
+            return LocalSpeech.transcribe(mContext, pcm, 0);
+        }
+        final byte[] wav = wav(pcm);
+        try {
+            return transcribe(wav);
+        } catch (java.net.ConnectException | java.net.SocketTimeoutException e) {
+            // A Wi-Fi that drops out for a moment: once more before giving up. Only when
+            // the connection itself failed; a slow answer is not asked twice.
+            if (e instanceof java.net.SocketTimeoutException
+                    && !String.valueOf(e.getMessage()).contains("connect")) {
+                throw e;
+            }
+            Log.i(TAG, "whisper: no connection, once more");
+            Net.await(mContext, Net.RECONNECT_MS);
+            return transcribe(wav);
+        }
     }
 
     @Override
@@ -266,8 +294,12 @@ final class WhisperInput implements Listening {
         int blips = 0;
         int nextPartial = 0;
         final Segments segments = local(mContext) ? new Segments(g) : null;
+        // The voice model where the build has it: speech, not loudness, opens and ends.
+        final SpeechDetector vad = SpeechDetector.create(mContext);
+        final int speechFrames = vad != null ? SPEECH_FRAMES_VAD : SPEECH_FRAMES;
         mFromWake = handoff != null;
         mSoFar = "";
+        mSoFarChanged = android.os.SystemClock.elapsedRealtime();
         // In a follow-up a short "ja" or "nein" is an answer, not a click.
         final int minVoiced = quietLimit < 8 * 50 ? 6 : MIN_VOICED;
         mLiveFor = g;
@@ -304,13 +336,14 @@ final class WhisperInput implements Listening {
                 final float threshold = Math.max(floor + 12f, 38f);
                 final float level = (db - floor) / 3f - 2f;
                 post(g, () -> mCallback.onLevel(level));
-                if (db > threshold && frames > ignoreUntil) {
+                final boolean voice = vad != null ? vad.accept(frame, n) : db > threshold;
+                if (voice && frames > ignoreUntil) {
                     loud++;
                     quiet = 0;
                     if (speech) {
                         voiced++;
                     }
-                    if (loud >= SPEECH_FRAMES && !speech) {
+                    if (loud >= speechFrames && !speech) {
                         speech = true;
                         nextPartial = frames + PARTIAL_EVERY;
                     }
@@ -319,6 +352,13 @@ final class WhisperInput implements Listening {
                     if (speech) {
                         quiet++;
                     }
+                }
+                // Loudness only: the words have not moved for a while, so it is noise now.
+                if (vad == null && speech && voiced > 100 && !mSoFar.isEmpty()
+                        && android.os.SystemClock.elapsedRealtime() - mSoFarChanged
+                        > WORDS_STILL_MS) {
+                    Log.i(TAG, "the words stopped coming; the rest is noise");
+                    break;
                 }
                 if (speech && quiet >= END_SILENCE) {
                     if (voiced >= minVoiced) {
@@ -343,7 +383,7 @@ final class WhisperInput implements Listening {
                     final int length = pcm.size() - segments.cut;
                     if (speech && LocalSpeech.ready() && !segments.busy()
                             && ((quiet >= SEGMENT_PAUSE && length >= SEGMENT_MIN)
-                                    || (length >= SEGMENT_MAX && db <= threshold))) {
+                                    || (length >= SEGMENT_MAX && !voice))) {
                         segments.read(pcm.toByteArray());
                     }
                 } else if (speech && frames >= nextPartial && !mPartialBusy && !sPartialSlow) {
@@ -372,6 +412,9 @@ final class WhisperInput implements Listening {
                 }
             }
         } finally {
+            if (vad != null) {
+                vad.release();
+            }
             if (record != null) {
                 try {
                     record.stop();
@@ -394,7 +437,8 @@ final class WhisperInput implements Listening {
         }
         Log.i(TAG, "recording ended after " + frames * 20 + " ms: speech " + speech
                 + ", voice " + voiced * 20 + " ms, blips " + blips + ", floor " + (int) floor
-                + " dB" + (handoff != null ? ", from the wake word" : ""));
+                + " dB" + (vad != null ? ", voice model" : "")
+                + (handoff != null ? ", from the wake word" : ""));
         if (!current(g)) {
             return;
         }
@@ -465,6 +509,9 @@ final class WhisperInput implements Listening {
                         mTexts.add(text);
                     }
                     final String shown = clean(join(""));
+                    if (!shown.equals(mSoFar)) {
+                        mSoFarChanged = android.os.SystemClock.elapsedRealtime();
+                    }
                     mSoFar = shown;
                     mMain.post(() -> {
                         if (mLiveFor == mFor && current(mFor)) {
@@ -588,6 +635,9 @@ final class WhisperInput implements Listening {
             final long started = android.os.SystemClock.elapsedRealtime();
             try {
                 final String text = clean(transcribePcm(pcm));
+                if (!text.equals(mSoFar)) {
+                    mSoFarChanged = android.os.SystemClock.elapsedRealtime();
+                }
                 mSoFar = text;
                 final long took = android.os.SystemClock.elapsedRealtime() - started;
                 Log.d(TAG, "live transcript: " + took + " ms for " + pcm.length / 32
@@ -677,7 +727,7 @@ final class WhisperInput implements Listening {
         final HttpURLConnection c = (HttpURLConnection) new URL(
                 LlmClient.endpoint(base, "/audio/transcriptions")).openConnection();
         try {
-            c.setConnectTimeout(6000);
+            c.setConnectTimeout(3000);
             c.setReadTimeout(30000);
             c.setDoOutput(true);
             c.setRequestMethod("POST");
@@ -691,6 +741,13 @@ final class WhisperInput implements Listening {
                 field(out, boundary, "language", Locale.getDefault().getLanguage());
                 field(out, boundary, "response_format", "json");
                 field(out, boundary, "temperature", "0");
+                // A short natural sentence in the style of a question to an assistant:
+                // Whisper then writes in that style, with its punctuation and the name.
+                field(out, boundary, "prompt", "de".equals(Locale.getDefault().getLanguage())
+                        ? "Hey ON-FireAI, wie wird das Wetter morgen? Stell einen Timer auf"
+                                + " zehn Minuten."
+                        : "Hey ON-FireAI, what's the weather tomorrow? Set a timer for ten"
+                                + " minutes.");
                 out.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\";"
                         + " filename=\"speech.wav\"\r\nContent-Type: audio/wav\r\n\r\n")
                         .getBytes(StandardCharsets.UTF_8));

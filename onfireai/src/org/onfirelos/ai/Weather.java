@@ -48,15 +48,18 @@ final class Weather {
                 return new Tools.Result("error: place not found: " + where, null);
             }
             final int n = Math.max(1, Math.min(7, days <= 0 ? 3 : days));
-            // The card shows five days whatever the model asked for.
-            final int fetch = Math.max(n, 5);
+            // The card shows the week whatever the model asked for.
+            final int fetch = 7;
             final JSONObject json = new JSONObject(get(String.format(Locale.ROOT,
                     "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
                             + "&current=temperature_2m,apparent_temperature,weather_code,"
-                            + "wind_speed_10m,wind_gusts_10m,relative_humidity_2m,is_day"
+                            + "wind_speed_10m,wind_gusts_10m,wind_direction_10m,"
+                            + "relative_humidity_2m,is_day"
+                            + "&hourly=temperature_2m,weather_code,precipitation_probability,"
+                            + "is_day&forecast_hours=25"
                             + "&daily=weather_code,temperature_2m_max,temperature_2m_min,"
                             + "precipitation_probability_max,precipitation_sum,sunrise,sunset,"
-                            + "wind_gusts_10m_max"
+                            + "wind_gusts_10m_max,uv_index_max"
                             + "&timezone=auto&forecast_days=%d", point[0], point[1], fetch)));
             final StringBuilder out = new StringBuilder(name).append(": ");
             final JSONObject now = json.optJSONObject("current");
@@ -129,26 +132,80 @@ final class Weather {
                     + " WARNING.\n"
                     : "To say: the days asked about, each with sky, high and low, in a few short"
                     + " sentences; a warning first if there is one.\n");
+            final JSONObject card = card(name, now, daily, json.optJSONObject("hourly"));
+            if (card != null && !warnings.isEmpty()) {
+                // On the card too, in the user's words, as a coloured band.
+                final JSONArray bands = new JSONArray();
+                for (String[] w : Warnings.spoken(context, point[0], point[1])) {
+                    final String[] key = w[0].split(":");
+                    bands.put(new JSONObject().put("text", w[1]).put("level",
+                            key.length > 2 && key[0].equals("at") ? Integer.parseInt(key[2]) : 2));
+                }
+                card.put("warnings", bands);
+            }
             return new Tools.Result(out.toString(), context.getString(R.string.chip_weather, name),
-                    card(name, now, daily));
+                    card);
         } catch (Exception e) {
             return new Tools.Result("error: weather unavailable (" + e.getMessage() + ")", null);
         }
     }
 
-    /** The answer card: now large, then the next days with their symbols. */
-    private static JSONObject card(String place, JSONObject now, JSONObject daily) {
+    /**
+     * The answer card: now large with its details, the next hours, then the week with its
+     * symbols.
+     */
+    private static JSONObject card(String place, JSONObject now, JSONObject daily,
+            JSONObject hourly) {
         try {
             final JSONObject card = new JSONObject().put("type", "weather").put("place", place);
             if (now != null) {
                 card.put("now", round(now.optDouble("temperature_2m")))
                         .put("feels", round(now.optDouble("apparent_temperature")))
                         .put("code", now.optInt("weather_code"))
-                        .put("day", now.optInt("is_day", 1) == 1);
+                        .put("day", now.optInt("is_day", 1) == 1)
+                        .put("wind", round(now.optDouble("wind_speed_10m")))
+                        .put("gusts", round(now.optDouble("wind_gusts_10m")))
+                        .put("dir", now.optInt("wind_direction_10m", -1))
+                        .put("humidity", now.optInt("relative_humidity_2m"));
+            }
+            if (daily != null) {
+                final JSONArray uv = daily.optJSONArray("uv_index_max");
+                final JSONArray rise = daily.optJSONArray("sunrise");
+                final JSONArray set = daily.optJSONArray("sunset");
+                final JSONArray mm = daily.optJSONArray("precipitation_sum");
+                if (uv != null) {
+                    card.put("uv", round(uv.optDouble(0)));
+                }
+                if (rise != null && set != null && rise.optString(0).length() >= 16
+                        && set.optString(0).length() >= 16) {
+                    card.put("sunrise", rise.optString(0).substring(11, 16))
+                            .put("sunset", set.optString(0).substring(11, 16));
+                }
+                if (mm != null) {
+                    card.put("mm", mm.optDouble(0));
+                }
+            }
+            // The next hours from the current one on, every hour.
+            final JSONArray times = hourly == null ? null : hourly.optJSONArray("time");
+            if (times != null) {
+                final JSONArray hours = new JSONArray();
+                for (int i = 0; i < times.length() && hours.length() < 24; i++) {
+                    final String t = times.optString(i);
+                    if (t.length() < 13) {
+                        continue;
+                    }
+                    hours.put(new JSONObject().put("hour", Integer.parseInt(t.substring(11, 13)))
+                            .put("code", hourly.optJSONArray("weather_code").optInt(i))
+                            .put("temp", round(hourly.optJSONArray("temperature_2m").optDouble(i)))
+                            .put("rain", hourly.optJSONArray("precipitation_probability")
+                                    .optInt(i))
+                            .put("day", hourly.optJSONArray("is_day").optInt(i, 1) == 1));
+                }
+                card.put("hours", hours);
             }
             final JSONArray days = new JSONArray();
             final JSONArray dates = daily == null ? null : daily.optJSONArray("time");
-            for (int i = 0; dates != null && i < Math.min(5, dates.length()); i++) {
+            for (int i = 0; dates != null && i < Math.min(7, dates.length()); i++) {
                 days.put(new JSONObject().put("date", dates.optString(i))
                         .put("code", daily.optJSONArray("weather_code").optInt(i))
                         .put("max", round(daily.optJSONArray("temperature_2m_max").optDouble(i)))
@@ -167,7 +224,7 @@ final class Weather {
     }
 
     /** Coordinates of a place, remembered once found. Returns its name or null. */
-    private static String locate(Context context, String place, double[] point) throws Exception {
+    static String locate(Context context, String place, double[] point) throws Exception {
         final SharedPreferences cache = context.getSharedPreferences("geo", Context.MODE_PRIVATE);
         final String key = place.toLowerCase(Locale.ROOT);
         final String hit = cache.getString(key, null);
@@ -193,7 +250,7 @@ final class Weather {
         return name;
     }
 
-    private static String get(String address) throws Exception {
+    static String get(String address) throws Exception {
         final HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
         c.setConnectTimeout(6000);
         c.setReadTimeout(10000);

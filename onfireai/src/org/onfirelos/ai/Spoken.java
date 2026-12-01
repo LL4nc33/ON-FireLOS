@@ -41,9 +41,22 @@ final class Spoken {
     static String say(String text) {
         final boolean german = german(text);
         String t = text;
+        // Emoji are not read out ("heißes Getränk").
+        t = t.replaceAll("[\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{27BF}\\x{FE0F}\\x{200D}]", "");
         // Square brackets are not said at all; round ones are a pause.
         t = t.replace("[", "").replace("]", "");
         t = t.replaceAll("\\s*\\(([^()]{1,80})\\)", ", $1,");
+        // "2026-12-24" is a date, not a range: written out before the dashes are read.
+        t = replace(t, ISO_DATE, m -> {
+            final int month = Integer.parseInt(m.group(2));
+            if (month < 1 || month > 12) {
+                return m.group();
+            }
+            return german ? Integer.parseInt(m.group(3)) + ". " + MONTHS_DE[month - 1] + " "
+                    + m.group(1)
+                    : MONTHS_EN[month - 1] + " " + Integer.parseInt(m.group(3)) + ", "
+                    + m.group(1);
+        });
         // Minus before a number, a range between two.
         t = t.replaceAll("(^|[\\s(,])[-−](\\d)", "$1" + (german ? "minus " : "minus ") + "$2");
         t = t.replaceAll("(\\d)\\s*[–-]\\s*(\\d)", "$1 " + (german ? "bis" : "to") + " $2");
@@ -75,6 +88,7 @@ final class Spoken {
                     .replaceAll("\\be\\.g\\.", "for example")
                     .replaceAll("\\bapprox\\.", "about");
         }
+        t = numbers(t, german);
         // What the replacing left: doubled commas, a comma before the end.
         return t.replaceAll("\\s*,\\s*,", ",").replaceAll(",\\s*([.!?])", "$1")
                 .replaceAll(",\\s*$", "").replaceAll("\\s+", " ").trim();
@@ -114,6 +128,139 @@ final class Spoken {
                     + (cents == null || "00".equals(cents) ? ""
                     : " " + (cents.startsWith("0") ? cents.substring(1) : cents));
             m.appendReplacement(out, Matcher.quoteReplacement(said));
+        }
+        m.appendTail(out);
+        return out.toString();
+    }
+
+    // ---------------------------------------------------------------- numbers as words
+
+    private static final String[] MONTHS_DE = {"Januar", "Februar", "März", "April", "Mai",
+            "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"};
+    private static final String[] MONTHS_EN = {"January", "February", "March", "April", "May",
+            "June", "July", "August", "September", "October", "November", "December"};
+    private static final String MONTH_DE = "(Jan(?:uar)?|Feb(?:ruar)?|März|Mär|Apr(?:il)?|Mai"
+            + "|Juni?|Juli?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Okt(?:ober)?|Nov(?:ember)?"
+            + "|Dez(?:ember)?)";
+    private static final Pattern ISO_DATE = Pattern.compile(
+            "\\b(\\d{4})-(\\d{2})-(\\d{2})\\b");
+    private static final Pattern DE_DATE = Pattern.compile(
+            "\\b(\\d{1,2})\\.(\\d{1,2})\\.(\\d{4})?(?![\\d.])");
+    private static final Pattern ORDINAL_MONTH = Pattern.compile(
+            "(?i)(\\b(?:am|vom|zum|bis zum|seit dem|ab dem|den|dem|der|die|das)\\s+)?\\b"
+            + "(\\d{1,2})\\.\\s+"
+            + MONTH_DE + "\\b");
+    private static final Pattern TIME = Pattern.compile("\\b(\\d{1,2}):(\\d{2})\\b(\\s*Uhr)?");
+    private static final Pattern VERSION = Pattern.compile("\\b(\\d+)\\.(\\d+)\\.(\\d+)\\b");
+    private static final Pattern NUMBER = Pattern.compile(
+            "(?<![\\p{L}\\d])(\\d+)(?:([.,])(\\d+))?(?![\\d\\p{L}])");
+    private static final Pattern ONE_BEFORE_NOUN = Pattern.compile(
+            "(?<![\\d.,])\\b1 (\\p{Lu}\\p{L}*)");
+
+    /**
+     * Every number as words: dates and times first (their dots and colons mean something),
+     * then percent, thousands, decimals, years and the rest.
+     */
+    static String numbers(String text, boolean german) {
+        String t = text;
+        if (german) {
+            // "1.12.2026" as "1. Dezember 2026".
+            t = replace(t, DE_DATE, m -> {
+                final int month = Integer.parseInt(m.group(2));
+                final int day = Integer.parseInt(m.group(1));
+                if (month < 1 || month > 12 || day < 1 || day > 31) {
+                    return m.group();
+                }
+                return day + ". " + MONTHS_DE[month - 1]
+                        + (m.group(3) != null ? " " + m.group(3) : "");
+            });
+            // "am 3. Dezember" as "am dritten Dezember", "der 3. Dezember" as "der dritte
+            // Dezember", a bare "3. Dezember" as "dritter Dezember".
+            t = replace(t, ORDINAL_MONTH, m -> {
+                final int day = Integer.parseInt(m.group(2));
+                if (day < 1 || day > 31) {
+                    return m.group();
+                }
+                final String lead = m.group(1) == null ? "" : m.group(1);
+                final String ending = lead.isEmpty() ? "er "
+                        : lead.trim().matches("(?i)der|die|das") ? "e " : "en ";
+                return lead + NumberWords.ordinalStem(day) + ending + m.group(3);
+            });
+        }
+        // Times: "14:30" as "vierzehn Uhr dreißig", "9:00" as "neun Uhr".
+        t = replace(t, TIME, m -> {
+            final int h = Integer.parseInt(m.group(1));
+            final int min = Integer.parseInt(m.group(2));
+            if (h > 24 || min > 59) {
+                return m.group();
+            }
+            if (german) {
+                return NumberWords.cardinal(h, true).replace("eins", "ein") + " Uhr"
+                        + (min == 0 ? "" : " " + NumberWords.cardinal(min, true));
+            }
+            return NumberWords.cardinal(h, false) + (min == 0 ? " o'clock"
+                    : min < 10 ? " oh " + NumberWords.cardinal(min, false)
+                    : " " + NumberWords.cardinal(min, false));
+        });
+        // "1 Grad", "1 Stunde": "ein Grad", "eine Stunde", not "eins". Most nouns ending
+        // in -e are feminine; close enough to sound right far more often than "eins".
+        if (german) {
+            t = replace(t, ONE_BEFORE_NOUN, m -> (m.group(1).endsWith("e") ? "eine " : "ein ")
+                    + m.group(1));
+        }
+        // Versions: "1.2.3" as "1 Punkt 2 Punkt 3".
+        t = replace(t, VERSION, m -> m.group(1) + (german ? " Punkt " : " point ") + m.group(2)
+                + (german ? " Punkt " : " point ") + m.group(3));
+        t = t.replaceAll("(\\d)\\s*%", german ? "$1 Prozent" : "$1 percent");
+        final String said = t;
+        return replace(said, NUMBER, m -> number(m.group(1), m.group(2), m.group(3), german,
+                said, m.start(), m.end()));
+    }
+
+    /** One number as written: whole part, separator and the digits after it (or nulls). */
+    private static String number(String whole, String sep, String part, boolean german,
+                                 String text, int start, int end) {
+        if (sep != null) {
+            // Thousands: "1.200" in German, "1,200" in English (three digits after).
+            final boolean thousands = part.length() == 3 && whole.length() <= 3
+                    && (german ? sep.equals(".") : sep.equals(","));
+            if (thousands) {
+                return NumberWords.cardinal(Long.parseLong(whole + part), german);
+            }
+            // A decimal: "3,5" / "3.5".
+            if (german ? sep.equals(",") : sep.equals(".")) {
+                return NumberWords.cardinal(Long.parseLong(whole), german)
+                        + (german ? " Komma " : " point ") + NumberWords.digits(part, german);
+            }
+            // Anything else ("3.5" in German, "3,5" in English): both halves on their own.
+            return word(whole, german, text, start) + (sep.equals(",") ? ", " : ". ")
+                    + word(part, german, text, end);
+        }
+        return word(whole, german, text, start);
+    }
+
+    private static String word(String digits, boolean german, String text, int at) {
+        // A code, a phone number: digit by digit.
+        if (digits.length() > 6 || (digits.length() > 1 && digits.startsWith("0"))) {
+            return NumberWords.digits(digits, german);
+        }
+        final int n = Integer.parseInt(digits);
+        // A year where one would say one: "1998", "im Jahr 2025".
+        if (digits.length() == 4 && n >= 1100 && n < 2100) {
+            return NumberWords.year(n, german);
+        }
+        return NumberWords.cardinal(n, german);
+    }
+
+    private interface Said {
+        String of(Matcher m);
+    }
+
+    private static String replace(String t, Pattern p, Said said) {
+        final Matcher m = p.matcher(t);
+        final StringBuffer out = new StringBuffer();
+        while (m.find()) {
+            m.appendReplacement(out, Matcher.quoteReplacement(said.of(m)));
         }
         m.appendTail(out);
         return out.toString();

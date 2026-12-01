@@ -41,6 +41,7 @@ public class BootReceiver extends BroadcastReceiver {
             () -> Wakeup.scheduleAll(context),
             () -> Wakeup.restore(context),
             () -> Sounds.restore(context),
+            () -> Proactive.schedule(context),
             () -> Ambient.becomeDefault(context),
         };
         for (Runnable step : steps) {

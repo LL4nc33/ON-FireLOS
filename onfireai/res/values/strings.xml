@@ -267,6 +267,45 @@
     <string name="list_shopping">Shopping list</string>
     <string name="list_todo">To do</string>
     <string name="card_list_empty">Empty</string>
+    <string name="card_now">Now</string>
+    <string name="step_info">Putting the card together…</string>
+    <string name="card_wind">Wind</string>
+    <string name="card_humidity">Humidity</string>
+    <string name="card_uv">UV index</string>
+    <string name="card_sun">Sun</string>
+    <string-array name="weather_words">
+        <item>Clear</item>
+        <item>Mostly clear</item>
+        <item>Partly cloudy</item>
+        <item>Overcast</item>
+        <item>Fog</item>
+        <item>Drizzle</item>
+        <item>Rain</item>
+        <item>Snow</item>
+        <item>Rain showers</item>
+        <item>Snow showers</item>
+        <item>Thunderstorm</item>
+    </string-array>
+    <string-array name="compass">
+        <item>N</item>
+        <item>NE</item>
+        <item>E</item>
+        <item>SE</item>
+        <item>S</item>
+        <item>SW</item>
+        <item>W</item>
+        <item>NW</item>
+    </string-array>
+    <string name="card_minutes_ago">%1$d min ago</string>
+    <string name="card_hours_ago">%1$d h ago</string>
+    <string name="card_yesterday">Yesterday</string>
+    <string name="card_sources">Sources</string>
+    <string name="card_volume">Volume</string>
+    <string name="card_brightness">Brightness</string>
+    <string name="card_wifi">Wi-Fi</string>
+    <string name="card_bluetooth">Bluetooth</string>
+    <string name="card_dnd">Do not disturb</string>
+    <string name="card_dark">Dark mode</string>
     <string name="step_list_add">Putting it on the list…</string>
     <string name="step_list_show">Looking at the list…</string>
     <string name="step_list_check">Ticking it off…</string>
@@ -435,4 +474,38 @@
     <string name="step_holidays">Looking at the holidays…</string>
     <string name="step_images">Finding pictures…</string>
     <string name="skills_error_other">Could not save: %1$s</string>
+    <string name="fast_abilities">I look things up for you and answer from the web, tell you the weather, the news and the next holidays, work out sums and exchange rates, set timers, alarms and reminders, keep your lists, play music, the radio and videos, show pictures, and work apps and the browser for you. You can also teach me your own skills in the settings.</string>
+    <!-- Said by itself (Proactive) -->
+    <string name="section_tell">Speaks up by itself</string>
+    <string name="pref_tell_events">Appointments</string>
+    <string name="pref_tell_events_summary">Says so 15 to 30 minutes before an appointment in the calendar begins</string>
+    <string name="pref_tell_warnings">Weather warnings</string>
+    <string name="pref_tell_warnings_summary">Says an official warning for your home once, as soon as it is issued (Austria and Germany)</string>
+    <string name="pref_tell_rain">Rain on its way</string>
+    <string name="pref_tell_rain_summary">Says so when it is dry now and rain begins within the next 45 minutes</string>
+    <plurals name="tell_event">
+        <item quantity="one">In one minute: %2$s.</item>
+        <item quantity="other">In %1$d minutes: %2$s.</item>
+    </plurals>
+    <string name="tell_event_untitled">an appointment</string>
+    <string name="tell_rain">It will probably start to rain in about %1$d minutes.</string>
+    <string name="tell_warning">Official weather warning: %1$s%2$s.</string>
+    <string name="tell_warning_until">, until %1$s</string>
+    <string name="tell_warning_at">%1$s warning for %2$s</string>
+    <string-array name="tell_warning_types">
+        <item>bad weather</item>
+        <item>storm</item>
+        <item>rain</item>
+        <item>snow</item>
+        <item>black ice</item>
+        <item>thunderstorms</item>
+        <item>heat</item>
+        <item>cold</item>
+    </string-array>
+    <string-array name="tell_warning_levels">
+        <item></item>
+        <item>Yellow</item>
+        <item>Orange</item>
+        <item>Red</item>
+    </string-array>
 </resources>

@@ -70,6 +70,11 @@ final class Cards {
                 case "videos": return c.videos(card);
                 case "images": return c.images(card);
                 case "calc": return c.calc(card);
+                case "news": return c.news(card);
+                case "sources": return c.sources(card);
+                case "info": return c.info(card);
+                case "level": return c.level(card);
+                case "switch": return c.toggle(card);
                 default: return null;
             }
         } catch (JSONException e) {
@@ -143,23 +148,161 @@ final class Cards {
         return R.drawable.ic_w_rain;
     }
 
+    /** WMO weather codes in the user's words: "Leicht bewölkt", "Regenschauer". */
+    private String words(int code) {
+        final String[] w = mContext.getResources().getStringArray(R.array.weather_words);
+        final int i;
+        if (code == 0) i = 0;
+        else if (code == 1) i = 1;
+        else if (code == 2) i = 2;
+        else if (code == 3) i = 3;
+        else if (code <= 48) i = 4;
+        else if (code <= 57) i = 5;
+        else if (code <= 67) i = 6;
+        else if (code <= 77) i = 7;
+        else if (code <= 82) i = 8;
+        else if (code <= 86) i = 9;
+        else i = 10;
+        return w[i];
+    }
+
+    /** Where the wind comes from, as a compass point: 270° is "W". */
+    private String compass(int degrees) {
+        if (degrees < 0) {
+            return "";
+        }
+        final String[] points = mContext.getResources().getStringArray(R.array.compass);
+        return points[Math.round(degrees / 45f) % 8];
+    }
+
+    /** A small block of a detail: its name quiet above, the value below. */
+    private View detail(String label, String value) {
+        final LinearLayout col = new LinearLayout(mContext);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.addView(text(label, 12, R.color.on_background_quiet));
+        final TextView v = text(value, 16, R.color.on_background);
+        v.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        col.addView(v);
+        return col;
+    }
+
     private View weather(JSONObject card) throws JSONException {
         final LinearLayout p = panel();
         final LinearLayout top = row();
-        top.addView(icon(symbol(card.optInt("code"), card.optBoolean("day", true)), 56));
+        top.addView(icon(symbol(card.optInt("code"), card.optBoolean("day", true)), 64));
         final LinearLayout now = new LinearLayout(mContext);
         now.setOrientation(LinearLayout.VERTICAL);
-        final TextView temp = text(card.optLong("now") + "°", 44, R.color.on_background);
+        final TextView temp = text(card.optLong("now") + "°", 48, R.color.on_background);
         temp.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
         temp.setIncludeFontPadding(false);
         now.addView(temp);
+        now.addView(text(words(card.optInt("code")), 16, R.color.on_background));
         now.addView(text(mContext.getString(R.string.card_feels, card.optLong("feels")) + " · "
                 + card.optString("place"), 14, R.color.on_background_quiet));
-        final LinearLayout.LayoutParams nowLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        final LinearLayout.LayoutParams nowLp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         nowLp.setMarginStart(dp(16));
         top.addView(now, nowLp);
+        // Today's high and low at the right, as on a phone's weather app.
+        final JSONArray week = card.optJSONArray("days");
+        if (week != null && week.length() > 0) {
+            final JSONObject today = week.getJSONObject(0);
+            final TextView range = text("↑ " + today.optLong("max") + "°   ↓ "
+                    + today.optLong("min") + "°", 16, R.color.on_background_quiet);
+            top.addView(range);
+        }
         p.addView(top);
+
+        // Official warnings, as a band in their colour.
+        final JSONArray warnings = card.optJSONArray("warnings");
+        for (int i = 0; warnings != null && i < warnings.length(); i++) {
+            final JSONObject w = warnings.getJSONObject(i);
+            final int level = w.optInt("level", 2);
+            final int color = level >= 3 ? 0xFFD84A3A : level == 2 ? 0xFFF0A64A : 0xFFE8C547;
+            final TextView band = text(w.optString("text"), 15, R.color.on_background);
+            final android.graphics.drawable.GradientDrawable bg =
+                    new android.graphics.drawable.GradientDrawable();
+            bg.setCornerRadius(dp(12));
+            bg.setColor((color & 0x00FFFFFF) | 0x40000000);
+            bg.setStroke(Math.max(1, dp(1)), color);
+            band.setBackground(bg);
+            band.setPadding(dp(14), dp(10), dp(14), dp(10));
+            final LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            bLp.topMargin = dp(14);
+            p.addView(band, bLp);
+        }
+
+        // The details of now: wind, humidity, UV, sun.
+        if (card.has("wind")) {
+            final LinearLayout facts = row();
+            facts.setWeightSum(4);
+            String wind = card.optLong("wind") + " km/h";
+            final String from = compass(card.optInt("dir", -1));
+            if (!from.isEmpty()) {
+                wind += " " + from;
+            }
+            facts.addView(detail(mContext.getString(R.string.card_wind), wind),
+                    new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            facts.addView(detail(mContext.getString(R.string.card_humidity),
+                    card.optInt("humidity") + " %"),
+                    new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            if (card.has("uv")) {
+                facts.addView(detail(mContext.getString(R.string.card_uv),
+                        String.valueOf(card.optLong("uv"))),
+                        new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            }
+            if (card.has("sunrise")) {
+                facts.addView(detail(mContext.getString(R.string.card_sun),
+                        "↑" + card.optString("sunrise") + "  ↓" + card.optString("sunset")),
+                        new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            }
+            final LinearLayout.LayoutParams fLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            fLp.topMargin = dp(16);
+            p.addView(facts, fLp);
+        }
+
+        // The next hours, to swipe through.
+        final JSONArray hours = card.optJSONArray("hours");
+        if (hours != null && hours.length() > 1) {
+            p.addView(divider());
+            final android.widget.HorizontalScrollView scroll =
+                    new android.widget.HorizontalScrollView(mContext);
+            scroll.setHorizontalScrollBarEnabled(false);
+            final LinearLayout strip = row();
+            strip.setGravity(Gravity.TOP);
+            // A line for the rain chance only when some hour has one worth showing.
+            boolean any = false;
+            for (int i = 0; i < hours.length(); i++) {
+                any |= hours.getJSONObject(i).optInt("rain") >= 20;
+            }
+            final boolean wet = any;
+            for (int i = 0; i < hours.length(); i++) {
+                final JSONObject h = hours.getJSONObject(i);
+                final LinearLayout col = new LinearLayout(mContext);
+                col.setOrientation(LinearLayout.VERTICAL);
+                col.setGravity(Gravity.CENTER_HORIZONTAL);
+                final TextView when = text(i == 0 ? mContext.getString(R.string.card_now)
+                        : h.optInt("hour") + "", 13, R.color.on_background_quiet);
+                col.addView(when);
+                final ImageView sym = icon(symbol(h.optInt("code"), h.optBoolean("day", true)),
+                        26);
+                ((LinearLayout.LayoutParams) sym.getLayoutParams()).topMargin = dp(6);
+                col.addView(sym);
+                final TextView t = text(h.optLong("temp") + "°", 15, R.color.on_background);
+                t.setPadding(0, dp(6), 0, 0);
+                col.addView(t);
+                final int rain = h.optInt("rain");
+                if (wet) {
+                    col.addView(text(rain >= 20 ? rain + "%" : " ", 12, R.color.weather_rain));
+                }
+                strip.addView(col, new LinearLayout.LayoutParams(dp(52),
+                        ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
+            scroll.addView(strip);
+            p.addView(scroll);
+        }
 
         final JSONArray days = card.optJSONArray("days");
         if (days != null && days.length() > 1) {
@@ -201,12 +344,23 @@ final class Cards {
                 strip.addView(col, new LinearLayout.LayoutParams(0,
                         ViewGroup.LayoutParams.WRAP_CONTENT, 1));
             }
-            final LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            sLp.topMargin = dp(16);
-            p.addView(strip, sLp);
+            p.addView(divider());
+            p.addView(strip, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         return p;
+    }
+
+    /** A thin line between the parts of a card. */
+    private View divider() {
+        final View line = new View(mContext);
+        line.setBackgroundColor(mContext.getColor(R.color.divider));
+        final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1)));
+        lp.topMargin = dp(14);
+        lp.bottomMargin = dp(14);
+        line.setLayoutParams(lp);
+        return line;
     }
 
     /** The low of a day, quieter than the high. */
@@ -545,7 +699,25 @@ final class Cards {
                 c.setRequestProperty("User-Agent", Images.AGENT);
                 final Bitmap b;
                 try (java.io.InputStream in = c.getInputStream()) {
-                    b = android.graphics.BitmapFactory.decodeStream(in);
+                    // Read whole (at most 10 MB), then decoded no larger than needed: a
+                    // photo from the web can be 4000 pixels wide, too much for this memory.
+                    final java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
+                    final byte[] buf = new byte[16384];
+                    for (int n; (n = in.read(buf)) > 0 && all.size() < 10_000_000; ) {
+                        all.write(buf, 0, n);
+                    }
+                    final byte[] data = all.toByteArray();
+                    final android.graphics.BitmapFactory.Options o =
+                            new android.graphics.BitmapFactory.Options();
+                    o.inJustDecodeBounds = true;
+                    android.graphics.BitmapFactory.decodeByteArray(data, 0, data.length, o);
+                    int sample = 1;
+                    while (Math.max(o.outWidth, o.outHeight) / (sample * 2) >= 1200) {
+                        sample *= 2;
+                    }
+                    o.inJustDecodeBounds = false;
+                    o.inSampleSize = sample;
+                    b = android.graphics.BitmapFactory.decodeByteArray(data, 0, data.length, o);
                 } finally {
                     c.disconnect();
                 }
@@ -707,6 +879,378 @@ final class Cards {
             }
             return list.isEmpty() ? null : list.get(0);
         } catch (SecurityException e) {
+            return null;
+        }
+    }
+
+    // ---------------------------------------------------------------- news
+
+    /** A page in the browser, as a tap on a headline or a source opens it. */
+    private void open(String url) {
+        if (url == null || url.isEmpty()) {
+            return;
+        }
+        try {
+            mContext.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse(url))
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (RuntimeException e) {
+            android.util.Log.w("ONFireAI", "open: " + e);
+        }
+    }
+
+    /** "vor 12 Min.", "vor 3 Std.", "Gestern", else the date. */
+    private String ago(long at) {
+        if (at <= 0) {
+            return "";
+        }
+        final long min = (System.currentTimeMillis() - at) / 60000;
+        if (min < 1) {
+            return mContext.getString(R.string.card_minutes_ago, 1);
+        }
+        if (min < 60) {
+            return mContext.getString(R.string.card_minutes_ago, (int) min);
+        }
+        if (min < 24 * 60) {
+            return mContext.getString(R.string.card_hours_ago, (int) (min / 60));
+        }
+        if (min < 48 * 60) {
+            return mContext.getString(R.string.card_yesterday);
+        }
+        return android.text.format.DateFormat.getMediumDateFormat(mContext)
+                .format(new java.util.Date(at));
+    }
+
+    /** A picture with rounded corners, filled from the web. */
+    private ImageView picture(String url, int w, int h) {
+        final ImageView v = new ImageView(mContext);
+        v.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        v.setBackgroundColor(mContext.getColor(R.color.divider));
+        v.setClipToOutline(true);
+        v.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(12));
+            }
+        });
+        v.setLayoutParams(new LinearLayout.LayoutParams(w, h));
+        loadPicture(v, url);
+        return v;
+    }
+
+    /** The headlines of the feed: each with its age and, where the feed has one, a picture. */
+    private View news(JSONObject card) throws JSONException {
+        final JSONArray items = card.optJSONArray("items");
+        if (items == null || items.length() == 0) {
+            return null;
+        }
+        final LinearLayout p = panel();
+        final TextView source = text(card.optString("source"), 14, R.color.accent);
+        source.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        p.addView(source);
+        for (int i = 0; i < items.length(); i++) {
+            final JSONObject it = items.getJSONObject(i);
+            if (i > 0) {
+                p.addView(divider());
+            }
+            final LinearLayout r = row();
+            final LinearLayout col = new LinearLayout(mContext);
+            col.setOrientation(LinearLayout.VERTICAL);
+            final TextView title = text(it.optString("title"), 17, R.color.on_background);
+            title.setMaxLines(3);
+            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            col.addView(title);
+            final String when = ago(it.optLong("at"));
+            if (!when.isEmpty()) {
+                final TextView w = text(when, 13, R.color.on_background_quiet);
+                w.setPadding(0, dp(4), 0, 0);
+                col.addView(w);
+            }
+            r.addView(col, new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            final String image = it.optString("image");
+            if (!image.isEmpty()) {
+                final ImageView pic = picture(image, dp(112), dp(72));
+                ((LinearLayout.LayoutParams) pic.getLayoutParams()).setMarginStart(dp(16));
+                r.addView(pic);
+            }
+            final String url = it.optString("url");
+            if (!url.isEmpty()) {
+                r.setOnClickListener(v -> open(url));
+                r.setBackgroundResource(android.R.drawable.list_selector_background);
+            }
+            if (i == 0) {
+                final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                lp.topMargin = dp(12);
+                r.setLayoutParams(lp);
+            }
+            p.addView(r);
+        }
+        return p;
+    }
+
+    // ---------------------------------------------------------------- sources
+
+    /** Where a web answer comes from: the pages side by side, each opens on a tap. */
+    private View sources(JSONObject card) throws JSONException {
+        final JSONArray list = card.optJSONArray("sources");
+        if (list == null || list.length() == 0) {
+            return null;
+        }
+        final LinearLayout outer = new LinearLayout(mContext);
+        outer.setOrientation(LinearLayout.VERTICAL);
+        final LinearLayout.LayoutParams oLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        oLp.topMargin = dp(10);
+        outer.setLayoutParams(oLp);
+        final TextView head = text(mContext.getString(R.string.card_sources), 13,
+                R.color.on_background_quiet);
+        head.setPadding(dp(4), 0, 0, dp(6));
+        outer.addView(head);
+        final android.widget.HorizontalScrollView scroll =
+                new android.widget.HorizontalScrollView(mContext);
+        scroll.setHorizontalScrollBarEnabled(false);
+        final LinearLayout strip = new LinearLayout(mContext);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        final int width = dp(200);
+        for (int i = 0; i < list.length(); i++) {
+            final JSONObject s = list.getJSONObject(i);
+            final LinearLayout tile = new LinearLayout(mContext);
+            tile.setOrientation(LinearLayout.VERTICAL);
+            tile.setBackgroundResource(R.drawable.card_tonal);
+            tile.setClipToOutline(true);
+            final String image = s.optString("image");
+            if (!image.isEmpty()) {
+                final ImageView pic = new ImageView(mContext);
+                pic.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                pic.setBackgroundColor(mContext.getColor(R.color.divider));
+                tile.addView(pic, new LinearLayout.LayoutParams(width, dp(100)));
+                loadPicture(pic, image);
+            }
+            final TextView name = text(s.optString("name"), 13, R.color.accent);
+            name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            name.setSingleLine(true);
+            name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            name.setPadding(dp(12), dp(10), dp(12), 0);
+            tile.addView(name, new LinearLayout.LayoutParams(width,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            final TextView title = text(s.optString("title"), 14, R.color.on_background);
+            title.setMaxLines(image.isEmpty() ? 4 : 2);
+            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            title.setPadding(dp(12), dp(4), dp(12), dp(12));
+            tile.addView(title, new LinearLayout.LayoutParams(width,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            final String url = s.optString("url");
+            tile.setOnClickListener(x -> open(url));
+            tile.setForeground(mContext.getDrawable(android.R.drawable.list_selector_background));
+            final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(width,
+                    ViewGroup.LayoutParams.MATCH_PARENT);
+            if (i > 0) {
+                lp.setMarginStart(dp(10));
+            }
+            strip.addView(tile, lp);
+        }
+        scroll.addView(strip);
+        outer.addView(scroll);
+        return outer;
+    }
+
+    // ---------------------------------------------------------------- explained things
+
+    /**
+     * A recipe, a person, a place, a thing explained: a picture, the key facts as small
+     * blocks, lists (ingredients) and numbered steps. The model fills it; the picture is
+     * looked up by the tool.
+     */
+    private View info(JSONObject card) throws JSONException {
+        final LinearLayout p = panel();
+        final String image = card.optString("image");
+        if (!image.isEmpty()) {
+            final ImageView pic = picture(image, ViewGroup.LayoutParams.MATCH_PARENT, dp(220));
+            ((LinearLayout.LayoutParams) pic.getLayoutParams()).bottomMargin = dp(14);
+            final String full = card.optString("image_full", image);
+            final String title = card.optString("title");
+            pic.setOnClickListener(x -> showLarge(full, title, card.optString("image_source")));
+            p.addView(pic);
+        }
+        final TextView title = text(card.optString("title"), 24, R.color.on_background);
+        title.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        p.addView(title);
+        final String sub = card.optString("subtitle");
+        if (!sub.isEmpty()) {
+            final TextView s = text(sub, 15, R.color.on_background_quiet);
+            s.setPadding(0, dp(2), 0, 0);
+            p.addView(s);
+        }
+        final JSONArray facts = card.optJSONArray("facts");
+        if (facts != null && facts.length() > 0) {
+            // Four blocks to a row.
+            LinearLayout r = null;
+            for (int i = 0; i < facts.length() && i < 8; i++) {
+                if (i % 4 == 0) {
+                    r = row();
+                    r.setGravity(Gravity.TOP);
+                    r.setWeightSum(4);
+                    final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT);
+                    lp.topMargin = dp(i == 0 ? 16 : 10);
+                    p.addView(r, lp);
+                }
+                final JSONObject f = facts.getJSONObject(i);
+                r.addView(detail(f.optString("label"), f.optString("value")),
+                        new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            }
+        }
+        final JSONArray sections = card.optJSONArray("sections");
+        for (int i = 0; sections != null && i < sections.length(); i++) {
+            final JSONObject s = sections.getJSONObject(i);
+            final JSONArray items = s.optJSONArray("items");
+            if (items == null || items.length() == 0) {
+                continue;
+            }
+            p.addView(divider());
+            final TextView head = text(s.optString("title"), 14, R.color.accent);
+            head.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            p.addView(head);
+            for (int k = 0; k < items.length() && k < 30; k++) {
+                final LinearLayout r = row();
+                r.setGravity(Gravity.TOP);
+                final TextView dot = text("•", 17, R.color.accent);
+                r.addView(dot, new LinearLayout.LayoutParams(dp(20),
+                        ViewGroup.LayoutParams.WRAP_CONTENT));
+                r.addView(text(items.optString(k), 17, R.color.on_background),
+                        new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+                final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                lp.topMargin = dp(6);
+                p.addView(r, lp);
+            }
+        }
+        final JSONArray steps = card.optJSONArray("steps");
+        if (steps != null && steps.length() > 0) {
+            p.addView(divider());
+            final String stepsTitle = card.optString("steps_title");
+            if (!stepsTitle.isEmpty()) {
+                final TextView head = text(stepsTitle, 14, R.color.accent);
+                head.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                p.addView(head);
+            }
+            for (int k = 0; k < steps.length() && k < 20; k++) {
+                final LinearLayout r = row();
+                r.setGravity(Gravity.TOP);
+                final TextView num = text(String.valueOf(k + 1), 14, R.color.on_accent);
+                num.setGravity(Gravity.CENTER);
+                num.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                final android.graphics.drawable.GradientDrawable circle =
+                        new android.graphics.drawable.GradientDrawable();
+                circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                circle.setColor(mContext.getColor(R.color.accent));
+                num.setBackground(circle);
+                r.addView(num, new LinearLayout.LayoutParams(dp(26), dp(26)));
+                final TextView t = text(steps.optString(k), 17, R.color.on_background);
+                final LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(0,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+                tLp.setMarginStart(dp(12));
+                r.addView(t, tLp);
+                final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                lp.topMargin = dp(k == 0 ? 8 : 12);
+                p.addView(r, lp);
+            }
+        }
+        final String source = card.optString("source");
+        if (!source.isEmpty()) {
+            final TextView s = text(source, 12, R.color.on_background_quiet);
+            s.setPadding(0, dp(14), 0, 0);
+            p.addView(s);
+        }
+        return p;
+    }
+
+    // ---------------------------------------------------------------- settings changed
+
+    private static int glyph(String name) {
+        switch (name) {
+            case "volume": return R.drawable.ic_volume;
+            case "brightness": return R.drawable.ic_brightness;
+            case "wifi": return R.drawable.ic_wifi;
+            case "bluetooth": return R.drawable.ic_bluetooth;
+            case "dnd": return R.drawable.ic_dnd;
+            case "dark": return R.drawable.ic_dark;
+            default: return R.drawable.ic_settings;
+        }
+    }
+
+    /** Volume or brightness as it is now: its symbol, the number and a bar. */
+    private View level(JSONObject card) {
+        final LinearLayout p = panel();
+        final LinearLayout r = row();
+        r.addView(icon(glyph(card.optString("icon")), 28));
+        final TextView label = text(card.optString("label"), 17, R.color.on_background);
+        final LinearLayout.LayoutParams lLp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+        lLp.setMarginStart(dp(14));
+        r.addView(label, lLp);
+        final int percent = Math.max(0, Math.min(100, card.optInt("percent")));
+        final TextView value = text(percent + " %", 28, R.color.on_background);
+        value.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+        r.addView(value);
+        p.addView(r);
+        final android.widget.ProgressBar bar = new android.widget.ProgressBar(mContext, null,
+                android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(100);
+        bar.setProgress(percent);
+        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(
+                mContext.getColor(R.color.accent)));
+        bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                mContext.getColor(R.color.accent_tonal)));
+        bar.setScaleY(2f);
+        final LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        bLp.topMargin = dp(12);
+        p.addView(bar, bLp);
+        return p;
+    }
+
+    /** Wi-Fi, Bluetooth, do not disturb, dark mode: its symbol and whether it is on now. */
+    private View toggle(JSONObject card) {
+        final LinearLayout p = panel();
+        final LinearLayout r = row();
+        final boolean on = card.optBoolean("on");
+        final ImageView i = icon(glyph(card.optString("icon")), 28);
+        i.setAlpha(on ? 1f : 0.45f);
+        r.addView(i);
+        final TextView label = text(card.optString("label"), 17, R.color.on_background);
+        final LinearLayout.LayoutParams lLp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+        lLp.setMarginStart(dp(14));
+        r.addView(label, lLp);
+        final TextView state = text(mContext.getString(on ? R.string.card_on : R.string.card_off),
+                15, on ? R.color.on_accent : R.color.on_background_quiet);
+        state.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        state.setBackgroundResource(on ? R.drawable.pill_accent : R.drawable.pill_tonal);
+        state.setPadding(dp(16), dp(6), dp(16), dp(6));
+        r.addView(state);
+        p.addView(r);
+        return p;
+    }
+
+    static JSONObject levelCard(String icon, String label, int percent) {
+        try {
+            return new JSONObject().put("type", "level").put("icon", icon).put("label", label)
+                    .put("percent", percent);
+        } catch (JSONException e) {
+            return null;
+        }
+    }
+
+    static JSONObject switchCard(String icon, String label, boolean on) {
+        try {
+            return new JSONObject().put("type", "switch").put("icon", icon).put("label", label)
+                    .put("on", on);
+        } catch (JSONException e) {
             return null;
         }
     }

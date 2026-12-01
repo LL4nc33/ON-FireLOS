@@ -219,6 +219,10 @@
             android:name=".RoutineReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".ProactiveReceiver"
+            android:exported="false" />
+
         <!-- Makes it the assistant on first start, when none is chosen; puts alarms back. -->
         <receiver android:name=".BootReceiver">
             <intent-filter>

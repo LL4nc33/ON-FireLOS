@@ -262,6 +262,45 @@
     <string name="list_shopping">Einkaufsliste</string>
     <string name="list_todo">To-do</string>
     <string name="card_list_empty">Leer</string>
+    <string name="card_now">Jetzt</string>
+    <string name="step_info">Ich stelle die Karte zusammen…</string>
+    <string name="card_wind">Wind</string>
+    <string name="card_humidity">Luftfeuchte</string>
+    <string name="card_uv">UV-Index</string>
+    <string name="card_sun">Sonne</string>
+    <string-array name="weather_words">
+        <item>Klar</item>
+        <item>Überwiegend klar</item>
+        <item>Leicht bewölkt</item>
+        <item>Bedeckt</item>
+        <item>Nebel</item>
+        <item>Nieselregen</item>
+        <item>Regen</item>
+        <item>Schnee</item>
+        <item>Regenschauer</item>
+        <item>Schneeschauer</item>
+        <item>Gewitter</item>
+    </string-array>
+    <string-array name="compass">
+        <item>N</item>
+        <item>NO</item>
+        <item>O</item>
+        <item>SO</item>
+        <item>S</item>
+        <item>SW</item>
+        <item>W</item>
+        <item>NW</item>
+    </string-array>
+    <string name="card_minutes_ago">vor %1$d Min.</string>
+    <string name="card_hours_ago">vor %1$d Std.</string>
+    <string name="card_yesterday">Gestern</string>
+    <string name="card_sources">Quellen</string>
+    <string name="card_volume">Lautstärke</string>
+    <string name="card_brightness">Helligkeit</string>
+    <string name="card_wifi">WLAN</string>
+    <string name="card_bluetooth">Bluetooth</string>
+    <string name="card_dnd">Nicht stören</string>
+    <string name="card_dark">Dunkelmodus</string>
     <string name="step_list_add">Ich schreibe es auf die Liste…</string>
     <string name="step_list_show">Ich schaue auf die Liste…</string>
     <string name="step_list_check">Ich hake ab…</string>
@@ -430,4 +469,38 @@
     <string name="step_holidays">Ich schaue nach den Feiertagen…</string>
     <string name="step_images">Ich suche Bilder…</string>
     <string name="skills_error_other">Konnte nicht speichern: %1$s</string>
+    <string name="fast_abilities">Ich schlage für dich im Netz nach, sage dir das Wetter, die Nachrichten und die nächsten Feiertage, rechne für dich, auch in andere Währungen, stelle Timer, Wecker und Erinnerungen, führe deine Listen, spiele Musik, Radio und Videos, zeige Bilder und bediene Apps und den Browser für dich. In den Einstellungen kannst du mir auch eigene Skills beibringen.</string>
+    <!-- Von sich aus gesagt (Proactive) -->
+    <string name="section_tell">Sagt von sich aus Bescheid</string>
+    <string name="pref_tell_events">Termine</string>
+    <string name="pref_tell_events_summary">Sagt 15 bis 30 Minuten vorher, dass ein Termin aus dem Kalender beginnt</string>
+    <string name="pref_tell_warnings">Wetterwarnungen</string>
+    <string name="pref_tell_warnings_summary">Sagt eine amtliche Warnung für deinen Wohnort einmal, sobald sie ausgegeben wird (Österreich und Deutschland)</string>
+    <string name="pref_tell_rain">Regen im Anmarsch</string>
+    <string name="pref_tell_rain_summary">Sagt Bescheid, wenn es jetzt trocken ist und in den nächsten 45 Minuten Regen kommt</string>
+    <plurals name="tell_event">
+        <item quantity="one">In einer Minute beginnt: %2$s.</item>
+        <item quantity="other">In %1$d Minuten beginnt: %2$s.</item>
+    </plurals>
+    <string name="tell_event_untitled">ein Termin</string>
+    <string name="tell_rain">In etwa %1$d Minuten fängt es wahrscheinlich zu regnen an.</string>
+    <string name="tell_warning">Amtliche Wetterwarnung: %1$s%2$s.</string>
+    <string name="tell_warning_until">, bis %1$s Uhr</string>
+    <string name="tell_warning_at">Warnstufe %1$s für %2$s</string>
+    <string-array name="tell_warning_types">
+        <item>Unwetter</item>
+        <item>Sturm</item>
+        <item>Regen</item>
+        <item>Schnee</item>
+        <item>Glatteis</item>
+        <item>Gewitter</item>
+        <item>Hitze</item>
+        <item>Kälte</item>
+    </string-array>
+    <string-array name="tell_warning_levels">
+        <item></item>
+        <item>Gelb</item>
+        <item>Orange</item>
+        <item>Rot</item>
+    </string-array>
 </resources>

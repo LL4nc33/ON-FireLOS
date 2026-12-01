@@ -81,6 +81,12 @@ Asked for those, it says to unlock first; the settings button asks to unlock, to
   nothing, a few words that are no request (a word from the TV, from the room)
   do not get a "what do you mean?". While music, a video or the radio plays there
   is no follow-up at all; then the wake word.
+- An answer cut short (the wake word, a new question) is kept in the
+  conversation with where it stopped: "das zweite" then means what was heard.
+- Short commands (pause, next, louder) answer with a short sound instead of
+  "Okay" while the listening sounds are on; "Was kannst du?" has a fixed,
+  short answer in the language asked in; an offer tacked onto an answer
+  ("Möchtest du etwas davon ausprobieren?") is not said.
 - Place and day carry over within the conversation: "und in Berlin?", "und
   morgen?", "brauche ich einen Schirm?" after a weather answer.
 - After an answer the microphone stays open a few seconds for a follow-up, and the
@@ -397,6 +403,26 @@ Google's services); it speaks German with its network voice, so only online
 - Settings > System > ON-FireAI > Notes and conversations: look at them, delete one,
   delete everything.
 
+## Speaking up by itself
+
+Every 15 minutes it looks whether there is something to say, and says it once,
+after its chime:
+
+- An appointment from the calendar begins in 15 to 30 minutes ("In 12 Minuten
+  beginnt: Zahnarzt."). Whole-day events are left out.
+- An official weather warning for your home, as soon as it is issued (GeoSphere
+  Austria, the DWD through Bright Sky): "Amtliche Wetterwarnung: Warnung vor
+  Frost, bis Donnerstag 6:00 Uhr." Each warning once.
+- Rain on its way: dry now, rain in the next 45 minutes (Open-Meteo, 15-minute
+  steps). Once in 3 hours at the most.
+
+It keeps quiet from 22 to 7 o'clock, with "do not disturb", with answers not
+spoken, and while it talks with you. Each kind can be turned off in Settings.
+For a test, a trial run writes to the log what it would say about the next
+week's appointments and the weather at a place, says nothing and keeps nothing:
+`adb shell am broadcast -n org.onfirelos.ai/.ProactiveReceiver --es trial_lat 53.23 --es trial_lon 7.50`
+(root, the receiver is not exported).
+
 ## Settings (Settings > System > ON-FireAI)
 
 Made for whoever uses the tablet, not for one person:
@@ -414,6 +440,7 @@ Made for whoever uses the tablet, not for one person:
 - Sources: a search server of your own, sources the search reads first, sources
   it never uses, and a news feed of your own instead of the public broadcaster
   of the region.
+- Speaks up by itself: appointments, weather warnings and rain, each on or off.
 
 
 A card at the top says how things stand: ready (with the model's short name and

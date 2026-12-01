@@ -3396,6 +3396,32 @@ index 2d06111..5d9782d 100644
  };
  
  }  // namespace android
+diff --git a/media/libstagefright/omx/OMXNodeInstance.cpp b/media/libstagefright/omx/OMXNodeInstance.cpp
+index cfab2da..75d46a4 100644
+--- a/media/libstagefright/omx/OMXNodeInstance.cpp
++++ b/media/libstagefright/omx/OMXNodeInstance.cpp
+@@ -1804,8 +1804,19 @@ int OMXNodeInstance::retrieveFenceFromMeta_l(
+             nativeMeta.nFenceFd = -1;
+         }
+         if (metaSize < sizeof(nativeMeta) && fenceFd >= 0) {
+-            CLOG_ERROR(foundFenceInEmptyMeta, BAD_VALUE, FULL_BUFFER(
+-                    NULL, header, nativeMeta.nFenceFd));
++            // ON-FireLOS: MediaTek's decoders return every frame with a filled length
++            // of 8, without the fence field, and leave the fence they were given in it.
++            // Dropping the number without closing it leaked one sync_fence per frame:
++            // after about 32700 frames (18 minutes at 30 fps) the codec process hit its
++            // limit of open files and every video stopped until a reboot. Closed here,
++            // and said once instead of 30 times a second.
++            static bool sSaid = false;
++            if (!sSaid) {
++                sSaid = true;
++                CLOG_ERROR(foundFenceInEmptyMeta, BAD_VALUE, FULL_BUFFER(
++                        NULL, header, fenceFd));
++            }
++            ::close(fenceFd);
+             fenceFd = -1;
+         }
+     }
 diff --git a/media/libstagefright/omx/OMXUtils.cpp b/media/libstagefright/omx/OMXUtils.cpp
 index f7b569d..4ec234f 100644
 --- a/media/libstagefright/omx/OMXUtils.cpp

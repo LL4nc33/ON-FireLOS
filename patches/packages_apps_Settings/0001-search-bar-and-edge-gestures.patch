@@ -1398,6 +1398,29 @@ index 0000000..9e8389b
 +    <string name="onfirelos_tts_google">Sprachdienste von Google</string>
 +    <string name="onfirelos_tts_google_summary">Die natürlichste Stimme, aus dem Play-Katalog über Aurora Store</string>
 +</resources>
+diff --git a/res/values-de/strings.xml b/res/values-de/strings.xml
+index 4680513..bedcd59 100644
+--- a/res/values-de/strings.xml
++++ b/res/values-de/strings.xml
+@@ -2654,13 +2654,13 @@
+     <string name="data_usage_total_during_range_mobile" product="tablet" msgid="1925687342154538972">"<xliff:g id="RANGE">%2$s</xliff:g>: etwa <xliff:g id="TOTAL">%1$s</xliff:g> verbraucht. Abrechnung des Datenverbrauchs durch Tablet. Kann von Mobilfunkanbieter abweichen."</string>
+     <string name="data_usage_total_during_range_mobile" product="default" msgid="5063981061103812900">"<xliff:g id="RANGE">%2$s</xliff:g>: etwa <xliff:g id="TOTAL">%1$s</xliff:g> verbraucht. Abrechnung des Datenverbrauchs durch Telefon. Kann von Mobilfunkanbieter abweichen."</string>
+     <string name="data_usage_metered_title" msgid="7383175371006596441">"Netzwerkbeschränkungen"</string>
+-    <string name="data_usage_metered_body" msgid="7655851702771342507">"Kostenpflichtige Netzwerke werden wie Mobilfunknetze behandelt, wenn die Hintergrunddaten eingeschränkt wurden. In Apps werden möglicherweise Warnungen angezeigt, bevor große Datenmengen über diese Netzwerke heruntergeladen werden."</string>
++    <string name="data_usage_metered_body" msgid="7655851702771342507">"Getaktete Netzwerke werden wie Mobilfunknetze behandelt, wenn die Hintergrunddaten eingeschränkt wurden. In Apps werden möglicherweise Warnungen angezeigt, bevor große Datenmengen über diese Netzwerke heruntergeladen werden."</string>
+     <string name="data_usage_metered_mobile" msgid="5423305619126978393">"Mobilfunknetze"</string>
+-    <string name="data_usage_metered_wifi" msgid="1761738002328299714">"Kostenpflichtige WLANs"</string>
+-    <string name="data_usage_metered_wifi_disabled" msgid="727808462375941567">"Um kostenpflichtige Netzwerke auszuwählen, aktiviere WLAN."</string>
++    <string name="data_usage_metered_wifi" msgid="1761738002328299714">"Getaktete WLANs"</string>
++    <string name="data_usage_metered_wifi_disabled" msgid="727808462375941567">"Um getaktete Netzwerke auszuwählen, aktiviere WLAN."</string>
+     <string name="data_usage_metered_auto" msgid="1262028400911918865">"Automatisch"</string>
+-    <string name="data_usage_metered_yes" msgid="9217539611385225894">"Kostenpflichtig"</string>
+-    <string name="data_usage_metered_no" msgid="4025232961929071789">"Nicht kostenpflichtig"</string>
++    <string name="data_usage_metered_yes" msgid="9217539611385225894">"Getaktet (begrenztes Datenvolumen)"</string>
++    <string name="data_usage_metered_no" msgid="4025232961929071789">"Nicht getaktet"</string>
+     <string name="data_usage_disclaimer" msgid="6887858149980673444">"Dein Mobilfunkanbieter berechnet die Datennutzung eventuell anders als das Gerät."</string>
+     <string name="cryptkeeper_emergency_call" msgid="198578731586097145">"Notruf"</string>
+     <string name="cryptkeeper_return_to_call" msgid="5613717339452772491">"Zurück zum Anruf"</string>
 diff --git a/res/values-el/onfirelos_display_strings.xml b/res/values-el/onfirelos_display_strings.xml
 new file mode 100644
 index 0000000..ff4cb6b

@@ -49,6 +49,9 @@ public class AssistActivity extends Activity implements Session.Ui {
 
     private Session mSession;
     private MaxScrollView mScroll;
+    /** The question of the latest turn, and whether that turn shows a card. */
+    private View mTurnStart;
+    private boolean mTurnCard;
     private LinearLayout mMessages;
     private HorizontalScrollView mChipsScroll;
     private LinearLayout mChips;
@@ -293,7 +296,18 @@ public class AssistActivity extends Activity implements Session.Ui {
             mLevel.animate().alpha(0f).scaleX(1f).scaleY(1f).setDuration(150);
         }
         showActivity();
-        mScroll.post(() -> mScroll.fullScroll(View.FOCUS_DOWN));
+        // A turn with a card gets a taller sheet and shows from its question on, so the card
+        // is seen from its top; a plain answer follows the newest words.
+        final int screen = getResources().getDisplayMetrics().heightPixels;
+        mScroll.setMaxHeight(screen * (mTurnCard ? 72 : 45) / 100);
+        // After the new height and the card are laid out, or the scroll lands short.
+        mScroll.postDelayed(() -> {
+            if (mTurnCard && mTurnStart != null && mTurnStart.getParent() == mMessages) {
+                mScroll.smoothScrollTo(0, Math.max(0, mTurnStart.getTop() - dp(8)));
+            } else {
+                mScroll.fullScroll(View.FOCUS_DOWN);
+            }
+        }, 120);
     }
 
     /** The glowing edge and the spark say what the assistant does, without words. */
@@ -335,6 +349,8 @@ public class AssistActivity extends Activity implements Session.Ui {
     private void rebuild() {
         mMessages.removeAllViews();
         mLast = null;
+        mTurnStart = null;
+        mTurnCard = false;
         if (mSession.items.isEmpty()) {
             mShownItems = 0;
             showWelcome();
@@ -349,6 +365,8 @@ public class AssistActivity extends Activity implements Session.Ui {
             switch (item.type) {
                 case Session.USER:
                     mLast = userView(item.text);
+                    mTurnStart = mLast;
+                    mTurnCard = false;
                     // Still being spoken: paler, until the words are final.
                     mLast.setAlpha(mSession.isLive(item) ? 0.55f : 1f);
                     break;
@@ -368,6 +386,7 @@ public class AssistActivity extends Activity implements Session.Ui {
                     final View card = Cards.build(this, item.text);
                     if (card != null) {
                         mMessages.addView(card);
+                        mTurnCard = true;
                     }
                     // Not a text to grow: the next change rebuilds.
                     mLast = null;

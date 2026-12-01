@@ -193,6 +193,39 @@ final class Tools {
                             + " through (\"zeig mir Bilder von ...\", \"wie sieht ... aus\")."
                             + " Free pictures from Wikipedia and Wikimedia Commons.",
                     props().put("query", string("What to show, in a few words")), "query"));
+            final JSONObject strings = new JSONObject().put("type", "array")
+                    .put("items", new JSONObject().put("type", "string"));
+            tools.put(tool("show_info", "Show a card with a picture for anything that is"
+                            + " better seen than heard: a recipe (ingredients and steps), how to"
+                            + " do something, a person, a place, an animal, a product, a film."
+                            + " Fill it with the real details; then say only the gist.",
+                    props().put("title", string("What it is: \"Kürbiscremesuppe\""))
+                            .put("subtitle", string("One short line under the title"))
+                            .put("image_query", string("What a fitting picture shows, in a"
+                                    + " few words: \"Kürbiscremesuppe Teller\""))
+                            .put("facts", new JSONObject().put("type", "array")
+                                    .put("description", "Up to 8 key facts, short: for a recipe"
+                                            + " time, servings, difficulty, calories; for a"
+                                            + " person born, job, nationality")
+                                    .put("items", new JSONObject().put("type", "object")
+                                            .put("properties", props()
+                                                    .put("label", string("e.g. Zeit"))
+                                                    .put("value", string("e.g. 40 Min."))))
+                                    )
+                            .put("sections", new JSONObject().put("type", "array")
+                                    .put("description", "Lists with a heading, e.g."
+                                            + " Zutaten with one item per ingredient and amount")
+                                    .put("items", new JSONObject().put("type", "object")
+                                            .put("properties", props()
+                                                    .put("title", string("Heading"))
+                                                    .put("items", strings))))
+                            .put("steps_title", string("Heading of the steps, e.g. Zubereitung"))
+                            .put("steps", new JSONObject().put("type", "array")
+                                    .put("description", "Numbered steps, one sentence or two"
+                                            + " each")
+                                    .put("items", new JSONObject().put("type", "string")))
+                            .put("source", string("Where it is from, if from the web")),
+                    "title"));
             tools.put(tool("convert_currency", "Convert an amount of money into another"
                             + " currency at today's rate of the European Central Bank.",
                     props().put("amount", new JSONObject().put("type", "number"))
@@ -561,6 +594,7 @@ final class Tools {
                 case "calculate": return calculate(args.optString("expression"),
                         args.optBoolean("show"));
                 case "show_images": return Images.search(mContext, args.optString("query"));
+                case "show_info": return Info.show(mContext, args);
                 case "convert_currency": return Facts.convert(args.optDouble("amount", 1),
                         args.optString("from"), args.optString("to"));
                 case "holidays": return Facts.holidays(args.optString("country"),
@@ -892,7 +926,8 @@ final class Tools {
         percent = Math.max(0, Math.min(100, percent));
         audio.setStreamVolume(AudioManager.STREAM_MUSIC, Math.round(percent * max / 100f),
                 AudioManager.FLAG_SHOW_UI);
-        return new Result("volume " + percent + "%", s(R.string.chip_volume, percent));
+        return new Result("volume " + percent + "%", s(R.string.chip_volume, percent),
+                Cards.levelCard("volume", s(R.string.card_volume), percent));
     }
 
     private Result setBrightness(int level) {
@@ -904,7 +939,8 @@ final class Tools {
         final int value = Math.max(1, Math.round(255 * (percent / 100f) * (percent / 100f)));
         Settings.System.putInt(mContext.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS,
                 value);
-        return new Result("brightness " + percent + "%", s(R.string.chip_brightness, percent));
+        return new Result("brightness " + percent + "%", s(R.string.chip_brightness, percent),
+                Cards.levelCard("brightness", s(R.string.card_brightness), percent));
     }
 
     /** The ROM's light/dark switch: LineageOS's berry_global_style, 2 light, 3 dark. */
@@ -915,13 +951,15 @@ final class Tools {
         mContext.getContentResolver().insert(Uri.parse("content://lineagesettings/system"),
                 values);
         return new Result(on ? "dark mode on" : "light mode on",
-                s(on ? R.string.chip_dark_on : R.string.chip_dark_off));
+                s(on ? R.string.chip_dark_on : R.string.chip_dark_off),
+                Cards.switchCard("dark", s(R.string.card_dark), on));
     }
 
     private Result setWifi(boolean on) {
         mContext.getSystemService(WifiManager.class).setWifiEnabled(on);
         return new Result("wifi " + (on ? "on" : "off"),
-                s(on ? R.string.chip_wifi_on : R.string.chip_wifi_off));
+                s(on ? R.string.chip_wifi_on : R.string.chip_wifi_off),
+                Cards.switchCard("wifi", s(R.string.card_wifi), on));
     }
 
     private Result setBluetooth(boolean on) {
@@ -935,14 +973,16 @@ final class Tools {
             adapter.disable();
         }
         return new Result("bluetooth " + (on ? "on" : "off"),
-                s(on ? R.string.chip_bt_on : R.string.chip_bt_off));
+                s(on ? R.string.chip_bt_on : R.string.chip_bt_off),
+                Cards.switchCard("bluetooth", s(R.string.card_bluetooth), on));
     }
 
     private Result setDnd(boolean on) {
         // 1 = important interruptions only, 0 = off; the zen mode service follows the setting.
         Settings.Global.putInt(mContext.getContentResolver(), "zen_mode", on ? 1 : 0);
         return new Result("do not disturb " + (on ? "on" : "off"),
-                s(on ? R.string.chip_dnd_on : R.string.chip_dnd_off));
+                s(on ? R.string.chip_dnd_on : R.string.chip_dnd_off),
+                Cards.switchCard("dnd", s(R.string.card_dnd), on));
     }
 
     // ---------------------------------------------------------------- apps and web
@@ -1135,7 +1175,16 @@ final class Tools {
                 Prefs.string(mContext, Prefs.SITES_AVOID));
         Log.i(TAG, "search: " + hits.size() + " results");
         if (!hits.isEmpty()) {
-            return new Result(WebSearch.answer(query, hits), chip);
+            final JSONArray sources = new JSONArray();
+            final String answer = WebSearch.answer(query, hits, sources);
+            JSONObject card = null;
+            try {
+                card = sources.length() == 0 ? null
+                        : new JSONObject().put("type", "sources").put("sources", sources);
+            } catch (JSONException ignored) {
+                // no card then
+            }
+            return new Result(answer, chip, card);
         }
         final boolean opened = start(new Intent(Intent.ACTION_WEB_SEARCH)
                 .putExtra(SearchManager.QUERY, query));

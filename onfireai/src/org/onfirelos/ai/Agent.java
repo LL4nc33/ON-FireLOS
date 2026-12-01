@@ -137,6 +137,30 @@ final class Agent {
         }
     }
 
+    /**
+     * The answer was cut short while said: the conversation keeps what was heard of it, so
+     * "das da" or "the second one" mean what the user heard, not what was never said.
+     */
+    static void noteInterrupted(String lastSaid) {
+        synchronized (sHistory) {
+            for (int i = sHistory.size() - 1; i >= 0; i--) {
+                final JSONObject m = sHistory.get(i);
+                if ("assistant".equals(m.optString("role")) && m.optJSONArray("tool_calls") == null
+                        && !m.optString("content").contains("(The user interrupted")) {
+                    try {
+                        m.put("content", m.optString("content") + "\n(The user interrupted this"
+                                + " spoken answer " + (lastSaid.trim().isEmpty() ? "at its start"
+                                : "right after: \"" + lastSaid.trim() + "\"")
+                                + "; the rest was not heard.)");
+                    } catch (JSONException ignored) {
+                        // the note is a help, not a must
+                    }
+                    return;
+                }
+            }
+        }
+    }
+
     static boolean conversationOpen() {
         synchronized (sHistory) {
             return !sHistory.isEmpty()
@@ -269,6 +293,8 @@ final class Agent {
                                     + " what you have and what is still open."));
                 }
                 final Sentences sentences = new Sentences();
+                // How many sentences of this answer were said: an offer after them is not.
+                final int[] said = {0};
                 final boolean[] markup = {false};
                 final StringBuilder seen = new StringBuilder();
                 // Held back while the start may still turn out to be markup.
@@ -294,19 +320,19 @@ final class Agent {
                             held.setLength(0);
                             post(run, () -> mCallback.onText(out));
                             for (String s : sentences.add(out)) {
-                                post(run, () -> mCallback.onSentence(s));
+                                say(run, s, said);
                             }
                         });
                 if (!markup[0] && held.length() > 0) {
                     final String out = held.toString();
                     post(run, () -> mCallback.onText(out));
                     for (String s : sentences.add(out)) {
-                        post(run, () -> mCallback.onSentence(s));
+                        say(run, s, said);
                     }
                 }
                 final String rest = sentences.rest();
                 if (!rest.isEmpty() && !markup[0]) {
-                    post(run, () -> mCallback.onSentence(rest));
+                    say(run, rest, said);
                 }
                 if (markup[0] && !retried && !last && offered.length() > 0) {
                     Log.w(TAG, "tool call written as text: asked again");
@@ -341,7 +367,8 @@ final class Agent {
                             .put("content", result.text.toString()));
                     break;
                 }
-                if (result.toolCalls.length() > 0 && "length".equals(result.finishReason)) {
+                if ("length".equals(result.finishReason) && (result.toolCalls.length() > 0
+                        || result.text.toString().trim().isEmpty())) {
                     Log.w(TAG, "tool call cut off at the length limit: not run");
                     final String note = mContext.getString(R.string.not_finished);
                     post(run, () -> mCallback.onText(note));
@@ -486,6 +513,26 @@ final class Agent {
         } finally {
             run.client = null;
         }
+    }
+
+    /**
+     * An offer at the end of an answer ("Möchtest du etwas davon ausprobieren?", "Anything
+     * else?"): a small model adds it despite the rule; said aloud it asks for an answer.
+     */
+    private static final Pattern OFFER = Pattern.compile("(?iu)^(möchtest|willst|magst) du"
+            + " (noch |vielleicht )?(etwas|es|das|davon|mehr|eins?|einen?)\\b.*\\?$"
+            + "|^(kann|darf) ich (dir )?(sonst|noch) .*\\?$|^gibt es (sonst )?noch etwas.*\\?$"
+            + "|^(want|would you like) (to )?(try|know|hear)\\b.*\\?$"
+            + "|^(is there )?anything else.*\\?$|^(can|may) i help (you )?with anything.*\\?$");
+
+    /** A sentence for the voice, unless it is such an offer after the answer itself. */
+    private void say(Run run, String sentence, int[] said) {
+        if (said[0] > 0 && OFFER.matcher(sentence.trim()).find()) {
+            Log.i(TAG, "offer at the end left unsaid");
+            return;
+        }
+        said[0]++;
+        post(run, () -> mCallback.onSentence(sentence));
     }
 
     /** What a step is about: the element tapped, the text typed, the app opened. */
@@ -740,6 +787,12 @@ final class Agent {
                 + " word of it (in German: du, never Sie; \"aus\", not \"off\"). Be"
                 + " brief and natural, as in a conversation: usually one to three sentences."
                 + " No lists, no markdown, no emoji, no links read out.\n"
+                + "- Everything you write is spoken, so write for the ear: one thought per"
+                + " sentence, mostly 8 to 20 words; the most important thing first, no lead-in;"
+                + " numbers rounded the way one says them (\"knapp 90 Prozent\", \"about 3"
+                + " hours\") unless the exact value matters; no brackets, slashes or"
+                + " abbreviations; several points told as \"first ..., then ..., and last"
+                + " ...\". Periods and commas set the voice's pauses.\n"
                 + "- Do things with the tools instead of explaining how. After a tool, confirm"
                 + " in a few words.\n"
                 + "- Look facts up instead of answering from memory: anything that changes or"
@@ -753,6 +806,11 @@ final class Agent {
                 + " a station, set_wakeup; for rain or sea sounds, play_sounds; to stop playing"
                 + " later, sleep_timer; for the news,"
                 + " news; for videos, youtube_search then youtube_play.\n"
+                + "- Whatever is better seen than heard goes on a card with show_info, with a"
+                + " picture: a recipe (all ingredients with amounts, the steps), instructions,"
+                + " a person, place, animal, product or film explained. Fill it fully and"
+                + " correctly (look it up first if it could be wrong), then say only the gist"
+                + " in one or two sentences.\n"
                 + "- Timers, alarms, reminders, appointments, lists and what is playing show as a"
                 + " card on the screen: then say only the gist in one sentence, not every number."
                 + " The weather has a card too, but say what its tool result says to say.\n"
@@ -848,7 +906,16 @@ final class Agent {
 
     /** Cuts the stream into sentences for the voice, as soon as each one is complete. */
     static final class Sentences {
-        private static final Pattern END = Pattern.compile("[.!?…:;](?=\\s)|\\n");
+        // Not ";": a voice keeps its melody better over the whole sentence.
+        private static final Pattern END = Pattern.compile("[.!?…:](?=\\s)|\\n");
+        /** A full stop after these is an abbreviation, not the end. */
+        private static final Pattern ABBREVIATION = Pattern.compile(
+                "(?iu).*\\b(z\\.\\s?b|d\\.\\s?h|u\\.\\s?a|z|b|d|h|u|a|s|ca|bzw|nr|dr|st|vgl|ggf"
+                        + "|inkl|evtl|usw|etc|bspw|mr|mrs|ms|vs|e\\.g|i\\.e|no)$");
+        private static final Pattern MONTH = Pattern.compile(
+                "(?i)(jan|feb|mär|apr|mai|jun|jul|aug|sep|okt|nov|dez)\\p{L}*");
+        /** The word after a cut point and what follows it ("" while it is still coming). */
+        private static final Pattern NEXT_WORD = Pattern.compile("\\s+(\\p{L}+)[\\s,.;:!?]");
         private final StringBuilder mBuffer = new StringBuilder();
 
         List<String> add(String piece) {
@@ -857,15 +924,40 @@ final class Agent {
             while (true) {
                 final Matcher m = END.matcher(mBuffer);
                 int cut = -1;
+                boolean wait = false;
                 while (m.find()) {
-                    // Not after a lone number ("3. November") or a short abbreviation.
                     final int at = m.end();
                     final String before = mBuffer.substring(0, m.start()).trim();
-                    if (m.group().equals(".") && before.matches(".*(\\d|\\b\\p{L}{1,2})$")) {
-                        continue;
+                    if (m.group().equals(".")) {
+                        if (ABBREVIATION.matcher(before).matches()) {
+                            continue;
+                        }
+                        // After a number: "am 3. Dezember" goes on, "um 14:30. Dann" ends.
+                        // Until the next word is there, wait for it.
+                        // "3. Schritt" at the start: a numbering, not a sentence.
+                        if (before.matches("(.*[.!?:]\\s*)?\\d{1,2}$")) {
+                            continue;
+                        }
+                        if (before.matches(".*\\d$")) {
+                            final Matcher w = NEXT_WORD.matcher(mBuffer);
+                            if (!w.find(at)) {
+                                // Only a number or nothing yet behind it: wait for more.
+                                if (mBuffer.substring(at).trim().matches("\\p{L}*")) {
+                                    wait = true;
+                                    break;
+                                }
+                            } else if (w.start() == at
+                                    && (MONTH.matcher(w.group(1)).matches()
+                                    || Character.isLowerCase(w.group(1).charAt(0)))) {
+                                continue;
+                            }
+                        }
                     }
                     cut = at;
                     break;
+                }
+                if (wait) {
+                    return out;
                 }
                 if (cut < 0 && mBuffer.length() > 240) {
                     final int comma = mBuffer.lastIndexOf(", ");

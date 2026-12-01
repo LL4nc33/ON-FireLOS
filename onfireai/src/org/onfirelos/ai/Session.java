@@ -117,6 +117,10 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
     static void hush() {
         final Session s = sInstance;
         if (s != null && s.mSpeaker.speaking()) {
+            // Only an answer that is in the conversation already (written to its end).
+            if (s.state == State.IDLE) {
+                Agent.noteInterrupted(s.mSpeaker.lastSaid());
+            }
             s.mSpeaker.stop();
         }
     }
@@ -255,6 +259,7 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
             case "convert_currency": text = mContext.getString(R.string.step_currency); break;
             case "holidays": text = mContext.getString(R.string.step_holidays); break;
             case "show_images": text = mContext.getString(R.string.step_images); break;
+            case "show_info": text = mContext.getString(R.string.step_info); break;
             case "web_search": text = mContext.getString(R.string.step_search); break;
             case "youtube_search": text = mContext.getString(R.string.step_videos); break;
             case "recall": text = mContext.getString(R.string.step_recall); break;
@@ -479,6 +484,9 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
         }
         // Begun into its own voice: the recording may hold some of it.
         mOverVoice = mSpeaker.speaking() || WakeWord.overVoice();
+        if (mSpeaker.speaking() && state == State.IDLE) {
+            Agent.noteInterrupted(mSpeaker.lastSaid());
+        }
         mSpeaker.stop();
         mFollowUp = followUp;
         mListening = useWhisper() ? mWhisper : mGoogle;
@@ -557,7 +565,11 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
         chips.clear();
         mAnswerText.setLength(0);
         mAnswer = null;
-        // A new question replaces one still being answered.
+        // A new question replaces one still being answered; one still being said was heard
+        // only so far.
+        if (mSpeaker.speaking() && state == State.IDLE) {
+            Agent.noteInterrupted(mSpeaker.lastSaid());
+        }
         mSpeaker.stop();
         mSpeaker.begin();
         status = mContext.getString(R.string.thinking);

@@ -9,6 +9,8 @@
 # - the speech recognition model NVIDIA stt_de_fastconformer_hybrid_large_pc (CC-BY-4.0,
 #   German, 115M parameters, int8, as converted by sherpa-onnx), into onfireai/assets/asr/:
 #   ON-FireAI then understands speech on the tablet itself, without a server
+# - Silero's voice activity model (MIT, 0.6 MB), into onfireai/assets/vad/: it tells when
+#   one has finished speaking, where loudness alone mistook steady noise for a voice
 # All are checked against their SHA-256. Without them ON-FireAI builds and works, only
 # without a wake word and without speech recognition of its own (a Whisper server then).
 #
@@ -26,6 +28,8 @@ KWS_URL=https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherp
 KWS_SHA=f170013b4716e41b62b9bfd809687c207cef798ef9bc6534d524e17af9b6561a
 ASR_URL=https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-transducer-stt_de_fastconformer_hybrid_large_pc-int8.tar.bz2
 ASR_SHA=73b3cce9f94a19fc04bc54b55abd576b622e3925a84ddd554a95e5984bc11677
+VAD_URL=https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
+VAD_SHA=9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6
 
 fetch() { # url sha file
     curl -fsSL -o "$3" "$1"
@@ -35,6 +39,8 @@ fetch() { # url sha file
 fetch "$LIB_URL" "$LIB_SHA" "$tmp/lib.tar.bz2"
 fetch "$KWS_URL" "$KWS_SHA" "$tmp/kws.tar.bz2"
 fetch "$ASR_URL" "$ASR_SHA" "$tmp/asr.tar.bz2"
+mkdir -p "$app/assets/vad"
+fetch "$VAD_URL" "$VAD_SHA" "$app/assets/vad/silero_vad.onnx"
 
 mkdir -p "$app/jni/arm64-v8a" "$app/assets/kws"
 tar -xjf "$tmp/lib.tar.bz2" -C "$tmp" ./jniLibs/arm64-v8a/libsherpa-onnx-jni.so
@@ -60,4 +66,4 @@ https://huggingface.co/nvidia/stt_de_fastconformer_hybrid_large_pc
 Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Converted to ONNX and quantized to int8 by the sherpa-onnx project (k2-fsa).
 EOF
-echo "wake word and speech files in $app/jni, $app/assets/kws and $app/assets/asr"
+echo "wake word and speech files in $app/jni, $app/assets/kws, $app/assets/asr and $app/assets/vad"

@@ -185,7 +185,9 @@ final class LlmClient {
             body.put("messages", messages);
             body.put("stream", true);
             body.put("temperature", withTools ? 0.3 : 0.6);
-            body.put("max_tokens", 900);
+            // Room for a card's content (a recipe with all ingredients and steps is ~1500
+            // tokens); a spoken answer stays short by the prompt, not by this limit.
+            body.put("max_tokens", 3000);
             // Qwen and others think aloud unless told not to; spoken answers want none of it.
             body.put("chat_template_kwargs", new JSONObject().put("enable_thinking", false));
             if (withTools) {
@@ -341,7 +343,8 @@ final class LlmClient {
      */
     private HttpURLConnection send(String address, String body) throws IOException {
         IOException last = null;
-        for (int attempt = 0; attempt < 3; attempt++) {
+        // Four tries over about 6 s: long enough for the Wi-Fi to come back after a drop.
+        for (int attempt = 0; attempt < 4; attempt++) {
             final HttpURLConnection c = open(address, "POST");
             mConnection = c;
             try {
@@ -358,8 +361,8 @@ final class LlmClient {
                     throw e;
                 }
                 last = e;
-                if (attempt < 2) {
-                    android.os.SystemClock.sleep(700L * (attempt + 1));
+                if (attempt < 3) {
+                    android.os.SystemClock.sleep(1000L * (attempt + 1));
                 }
             }
         }

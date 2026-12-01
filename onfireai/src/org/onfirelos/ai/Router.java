@@ -42,7 +42,7 @@ final class Router {
     private static final Set<String> CORE = new HashSet<>(Arrays.asList("calculate",
             "web_search", "weather", "news", "open_app", "media", "now_playing", "set_volume",
             "use_skill", "recall", "home_state", "home_control", "notifications",
-            "convert_currency", "holidays", "show_images"));
+            "convert_currency", "holidays", "show_images", "show_info"));
 
     private static final class Group {
         final Pattern words;
@@ -167,6 +167,9 @@ final class Router {
             + "\\p{L}+|wechselkurs|exchange rate");
     private static final Pattern PICTURES = Pattern.compile("\\bbilder?\\b|\\bfotos?\\b"
             + "|photo|picture|image|wie sieht .* aus|what does .* look like");
+    private static final Pattern RECIPE = Pattern.compile("rezept|zutaten|kochen|backen"
+            + "|zubereit|anleitung|wie mache ich|wie macht man|recipe|ingredients|how do i make"
+            + "|how to make", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern HOLIDAY = Pattern.compile("feiertag|holiday|fenstertag");
     private static final Pattern ABILITIES = Pattern.compile("was kannst du|was du alles"
             + "|wobei kannst du|wie kannst du mir helfen|what can you do");
@@ -230,6 +233,10 @@ final class Router {
         }
         if (PICTURES.matcher(q).find() && !q.contains("video")) {
             h.append("Hint: pictures are shown with show_images.\n");
+        }
+        if (RECIPE.matcher(q).find()) {
+            h.append("Hint: show it as a card with show_info (picture, ingredients with"
+                    + " amounts, steps), then say only the gist.\n");
         }
         if (HOLIDAY.matcher(q).find()) {
             h.append("Hint: public holidays come from holidays, not from a web search.\n");

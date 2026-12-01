@@ -829,7 +829,7 @@ index 00000000..59469ba5
 +    <string name="battery_info_status_protected" formatted="false">Akku geschont – Laden bei 80 % pausiert</string>
 +</resources>
 diff --git a/packages/SettingsLib/res/values-de/strings.xml b/packages/SettingsLib/res/values-de/strings.xml
-index 20b0bb85..f30c8a41 100644
+index 20b0bb85..d9fefba0 100644
 --- a/packages/SettingsLib/res/values-de/strings.xml
 +++ b/packages/SettingsLib/res/values-de/strings.xml
 @@ -141,7 +141,7 @@
@@ -841,6 +841,17 @@ index 20b0bb85..f30c8a41 100644
      <string name="tts_default_rate_title" msgid="6030550998379310088">"Sprechgeschwindigkeit"</string>
      <string name="tts_default_rate_summary" msgid="4061815292287182801">"Geschwindigkeit, mit der der Text gesprochen wird"</string>
      <string name="tts_default_pitch_title" msgid="6135942113172488671">"Tonlage"</string>
+@@ -236,8 +236,8 @@
+     <string name="wifi_display_certification_summary" msgid="1155182309166746973">"Optionen zur Zertifizierung für kabellose Übertragung anzeigen"</string>
+     <string name="wifi_verbose_logging_summary" msgid="6615071616111731958">"Level für WLAN-Protokollierung erhöhen, in WiFi Picker pro SSID-RSSI anzeigen"</string>
+     <string name="wifi_connected_mac_randomization_summary" msgid="1743059848752201485">"MAC-Adresse randomisieren, wenn WLAN-Verbindungen hergestellt werden"</string>
+-    <string name="wifi_metered_label" msgid="4514924227256839725">"Kostenpflichtig"</string>
+-    <string name="wifi_unmetered_label" msgid="6124098729457992931">"Nicht kostenpflichtig"</string>
++    <string name="wifi_metered_label" msgid="4514924227256839725">"Getaktete Verbindung"</string>
++    <string name="wifi_unmetered_label" msgid="6124098729457992931">"Nicht getaktet"</string>
+     <string name="select_logd_size_title" msgid="7433137108348553508">"Logger-Puffergrößen"</string>
+     <string name="select_logd_size_dialog_title" msgid="1206769310236476760">"Größe pro Protokollpuffer wählen"</string>
+     <string name="dev_logpersist_clear_warning_title" msgid="684806692440237967">"Speicher der dauerhaften Protokollierung löschen?"</string>
 diff --git a/packages/SettingsLib/res/values-el/onfirelos_strings.xml b/packages/SettingsLib/res/values-el/onfirelos_strings.xml
 new file mode 100644
 index 00000000..63c61dec

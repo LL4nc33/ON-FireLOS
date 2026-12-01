@@ -39,6 +39,10 @@ final class FastTrack {
     private static final Pattern PREVIOUS = Pattern.compile(
             "(voriges lied|vorheriges lied|letztes lied|vorheriger titel|previous( song| track)?)");
     private static final Pattern LOUDER = Pattern.compile("(lauter|louder|volume up)");
+    /** "Was kannst du (alles)?": a fixed answer; a small model rambled through a list. */
+    private static final Pattern ABILITIES = Pattern.compile("(was kannst du( alles)?( so)?"
+            + "|was kannst du denn|wobei kannst du (mir )?helfen|what can you do"
+            + "|what can you help (me )?with)");
     private static final Pattern QUIETER = Pattern.compile("(leiser|quieter|volume down)");
     private static final Pattern TIMER = Pattern.compile(
             "(?:stell(?:e)? )?(?:einen |den |a |the )?(?:timer|wecker in) (?:auf |für |von |for |in )?"
@@ -83,6 +87,18 @@ final class FastTrack {
         final Tools tools = new Tools(context);
         Tools.Result result = null;
         String spoken = context.getString(R.string.fast_ok);
+        if (ABILITIES.matcher(t).matches()) {
+            // Said in the language asked in, whatever the tablet's.
+            final android.content.res.Configuration c = new android.content.res.Configuration(
+                    context.getResources().getConfiguration());
+            c.setLocale(t.startsWith("what") ? Locale.ENGLISH : Locale.GERMAN);
+            final String said = context.createConfigurationContext(c)
+                    .getString(R.string.fast_abilities);
+            callback.onText(said);
+            callback.onSentence(said);
+            callback.onDone(said);
+            return said;
+        }
         if (PAUSE.matcher(t).matches()) {
             result = tools.run("media", "{\"action\":\"pause\"}");
         } else if (PLAY.matcher(t).matches()) {
@@ -129,7 +145,14 @@ final class FastTrack {
             callback.onChip(result.chip);
         }
         callback.onText(spoken);
-        callback.onSentence(spoken);
+        // "Okay" after "Pause" says nothing a sound would not: a short one instead, as the
+        // listening sounds are on. A timer's length is said.
+        if (spoken.equals(context.getString(R.string.fast_ok))
+                && Prefs.flag(context, Prefs.SOUNDS)) {
+            Chime.ok();
+        } else {
+            callback.onSentence(spoken);
+        }
         callback.onDone(spoken);
         return spoken;
     }

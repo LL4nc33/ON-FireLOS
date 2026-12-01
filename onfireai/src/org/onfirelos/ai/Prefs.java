@@ -41,6 +41,10 @@ final class Prefs {
     static final String SITES_AVOID = "sites_avoid";
     /** Skills turned off, by name, separated by commas. */
     static final String SKILLS_OFF = "skills_off";
+    /** Said by itself (see Proactive): an appointment soon, a weather warning, rain soon. */
+    static final String TELL_EVENTS = "tell_events";
+    static final String TELL_WARNINGS = "tell_warnings";
+    static final String TELL_RAIN = "tell_rain";
     static final String LISTEN_NOW = "listen_now";
     static final String SEARCH_URL = "search_url";
     static final String LEARN = "learn";

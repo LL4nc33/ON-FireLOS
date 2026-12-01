@@ -38,6 +38,12 @@ final class Chime {
                 0.22), "ONFireAI-chime").start();
     }
 
+    /** Two quick rising taps: done, for a short command that needs no words ("Pause"). */
+    static void ok() {
+        new Thread(() -> render(new float[][] { { 1568.0f, 0.06f }, { 2093.0f, 0.10f } },
+                0.14), "ONFireAI-chime").start();
+    }
+
     /** Falling and softer: the microphone is closed again. */
     static void close() {
         new Thread(() -> render(new float[][] { { 1318.5f, 0.07f }, { 880.0f, 0.16f } },

@@ -129,6 +129,18 @@ public class SettingsActivity extends Activity {
         mPage.row(getString(R.string.pref_tts), getString(R.string.pref_tts_summary), false,
                 v -> startActivity(new Intent("com.android.settings.TTS_SETTINGS")));
 
+        mPage.section(R.string.section_tell);
+        mPage.toggle(getString(R.string.pref_tell_events),
+                getString(R.string.pref_tell_events_summary), Prefs.flag(this, Prefs.TELL_EVENTS),
+                (b, on) -> Prefs.put(this, Prefs.TELL_EVENTS, on));
+        mPage.toggle(getString(R.string.pref_tell_warnings),
+                getString(R.string.pref_tell_warnings_summary),
+                Prefs.flag(this, Prefs.TELL_WARNINGS),
+                (b, on) -> Prefs.put(this, Prefs.TELL_WARNINGS, on));
+        mPage.toggle(getString(R.string.pref_tell_rain),
+                getString(R.string.pref_tell_rain_summary), Prefs.flag(this, Prefs.TELL_RAIN),
+                (b, on) -> Prefs.put(this, Prefs.TELL_RAIN, on));
+
         mPage.section(R.string.section_own_voice);
         mVoiceProvider = mPage.row(getString(R.string.pref_voice_provider), "", true,
                 v -> pickVoiceProvider());

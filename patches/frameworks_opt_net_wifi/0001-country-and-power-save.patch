@@ -26,10 +26,21 @@ index ff9ff02..c9f97d4 100644
          return null;
      }
 diff --git a/service/java/com/android/server/wifi/WifiStateMachine.java b/service/java/com/android/server/wifi/WifiStateMachine.java
-index b8db19a..4706a3d 100644
+index b8db19a..91e069a 100644
 --- a/service/java/com/android/server/wifi/WifiStateMachine.java
 +++ b/service/java/com/android/server/wifi/WifiStateMachine.java
-@@ -2375,6 +2375,11 @@ public class WifiStateMachine extends StateMachine {
+@@ -211,7 +211,9 @@ public class WifiStateMachine extends StateMachine {
+     private String mLastBssid;
+     private int mLastNetworkId; // The network Id we successfully joined
+ 
+-    private boolean mIpReachabilityDisconnectEnabled = true;
++    // ON-FireLOS: a router or DNS server that misses a few ARP probes (seen every few
++    // minutes on FritzBox networks) no longer drops the connection.
++    private boolean mIpReachabilityDisconnectEnabled = false;
+ 
+     private void processRssiThreshold(byte curRssi, int reason,
+             WifiNative.WifiRssiEventHandler rssiHandler) {
+@@ -2375,6 +2377,11 @@ public class WifiStateMachine extends StateMachine {
                      + " suppState:" + mSupplicantStateTracker.getSupplicantStateName());
          }
          enableRssiPolling(screenOn);
@@ -41,7 +52,7 @@ index b8db19a..4706a3d 100644
          if (mUserWantsSuspendOpt.get()) {
              int shouldReleaseWakeLock = 0;
              if (screenOn) {
-@@ -2842,7 +2847,7 @@ public class WifiStateMachine extends StateMachine {
+@@ -2842,7 +2849,7 @@ public class WifiStateMachine extends StateMachine {
      void handlePostDhcpSetup() {
          /* Restore power save and suspend optimizations */
          setSuspendOptimizationsNative(SUSPEND_DUE_TO_DHCP, true);
@@ -50,7 +61,7 @@ index b8db19a..4706a3d 100644
  
          p2pSendMessage(WifiP2pServiceImpl.BLOCK_DISCOVERY, WifiP2pServiceImpl.DISABLED);
  
-@@ -3715,7 +3720,7 @@ public class WifiStateMachine extends StateMachine {
+@@ -3715,7 +3722,7 @@ public class WifiStateMachine extends StateMachine {
          mWifiNative.setSuspendOptimizations(mInterfaceName, mSuspendOptNeedsDisabled == 0
                  && mUserWantsSuspendOpt.get());
  
@@ -59,3 +70,84 @@ index b8db19a..4706a3d 100644
  
          if (mP2pSupported) {
              p2pSendMessage(WifiStateMachine.CMD_ENABLE_P2P);
+diff --git a/service/java/com/android/server/wifi/hotspot2/PasspointManager.java b/service/java/com/android/server/wifi/hotspot2/PasspointManager.java
+index 5d3ffe3..a773bcd 100644
+--- a/service/java/com/android/server/wifi/hotspot2/PasspointManager.java
++++ b/service/java/com/android/server/wifi/hotspot2/PasspointManager.java
+@@ -352,6 +352,13 @@ public class PasspointManager {
+     public List<Pair<PasspointProvider, PasspointMatch>> getAllMatchedProviders(
+             ScanResult scanResult) {
+         List<Pair<PasspointProvider, PasspointMatch>> allMatches = new ArrayList<>();
++        // ON-FireLOS: no Passpoint profile, no ANQP queries. Each query takes the radio off
++        // its channel and times out on this driver; with many hotspot 2.0 access points
++        // around, DHCP and traffic starve and Wi-Fi drops. Found first by madwiz92 on XDA
++        // (July 2026) and independently here.
++        if (mProviders.isEmpty()) {
++            return allMatches;
++        }
+ 
+         // Retrieve the relevant information elements, mainly Roaming Consortium IE and Hotspot 2.0
+         // Vendor Specific IE.
+diff --git a/service/java/com/android/server/wifi/scanner/WificondScannerImpl.java b/service/java/com/android/server/wifi/scanner/WificondScannerImpl.java
+index 68dce53..af68495 100644
+--- a/service/java/com/android/server/wifi/scanner/WificondScannerImpl.java
++++ b/service/java/com/android/server/wifi/scanner/WificondScannerImpl.java
+@@ -29,6 +29,8 @@ import com.android.internal.R;
+ import com.android.server.wifi.Clock;
+ import com.android.server.wifi.ScanDetail;
+ import com.android.server.wifi.WifiMonitor;
++import com.android.server.wifi.SelfRecovery;
++import com.android.server.wifi.WifiInjector;
+ import com.android.server.wifi.WifiNative;
+ import com.android.server.wifi.scanner.ChannelHelper.ChannelCollection;
+ import com.android.server.wifi.util.ScanResultUtil;
+@@ -194,6 +196,7 @@ public class WificondScannerImpl extends WifiScannerImpl implements Handler.Call
+                         mIfaceName, settings.scanType, freqs, hiddenNetworkSSIDSet);
+                 if (!success) {
+                     Log.e(TAG, "Failed to start scan, freqs=" + freqs);
++                    scanFailedAgain();
+                 }
+             } else {
+                 // There is a scan request but no available channels could be scanned for.
+@@ -254,9 +257,33 @@ public class WificondScannerImpl extends WifiScannerImpl implements Handler.Call
+         Log.w(TAG, "restartBatchedScan() is not supported");
+     }
+ 
++    // ON-FireLOS: scan watchdog.
++    private static final int STUCK_SCANS = 3;
++    private static final long RECOVERY_GAP_MS = 10 * 60 * 1000;
++    private int mFailedScansInRow;
++    private long mLastRecoveryMs = -RECOVERY_GAP_MS;
++
++    private void scanFailedAgain() {
++        mFailedScansInRow++;
++        final long now = mClock.getElapsedSinceBootMillis();
++        if (mFailedScansInRow < STUCK_SCANS || now - mLastRecoveryMs < RECOVERY_GAP_MS) {
++            return;
++        }
++        Log.e(TAG, mFailedScansInRow + " scans failed in a row, restarting Wi-Fi");
++        mFailedScansInRow = 0;
++        mLastRecoveryMs = now;
++        try {
++            WifiInjector.getInstance().getSelfRecovery()
++                    .trigger(SelfRecovery.REASON_LAST_RESORT_WATCHDOG);
++        } catch (RuntimeException e) {
++            Log.e(TAG, "Wi-Fi restart failed", e);
++        }
++    }
++
+     private void handleScanTimeout() {
+         synchronized (mSettingsLock) {
+             Log.e(TAG, "Timed out waiting for scan result from wificond");
++            scanFailedAgain();
+             reportScanFailure();
+             mScanTimeoutListener = null;
+         }
+@@ -275,6 +302,7 @@ public class WificondScannerImpl extends WifiScannerImpl implements Handler.Call
+                 break;
+             case WifiMonitor.SCAN_RESULTS_EVENT:
+                 cancelScanTimeout();
++                mFailedScansInRow = 0;
+                 pollLatestScanData();
+                 break;
+             default:
