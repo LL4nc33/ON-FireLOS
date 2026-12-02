@@ -1,5 +1,5 @@
 diff --git a/BoardConfig.mk b/BoardConfig.mk
-index 0134616..cf2c4b2 100644
+index 0134616..2af961e 100644
 --- a/BoardConfig.mk
 +++ b/BoardConfig.mk
 @@ -1,4 +1,26 @@
@@ -140,7 +140,7 @@ index 0134616..cf2c4b2 100644
 +# ON-FireLOS: the bundled apps this ROM reworks carry it in their version
 +# name, after their own number (app-versions.py): "ON-FireLOS 1.01 (20261108)".
 +# ONFIRELOS_VERSION is the release number, counted up per release.
-+ONFIRELOS_VERSION := 1.21
++ONFIRELOS_VERSION := 1.23
 +ONFIRELOS_APP_VERSION := ON-FireLOS $(ONFIRELOS_VERSION) ($(shell date +%Y%m%d))
 diff --git a/bluetooth/libbt-vendor/mtk.c b/bluetooth/libbt-vendor/mtk.c
 index eaf233b..f60137e 100644
@@ -16987,10 +16987,10 @@ index 0000000..5e52ad2
 +genfscon sysfs /devices/soc/11007000.i2c/i2c-7/7-0038/ftsgesturewakeup u:object_r:sysfs_touch_wake:s0
 diff --git a/sepolicy/onfirelos.te b/sepolicy/onfirelos.te
 new file mode 100644
-index 0000000..c5fa8af
+index 0000000..2965334
 --- /dev/null
 +++ b/sepolicy/onfirelos.te
-@@ -0,0 +1,519 @@
+@@ -0,0 +1,530 @@
 +# ==========================================================================
 +# ON-FireLOS: services that ran in the init domain without a label of
 +# their own.
@@ -17510,6 +17510,17 @@ index 0000000..c5fa8af
 +# --- Double tap to wake ------------------------------------------------------
 +# The power HAL writes the touch controller's wake mode (power.c, setFeature).
 +allow hal_power_default sysfs_touch_wake:file rw_file_perms;
++
++# --- Widevine ---------------------------------------------------------------
++# The 2017 Widevine HAL keeps its device files in /data/mediadrm (the path is in
++# the blob; Android 9 labels it media_data_file). Denied, it could not even start
++# L3 ("Could not write to /data/mediadrm/IDM1013/L3/ay64.dat"), and every DRM
++# request failed with OEMCrypto error 28.
++allow hal_drm_widevine media_data_file:dir create_dir_perms;
++allow hal_drm_widevine media_data_file:file create_file_perms;
++# L1: the keybox comes through MediaTek's key service kisd (abstract socket "kisd");
++# denied, the TEE answered "Bad address" and Widevine fell back to L3.
++allow hal_drm_widevine kisd:unix_stream_socket connectto;
 diff --git a/sepolicy/property_contexts b/sepolicy/property_contexts
 index 5d4e5cd..2a159db 100644
 --- a/sepolicy/property_contexts
@@ -17554,7 +17565,7 @@ index 0000000..136b6bc
 +# domain.te:519 nobody may register anything on that.
 +audiosignalprocessor    u:object_r:audiosignalprocessor_service:s0
 diff --git a/system.prop b/system.prop
-index 3deef57..84370b0 100644
+index 3deef57..7fff658 100644
 --- a/system.prop
 +++ b/system.prop
 @@ -1,5 +1,3 @@
@@ -17573,7 +17584,7 @@ index 3deef57..84370b0 100644
  ro.board.platform=mt8173
  ro.camera.sound.forced=0
  ro.carrier=wifi-only
-@@ -27,3 +28,38 @@ service.wcn.coredump.mode=2
+@@ -27,3 +28,43 @@ service.wcn.coredump.mode=2
  service.wcn.driver.ready=no
  wifi.direct.interface=p2p0
  wifi.interface=wlan0
@@ -17612,6 +17623,11 @@ index 3deef57..84370b0 100644
 +# in a different process and gets nothing usable from that. So
 +# CameraSource takes real YUV data in shared memory.
 +ro.camera.recording.yuv_only=true
++
++# ON-FireLOS: Widevine L1. liboemcrypto only uses MediaTek's TEE (/dev/trustzone, the
++# keybox Amazon provisioned) when this property says so - without the "ro." its
++# strings spell. Without it: "No tee", L3 only, SD video in Netflix and Prime.
++mtk_in_house_tee_support=1
 diff --git a/tools/patch_camera_client.py b/tools/patch_camera_client.py
 index 0c2a4fb..7c7ec1e 100644
 --- a/tools/patch_camera_client.py
