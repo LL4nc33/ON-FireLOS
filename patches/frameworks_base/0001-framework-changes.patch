@@ -3434,6 +3434,19 @@ index 03d587bd..91a94fc8 100644
                android:orientation="horizontal"
                android:divider="@android:color/transparent"
                android:showDividers="middle" />
+diff --git a/packages/SystemUI/res/layout/qs_tile_label.xml b/packages/SystemUI/res/layout/qs_tile_label.xml
+index 980442c4..dd8f773e 100644
+--- a/packages/SystemUI/res/layout/qs_tile_label.xml
++++ b/packages/SystemUI/res/layout/qs_tile_label.xml
+@@ -43,7 +43,7 @@
+             android:clickable="false"
+             android:padding="0dp"
+             android:gravity="center"
+-            android:ellipsize="marquee"
++            android:ellipsize="end"
+             android:textAppearance="@style/TextAppearance.QS.TileLabel"
+             android:textColor="?android:attr/textColorPrimary"/>
+ 
 diff --git a/packages/SystemUI/res/layout/quick_qs_status_icons.xml b/packages/SystemUI/res/layout/quick_qs_status_icons.xml
 index 94189bb9..94d47119 100644
 --- a/packages/SystemUI/res/layout/quick_qs_status_icons.xml
@@ -6632,6 +6645,25 @@ index 88e839e4..2a6ffff5 100644
              case "heads_up":
                  return new HeadsUpTile(mHost);
              case "livedisplay":
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java
+index 5157534c..e3ed430a 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java
+@@ -118,6 +118,14 @@ public class QSTileView extends QSTileBaseView {
+                         SpannableStringBuilder.SPAN_INCLUSIVE_INCLUSIVE);
+             }
+             mState = state.state;
++            // ON-FireLOS: onMeasure() makes the label single-line for good once a text
++            // needed more than two lines ("Connecting..."); every later name was then cut
++            // on both sides ("ummus 5GH:"). Each new text gets its two lines back, and
++            // what still does not fit ends in an ellipsis.
++            if (!Objects.equals(mLabel.getText(), state.label)) {
++                mLabel.setSingleLine(false);
++                mLabel.setMaxLines(MAX_LABEL_LINES);
++            }
+             mLabel.setText(state.label);
+         }
+         if (!Objects.equals(mSecondLine.getText(), state.secondaryLabel)) {
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tiles/CaptureTile.java b/packages/SystemUI/src/com/android/systemui/qs/tiles/CaptureTile.java
 new file mode 100644
 index 00000000..8821973e

@@ -287,9 +287,18 @@ itself by a small keyword spotting model (sherpa-onnx, zipformer 3.3M, offline);
 nothing is sent anywhere before it. On it, a short sound, and the sheet comes up
 listening.
 
-- It listens only while the tablet charges, unless that is turned off - it keeps
-  one of the four cores 38% busy with its two listeners (measured on my device;
-  one listener was about 25%) and needs about 100MB of memory.
+- It listens only while the tablet charges, unless that is turned off, and needs
+  about 100MB of memory. Its two listeners cost 39% of one of the four cores - with
+  nothing to hear as well, so a quiet gate stands in front of them: they only get
+  the sound while something is 6dB over the room's floor (the quietest moment,
+  following a steady noise such as a fan up by 0.2dB a second) or over 42dB (speech
+  at a normal level from across the room arrives at 43-46dB on this microphone,
+  a quiet room at 30-38). They stay on 1.5s after; reopened, they first hear the
+  half second before, so the start of a word is not lost. With music playing,
+  while ON-FireAI speaks and with a test recording the gate stays open. Measured
+  on my device in a quiet room at night: 0% instead of 39% of a core. Offline,
+  "Alexa" spoken into a recorded room was heard from 0.5s before the gate opened
+  exactly as often as with the whole recording (3 of 4 both ways).
 - It pauses only while ON-FireAI itself listens. Said while ON-FireAI speaks, it
   cuts the answer short and ON-FireAI listens (to the answer of its own question,
   if one is open).

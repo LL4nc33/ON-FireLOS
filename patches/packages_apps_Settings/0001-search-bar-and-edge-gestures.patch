@@ -7115,3 +7115,35 @@ index 004e89c..6ce96ff 100644
      }
  
      @VisibleForTesting
+diff --git a/src/com/android/settings/wifi/SavedAccessPointsWifiSettings.java b/src/com/android/settings/wifi/SavedAccessPointsWifiSettings.java
+index 76e4557..4a525f2 100644
+--- a/src/com/android/settings/wifi/SavedAccessPointsWifiSettings.java
++++ b/src/com/android/settings/wifi/SavedAccessPointsWifiSettings.java
+@@ -228,8 +228,11 @@ public class SavedAccessPointsWifiSettings extends SettingsPreferenceFragment
+                         // Reset the saved access point data
+                         mAccessPointSavedState = null;
+                     }
++                    // ON-FireLOS: open to edit (password, proxy, IP), also out of range;
++                    // AOSP only showed it, with Forget. Passpoint profiles stay view-only.
+                     mDialog = WifiDialog.createModal(getActivity(), this, mDlgAccessPoint,
+-                            WifiConfigUiBase.MODE_VIEW);
++                            mDlgAccessPoint.isPasspointConfig() ? WifiConfigUiBase.MODE_VIEW
++                                    : WifiConfigUiBase.MODE_MODIFY);
+                 }
+                 mSelectedAccessPoint = mDlgAccessPoint;
+ 
+diff --git a/src/com/android/settings/wifi/WifiConfigController.java b/src/com/android/settings/wifi/WifiConfigController.java
+index 26e7b57..10adddc 100644
+--- a/src/com/android/settings/wifi/WifiConfigController.java
++++ b/src/com/android/settings/wifi/WifiConfigController.java
+@@ -317,6 +317,10 @@ public class WifiConfigController implements TextWatcher,
+ 
+             if (mMode == WifiConfigUiBase.MODE_MODIFY) {
+                 mConfigUi.setSubmitButton(res.getString(R.string.wifi_save));
++                // ON-FireLOS: a saved network edited keeps its Forget button.
++                if (mAccessPoint.isSaved()) {
++                    mConfigUi.setForgetButton(res.getString(R.string.wifi_forget));
++                }
+             } else if (mMode == WifiConfigUiBase.MODE_CONNECT) {
+                 mConfigUi.setSubmitButton(res.getString(R.string.wifi_connect));
+             } else {

@@ -205,7 +205,9 @@ public class WakeWord extends Service {
         }
         final String test = intent == null ? null : intent.getStringExtra("test_wav");
         if (test != null) {
-            new Thread(() -> testFile(test), "ONFireAI-wake-test").start();
+            // test_quiet: only the log, no sound and no sheet (checks at night).
+            final boolean quiet = intent.getBooleanExtra("test_quiet", false);
+            new Thread(() -> testFile(test, quiet), "ONFireAI-wake-test").start();
             return START_NOT_STICKY;
         }
         if (mThread == null) {
@@ -229,7 +231,7 @@ public class WakeWord extends Service {
         return null;
     }
 
-    private void testFile(String path) {
+    private void testFile(String path, boolean quiet) {
         try {
             final KeywordSpotterConfig config = config();
             final KeywordSpotter spotter = new KeywordSpotter(getAssets(), config);
@@ -256,7 +258,7 @@ public class WakeWord extends Service {
             }
             Log.i(TAG, "wake word test " + path + ": '" + heard.trim() + "'");
             // Heard: the whole way on, sound and sheet, as if it had been said.
-            if (!heard.trim().isEmpty()) {
+            if (!heard.trim().isEmpty() && !quiet) {
                 mMain.post(this::wake);
             }
             stream.release();
@@ -415,6 +417,24 @@ public class WakeWord extends Service {
         return got / 2;
     }
 
+    /** One chunk to both listeners: the late one gets what came LATE samples ago. */
+    private static void feed(OnlineStream stream, OnlineStream late, float[] delayed,
+            float[] chunk) {
+        final int n = chunk.length;
+        stream.acceptWaveform(chunk, RATE);
+        System.arraycopy(chunk, 0, delayed, LATE, n);
+        late.acceptWaveform(java.util.Arrays.copyOf(delayed, n), RATE);
+        System.arraycopy(delayed, n, delayed, 0, LATE);
+    }
+
+    private static float[] toFloat(short[] pcm, int n) {
+        final float[] out = new float[n];
+        for (int i = 0; i < n; i++) {
+            out[i] = pcm[i] / 32768f;
+        }
+        return out;
+    }
+
     private boolean mayListen() {
         // Paused only while ON-FireAI itself listens: while it speaks, the word interrupts it.
         return !sPaused && !Session.listening() && (mCharging
@@ -475,6 +495,15 @@ public class WakeWord extends Service {
     private static final int LATE = RATE * 13 / 100;
     /** One word heard by both listeners counts once. */
     private static final long AGAIN_AFTER = 2000;
+    /** The quiet gate: dB over the room's floor that opens it, how long it stays open,
+     *  what it hears from before, and how fast the floor follows a steady noise. */
+    private static final float GATE_DB = 6f;
+    private static final int GATE_HANG_CHUNKS = 15;     // 1.5 s
+    private static final int GATE_PREROLL_CHUNKS = 5;   // 0.5 s
+    private static final float GATE_RISE_DB = 0.02f;    // 0.2 dB a second
+    /** Open over this whatever the floor: speech at a normal level reaches 43-46 dB on
+     *  this microphone from across a room, a quiet room 30-38. */
+    private static final float GATE_ALWAYS_DB = 42f;
 
     private void listen(KeywordSpotter spotter, OnlineStream stream, OnlineStream late) {
         final short[] pcm = new short[RATE / 10];
@@ -485,6 +514,10 @@ public class WakeWord extends Service {
         final short[][] recent = new short[PREROLL_CHUNKS][];
         final float[] levels = new float[AMBIENT_CHUNKS];
         int count = 0;
+        // The quiet gate: the room's floor, and until which chunk the spotter listens.
+        float noise = Float.MAX_VALUE;
+        int openUntil = 0;
+        boolean gated = false;
         java.io.InputStream test = null;
         AudioRecord record = null;
         // The tablet's own music out of the microphone, where the ROM hands a copy of it.
@@ -570,8 +603,33 @@ public class WakeWord extends Service {
                     continue;
                 }
                 recent[count % PREROLL_CHUNKS] = java.util.Arrays.copyOf(heard, n);
-                levels[count % AMBIENT_CHUNKS] = db(heard, n);
+                final float level = db(heard, n);
+                levels[count % AMBIENT_CHUNKS] = level;
                 count++;
+                // The spotter costs about 40% of a core with nothing to hear. It only gets
+                // the room while something louder than its floor goes on, and a moment
+                // after; reopened, it hears the half second before first, so a word's
+                // start is not lost. The floor follows a steady noise (a fan) up slowly.
+                noise = level < noise ? level : noise + GATE_RISE_DB;
+                if (level > noise + GATE_DB || level > GATE_ALWAYS_DB) {
+                    openUntil = count + GATE_HANG_CHUNKS;
+                }
+                final boolean open = count <= openUntil || test != null || Session.speaking()
+                        || (echo != null && echo.cleaning());
+                if (!open) {
+                    gated = true;
+                    continue;
+                }
+                if (gated) {
+                    gated = false;
+                    spotter.reset(stream);
+                    spotter.reset(late);
+                    java.util.Arrays.fill(delayed, 0f);
+                    for (int k = Math.min(count - 1, GATE_PREROLL_CHUNKS); k >= 1; k--) {
+                        final short[] before = recent[(count - 1 - k) % PREROLL_CHUNKS];
+                        feed(stream, late, delayed, toFloat(before, before.length));
+                    }
+                }
                 int peak = 0;
                 for (int i = 0; i < n; i++) {
                     samples[i] = heard[i] / 32768f;
@@ -582,11 +640,7 @@ public class WakeWord extends Service {
                 }
                 final float[] chunk = n == samples.length ? samples
                         : java.util.Arrays.copyOf(samples, n);
-                stream.acceptWaveform(chunk, RATE);
-                // The late listener: what came LATE samples ago, then the new chunk waits.
-                System.arraycopy(chunk, 0, delayed, LATE, n);
-                late.acceptWaveform(java.util.Arrays.copyOf(delayed, n), RATE);
-                System.arraycopy(delayed, n, delayed, 0, LATE);
+                feed(stream, late, delayed, chunk);
                 final String first = decode(spotter, stream);
                 final String second = decode(spotter, late);
                 final long now = android.os.SystemClock.elapsedRealtime();
