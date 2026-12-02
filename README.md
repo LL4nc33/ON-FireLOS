@@ -11,14 +11,14 @@ later.
 - **New design:** large titles, cards, light and dark
 - **Camera** (photo, video), Bluetooth, 5GHz Wi-Fi
 - **Chromium 138:** ad blocking, web apps, reader, picture in picture
-- **YouTube** smooth up to 1080p
+- **YouTube** smooth up to 1080p, **Widevine L1** for streaming apps
 - **Clock with weather**, *Today* widget
 - **Gallery** with Immich backup
 - **No Google needed:** Droid-ify, Aurora Store
 - **No Amazon:** no apps, no lock screen ads
 - **System updates** built in with what's new and a version history, tested on my device
 - **Fast:** boots in 25s, 1GB compressed RAM
-- Game controllers, edge swipes, battery protection, an optional [assistant](docs/ONFIREAI.md)
+- Game controllers, edge swipes, double tap to wake, battery protection, an optional [assistant](docs/ONFIREAI.md)
 
 <details>
 <summary>What was tuned under the hood</summary>
@@ -40,6 +40,12 @@ later.
 - Videos decoded in hardware: 1080p60 at 11% CPU
 - Web page graphics drawn on the GPU
 - A web page that hangs the GPU only closes that page, not the system
+- Videos no longer stop after 18 minutes (a leak in Android's media code)
+
+**Wi-Fi and standby**
+- Stays connected when the router misses a few replies
+- Wi-Fi no longer wakes the tablet every 1.6s in standby
+- Battery apps see the real charge and discharge current
 
 **Storage and boot**
 - Boots in 25s instead of 55s
@@ -98,7 +104,6 @@ that memory stays free for your apps.
 
 - No security updates from Google: Android 9, LineageOS 16 and the 3.18 kernel are no longer maintained.
 - Chromium 138 is the last WebView for Android 9: no newer engine yet.
-- Streaming video may play in SD only (Widevine L1 untested).
 - Heavy WebGL pages can freeze the GPU driver;
   large `backdrop-filter: blur` areas make scrolling stutter. Both are limits of
   the PowerVR driver, not fixable in the ROM.
