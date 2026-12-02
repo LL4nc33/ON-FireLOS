@@ -322,4 +322,23 @@ info "ROM:     $(r getprop ro.lineage.version)"
 info "Built:   $(r getprop ro.build.date)"
 info "Android: $(r getprop ro.build.version.release)"
 info "Cameras: $(r 'dumpsys media.camera' | grep -m1 'Number of camera devices')"
+
+# When the transfer failed, the tablet simply boots the old system - "booted" alone proves
+# nothing (seen 2026-12-01: push and sideload both broke off, the previous build kept running).
+WANT=$(python - "$ZIP" <<'PY'
+import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+for n in z.namelist():
+    if n.endswith("build.prop"):
+        for line in z.read(n).decode("utf-8", "replace").splitlines():
+            if line.startswith("ro.build.date="):
+                print(line.split("=", 1)[1]); sys.exit(0)
+PY
+)
+HAVE=$(r getprop ro.build.date)
+if [ -n "$WANT" ] && [ "$WANT" != "$HAVE" ]; then
+    bad "NOT the ZIP that is installed: device $HAVE, ZIP $WANT"
+    exit 1
+fi
+[ -n "$WANT" ] && ok "The device runs the ZIP ($HAVE)"
 printf '\n  Next step:  bash scripts/verify-camera.sh\n\n'

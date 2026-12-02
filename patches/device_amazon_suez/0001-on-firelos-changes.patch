@@ -1,5 +1,5 @@
 diff --git a/BoardConfig.mk b/BoardConfig.mk
-index 0134616..315552a 100644
+index 0134616..747daff 100644
 --- a/BoardConfig.mk
 +++ b/BoardConfig.mk
 @@ -1,4 +1,26 @@
@@ -140,7 +140,7 @@ index 0134616..315552a 100644
 +# ON-FireLOS: the bundled apps this ROM reworks carry it in their version
 +# name, after their own number (app-versions.py): "ON-FireLOS 1.01 (20261108)".
 +# ONFIRELOS_VERSION is the release number, counted up per release.
-+ONFIRELOS_VERSION := 1.19
++ONFIRELOS_VERSION := 1.20
 +ONFIRELOS_APP_VERSION := ON-FireLOS $(ONFIRELOS_VERSION) ($(shell date +%Y%m%d))
 diff --git a/bluetooth/libbt-vendor/mtk.c b/bluetooth/libbt-vendor/mtk.c
 index eaf233b..f60137e 100644
@@ -17729,3 +17729,67 @@ index 0c2a4fb..7c7ec1e 100644
  
  
  if __name__ == "__main__":
+diff --git a/wifi/wpa_supplicant_8_lib/mediatek_driver_cmd_nl80211.c b/wifi/wpa_supplicant_8_lib/mediatek_driver_cmd_nl80211.c
+index fc126c4..f5b7968 100644
+--- a/wifi/wpa_supplicant_8_lib/mediatek_driver_cmd_nl80211.c
++++ b/wifi/wpa_supplicant_8_lib/mediatek_driver_cmd_nl80211.c
+@@ -30,8 +30,15 @@
+ #include "eloop.h"
+ #define PRIV_CMD_SIZE 512
+ 
++/*
++ * ON-FireLOS: the layout the gen3 driver reads (priv_driver_cmd_t): a pointer to the
++ * command, not the command itself. With the text inline, the driver took its first
++ * 8 letters for an address and turned every private command down ("Out of memory"),
++ * SETSUSPENDMODE among them: Wi-Fi never filtered broadcasts with the screen off and
++ * woke the tablet every 1.6 seconds in standby.
++ */
+ typedef struct android_wifi_priv_cmd {
+-    char buf[PRIV_CMD_SIZE];
++    char *buf;
+     int used_len;
+     int total_len;
+ } android_wifi_priv_cmd;
+@@ -1992,19 +1999,24 @@ int wpa_driver_nl80211_driver_cmd(void *priv, char *cmd, char *buf,
+     if (handled == 0) {
+         cmd_len = strlen(cmd);
+ 
+-        memset(&ifr, 0, sizeof(ifr));
+-        memset(&priv_cmd, 0, sizeof(priv_cmd));
+-        memset(buf, 0, buf_len);
+-        strncpy(ifr.ifr_name, bss->ifname, IFNAMSIZ);
+-        ifr.ifr_name[IFNAMSIZ - 1] = '\0';
++        char cmd_buf[PRIV_CMD_SIZE];
+ 
+         if (cmd_len >= PRIV_CMD_SIZE) {
+             wpa_printf(MSG_INFO, "%s: cmd: %s overflow",
+                       __func__, cmd);
+             cmd_len = PRIV_CMD_SIZE - 1;
+         }
++        /* Copied before buf is cleared: some callers pass the command in buf. */
++        memset(cmd_buf, 0, sizeof(cmd_buf));
++        memcpy(cmd_buf, cmd, cmd_len);
+ 
+-        memcpy(priv_cmd.buf, cmd, cmd_len + 1);
++        memset(&ifr, 0, sizeof(ifr));
++        memset(&priv_cmd, 0, sizeof(priv_cmd));
++        memset(buf, 0, buf_len);
++        strncpy(ifr.ifr_name, bss->ifname, IFNAMSIZ);
++        ifr.ifr_name[IFNAMSIZ - 1] = '\0';
++
++        priv_cmd.buf = cmd_buf;
+         priv_cmd.used_len = cmd_len + 1;
+         priv_cmd.total_len = PRIV_CMD_SIZE;
+         ifr.ifr_data = &priv_cmd;
+@@ -2022,6 +2034,11 @@ int wpa_driver_nl80211_driver_cmd(void *priv, char *cmd, char *buf,
+ 
+             drv_errors = 0;
+             ret = 0;
++            /* The driver's answer, where the caller expects it. */
++            if (buf_len > 0) {
++                strncpy(buf, cmd_buf, buf_len - 1);
++                buf[buf_len - 1] = '\0';
++            }
+             if ((os_strncasecmp(cmd, "WLS_BATCHING", 12) == 0))
+                 ret = strlen(buf);
+             /*
