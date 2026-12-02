@@ -1,5 +1,5 @@
 diff --git a/BoardConfig.mk b/BoardConfig.mk
-index 0134616..747daff 100644
+index 0134616..cf2c4b2 100644
 --- a/BoardConfig.mk
 +++ b/BoardConfig.mk
 @@ -1,4 +1,26 @@
@@ -140,7 +140,7 @@ index 0134616..747daff 100644
 +# ON-FireLOS: the bundled apps this ROM reworks carry it in their version
 +# name, after their own number (app-versions.py): "ON-FireLOS 1.01 (20261108)".
 +# ONFIRELOS_VERSION is the release number, counted up per release.
-+ONFIRELOS_VERSION := 1.20
++ONFIRELOS_VERSION := 1.21
 +ONFIRELOS_APP_VERSION := ON-FireLOS $(ONFIRELOS_VERSION) ($(shell date +%Y%m%d))
 diff --git a/bluetooth/libbt-vendor/mtk.c b/bluetooth/libbt-vendor/mtk.c
 index eaf233b..f60137e 100644
@@ -9652,7 +9652,7 @@ index 0000000..383ce2d
 +    <color name="material_deep_teal_100">#C5D1B2</color>
 +</resources>
 diff --git a/overlay/frameworks/base/core/res/res/values/config.xml b/overlay/frameworks/base/core/res/res/values/config.xml
-index 4762674..641a7cc 100755
+index 4762674..394008e 100755
 --- a/overlay/frameworks/base/core/res/res/values/config.xml
 +++ b/overlay/frameworks/base/core/res/res/values/config.xml
 @@ -21,6 +21,26 @@
@@ -9682,7 +9682,7 @@ index 4762674..641a7cc 100755
      <!-- This device does not allow sms service. -->
      <bool name="config_sms_capable">false</bool>
  
-@@ -123,4 +143,19 @@
+@@ -123,4 +143,22 @@
          <item>225</item>    <!-- 10000-11999 -->
          <item>255</item>    <!-- 12000-19417 (max value of light sensor) -->
      </integer-array>
@@ -9701,6 +9701,9 @@ index 4762674..641a7cc 100755
 +    <!-- ON-FireLOS: the clock's standby screen shows notification icons
 +         (deskclock-standby.py). -->
 +    <string name="config_defaultListenerAccessPackages" translatable="false">com.android.deskclock</string>
++    <!-- ON-FireLOS: the touch controller wakes the tablet on a double tap
++         (FocalTech driver, mode 2; the power HAL switches it). -->
++    <bool name="config_supportDoubleTapWake">true</bool>
  </resources>
 diff --git a/overlay/frameworks/base/core/res/res/values/dimens.xml b/overlay/frameworks/base/core/res/res/values/dimens.xml
 new file mode 100644
@@ -14534,10 +14537,10 @@ index 0000000..7b86cea
 +}
 diff --git a/power/power.c b/power/power.c
 new file mode 100644
-index 0000000..75e4308
+index 0000000..b43afd8
 --- /dev/null
 +++ b/power/power.c
-@@ -0,0 +1,287 @@
+@@ -0,0 +1,298 @@
 +/*
 + * Copyright (C) 2026 The ON-FireLOS Project
 + *
@@ -14806,6 +14809,16 @@ index 0000000..75e4308
 +    }
 +}
 +
++/* ON-FireLOS: Settings > Display > Double tap to wake (config_supportDoubleTapWake). */
++#define TOUCH_WAKE "/sys/devices/soc/11007000.i2c/i2c-7/7-0038/ftsgesturewakeup"
++
++static void power_set_feature(struct power_module *module UNUSED, feature_t feature, int state) {
++    if (feature == POWER_FEATURE_DOUBLE_TAP_TO_WAKE) {
++        ALOGI("double tap to wake %s", state ? "on" : "off");
++        write_file(TOUCH_WAKE, state ? "2" : "0");
++    }
++}
++
 +static struct hw_module_methods_t power_module_methods = {
 +    .open = NULL,
 +};
@@ -14824,6 +14837,7 @@ index 0000000..75e4308
 +    .init = power_init,
 +    .setInteractive = power_set_interactive,
 +    .powerHint = power_hint,
++    .setFeature = power_set_feature,
 +};
 diff --git a/prebuilt-apps/Android.mk b/prebuilt-apps/Android.mk
 new file mode 100644
@@ -14970,7 +14984,7 @@ index 36defa3..9cec843 100644
 +# compress 2.5:1 to 3:1, so 512 MB of ZRAM hold about 1.5 GB.
 +/dev/block/zram0    none    swap    defaults    zramsize=1073741824,max_comp_streams=4
 diff --git a/rootdir/etc/init.mt8173.rc b/rootdir/etc/init.mt8173.rc
-index 40e69c4..83378a7 100755
+index 40e69c4..5711a0e 100755
 --- a/rootdir/etc/init.mt8173.rc
 +++ b/rootdir/etc/init.mt8173.rc
 @@ -1,5 +1,33 @@
@@ -15122,11 +15136,14 @@ index 40e69c4..83378a7 100755
  
      # Recycle stuffs
      /system/bin/rm -f /cache/.ipoh.img
-@@ -534,12 +583,74 @@ on post-fs-data
+@@ -534,12 +583,77 @@ on post-fs-data
      start rpmb_svc
  
  on boot
 -    exec u:r:su:s0 root root -- /system/bin/sh /vendor/bin/fix-symlinks.sh
++    # ON-FireLOS: double tap to wake, switched by the power HAL (system).
++    chown system system /sys/devices/soc/11007000.i2c/i2c-7/7-0038/ftsgesturewakeup
++    chmod 0660 /sys/devices/soc/11007000.i2c/i2c-7/7-0038/ftsgesturewakeup
 +    # ON-FireLOS: swap lives in zram. Reading ahead 8 pages on every swap-in
 +    # (page-cluster 3, the default for disks) only decompresses pages that
 +    # are rarely needed next.
@@ -15198,7 +15215,7 @@ index 40e69c4..83378a7 100755
      chmod 0660 /sys/power/autosleep
  
      chmod 0664 /sys/class/leds/lcd-backlight/brightness
-@@ -655,11 +766,6 @@ on property:init.svc.bootanim=running
+@@ -655,11 +769,6 @@ on property:init.svc.bootanim=running
  on property:dev.bootcomplete=1
      write /proc/bootprof "Boot completed"
  
@@ -15210,7 +15227,7 @@ index 40e69c4..83378a7 100755
  on property:vold.decrypt=trigger_reset_main
      write /proc/bootprof "trigger_reset_main"
  
-@@ -681,7 +787,13 @@ on property:dev.bootcomplete=1
+@@ -681,7 +790,13 @@ on property:dev.bootcomplete=1
  
  service kisd /vendor/bin/kisd
  	user root
@@ -15225,7 +15242,7 @@ index 40e69c4..83378a7 100755
  
  ## mtk printk uart controller
  on property:persist.uartconsole.enable=1
-@@ -713,20 +825,37 @@ service fuse_usbotg /system/bin/sdcard -u 1023 -g 1023 -w 1023 -d /mnt/media_rw/
+@@ -713,20 +828,37 @@ service fuse_usbotg /system/bin/sdcard -u 1023 -g 1023 -w 1023 -d /mnt/media_rw/
  service amzn_drmprov /vendor/bin/amzn_drmprov_check
  	class main
  	user root
@@ -15266,7 +15283,7 @@ index 40e69c4..83378a7 100755
      class core
      oneshot
  
-@@ -910,13 +1039,22 @@ service rpmb_svc /vendor/bin/rpmb_svc
+@@ -910,13 +1042,22 @@ service rpmb_svc /vendor/bin/rpmb_svc
      group system drmrpc
      disabled
  
@@ -16842,10 +16859,10 @@ index 494532f..7c0a2db 100644
  allow sn mnt_user_file:lnk_file read;
  #allow sn storage_file:dir search;
 diff --git a/sepolicy/file.te b/sepolicy/file.te
-index 64bee04..6b4aaa3 100644
+index 64bee04..761eb38 100644
 --- a/sepolicy/file.te
 +++ b/sepolicy/file.te
-@@ -1,2 +1,28 @@
+@@ -1,2 +1,30 @@
  
 -type battery_data_file, file_type, data_file_type;
 +type battery_data_file, file_type, data_file_type, core_data_file_type;
@@ -16875,6 +16892,8 @@ index 64bee04..6b4aaa3 100644
 +# of giving them all of /sys.
 +type sysfs_livedisplay, fs_type, sysfs_type;
 +type sysfs_autok, fs_type, sysfs_type;
++# The touch controller's wake switch (double tap to wake).
++type sysfs_touch_wake, fs_type, sysfs_type;
 diff --git a/sepolicy/file_contexts b/sepolicy/file_contexts
 index 801b168..926be46 100644
 --- a/sepolicy/file_contexts
@@ -16919,10 +16938,10 @@ index 801b168..926be46 100644
 +/(vendor|system/vendor)/bin/msensord             u:object_r:msensord_exec:s0
 diff --git a/sepolicy/genfs_contexts b/sepolicy/genfs_contexts
 new file mode 100644
-index 0000000..a5e6fcb
+index 0000000..5e52ad2
 --- /dev/null
 +++ b/sepolicy/genfs_contexts
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,43 @@
 +# The battery nodes were completely unlabelled - everything just
 +# "sysfs". AOSP explicitly says in public/hal_health.te: "Vendors should
 +# mark sysfs_batteryinfo on all files read by health HAL service." This
@@ -16964,12 +16983,14 @@ index 0000000..a5e6fcb
 +genfscon sysfs /module/pvrsrvkm/parameters/gpu_loading u:object_r:sysfs_gpu_loading:s0
 +genfscon sysfs /devices/platform/mtk_disp_mgr.0/rgb u:object_r:sysfs_livedisplay:s0
 +genfscon sysfs /autok u:object_r:sysfs_autok:s0
++# ON-FireLOS: the touch controller wake switch (double tap to wake)
++genfscon sysfs /devices/soc/11007000.i2c/i2c-7/7-0038/ftsgesturewakeup u:object_r:sysfs_touch_wake:s0
 diff --git a/sepolicy/onfirelos.te b/sepolicy/onfirelos.te
 new file mode 100644
-index 0000000..1ecc0bf
+index 0000000..c5fa8af
 --- /dev/null
 +++ b/sepolicy/onfirelos.te
-@@ -0,0 +1,515 @@
+@@ -0,0 +1,519 @@
 +# ==========================================================================
 +# ON-FireLOS: services that ran in the init domain without a label of
 +# their own.
@@ -17485,6 +17506,10 @@ index 0000000..1ecc0bf
 +# MediaTek's camera 3A looks at the battery level, for flash limiting.
 +# suez has no flash: the access is not needed and is not logged.
 +dontaudit cameraserver sysfs_batteryinfo:dir search;
++
++# --- Double tap to wake ------------------------------------------------------
++# The power HAL writes the touch controller's wake mode (power.c, setFeature).
++allow hal_power_default sysfs_touch_wake:file rw_file_perms;
 diff --git a/sepolicy/property_contexts b/sepolicy/property_contexts
 index 5d4e5cd..2a159db 100644
 --- a/sepolicy/property_contexts

@@ -1,0 +1,112 @@
+diff --git a/drivers/input/touchscreen/mediatek/ft5726/focaltech_driver.c b/drivers/input/touchscreen/mediatek/ft5726/focaltech_driver.c
+index 5955de32..e8fc1e2c 100644
+--- a/drivers/input/touchscreen/mediatek/ft5726/focaltech_driver.c
++++ b/drivers/input/touchscreen/mediatek/ft5726/focaltech_driver.c
+@@ -314,6 +314,45 @@ static struct i2c_driver tpd_i2c_driver = {
+ };
+ 
+ #ifdef CONFIG_TOUCHSCREEN_GESTURE_WAKEUP
++/*
++ * ON-FireLOS: double tap to wake. With the screen off the controller only
++ * raises its interrupt every 10 ms while touched (measured). Interrupts less
++ * than BURST ms apart belong to the same touch; a touch held longer than
++ * HOLD ms is a hand or a cover, not a tap. The second tap has to start
++ * within GAP ms after the first ended. Tunable for measurements.
++ */
++static unsigned int dt2w_burst_ms = 40;
++static unsigned int dt2w_hold_ms = 350;
++static unsigned int dt2w_gap_ms = 450;
++static unsigned int dt2w_log;
++module_param(dt2w_burst_ms, uint, 0644);
++module_param(dt2w_hold_ms, uint, 0644);
++module_param(dt2w_gap_ms, uint, 0644);
++module_param(dt2w_log, uint, 0644);
++
++static s64 dt2w_touch_start, dt2w_last_irq;
++
++/* Called for every interrupt while the screen is off: true when a second tap starts. */
++static bool dt2w_is_double_tap(void)
++{
++	s64 now = ktime_to_ms(ktime_get_boottime());
++	s64 since = dt2w_last_irq ? now - dt2w_last_irq : -1;
++	bool tap;
++
++	if (dt2w_log)
++		pr_info("[focal] dt2w irq, %lld ms after the last\n", since);
++	if (since >= 0 && since < dt2w_burst_ms) {
++		dt2w_last_irq = now;		/* the same touch */
++		return false;
++	}
++	/* A new touch. The one before was a tap if short and just over. */
++	tap = since >= 0 && since <= dt2w_gap_ms
++		&& dt2w_last_irq - dt2w_touch_start <= dt2w_hold_ms;
++	dt2w_touch_start = now;
++	dt2w_last_irq = tap ? 0 : now;
++	return tap;
++}
++
+ static void tpd_wakeup_handler(void)
+ {
+ 	kpd_tpd_wakeup_handler(0x1);
+@@ -370,7 +409,8 @@ static int fts_report_value(struct ts_event *data)
+ #endif
+ 
+ #ifdef CONFIG_TOUCHSCREEN_GESTURE_WAKEUP
+-	if (focal_suspend_flag && (gesture_wakeup_enabled == 1)) {
++	if (focal_suspend_flag && (gesture_wakeup_enabled == 1)
++	    && (!gesture_double_tap || dt2w_is_double_tap())) {
+ 		tpd_wakeup_handler();
+ 		focal_suspend_flag = false;
+ #ifdef CONFIG_AMAZON_METRICS_LOG
+diff --git a/drivers/input/touchscreen/mediatek/ft5726/focaltech_ex_fun.c b/drivers/input/touchscreen/mediatek/ft5726/focaltech_ex_fun.c
+index 95d24303..a4ca8d8b 100644
+--- a/drivers/input/touchscreen/mediatek/ft5726/focaltech_ex_fun.c
++++ b/drivers/input/touchscreen/mediatek/ft5726/focaltech_ex_fun.c
+@@ -36,6 +36,7 @@ static struct mutex g_device_mutex;
+ /* 0 for no apk upgrade, 1 for apk upgrade */
+ int apk_debug_flag = 0;
+ int gesture_wakeup_enabled = 0;
++int gesture_double_tap = 0;
+ int g_test = 1;
+ 
+ struct mutex fts_gesture_wakeup_mutex;
+@@ -1249,7 +1250,8 @@ static ssize_t fts_gesture_wakeup_show(struct device *dev,
+ {
+ 	ssize_t status = 0;
+ 
+-	status = scnprintf(buf, 4, "%d\n", gesture_wakeup_enabled);
++	status = scnprintf(buf, 4, "%d\n",
++			gesture_wakeup_enabled ? 1 + gesture_double_tap : 0);
+ 
+ 	return status;
+ }
+@@ -1273,12 +1275,15 @@ static ssize_t fts_gesture_wakeup_store(struct device *dev,
+ 		return -EINVAL;
+ 
+ 	mutex_lock(&fts_gesture_wakeup_mutex);
+-	if (input == 1) {
++	/* ON-FireLOS: 1 any touch wakes (Amazon's mode), 2 a double tap. */
++	if (input == 1 || input == 2) {
+ 		gesture_wakeup_enabled = 1;
++		gesture_double_tap = input == 2;
+ 		mutex_unlock(&fts_gesture_wakeup_mutex);
+ 	}
+ 	else if (input == 0) {
+ 		gesture_wakeup_enabled = 0;
++		gesture_double_tap = 0;
+ 		mutex_unlock(&fts_gesture_wakeup_mutex);
+ 	}
+ 	else {
+diff --git a/drivers/input/touchscreen/mediatek/ft5726/focaltech_ex_fun.h b/drivers/input/touchscreen/mediatek/ft5726/focaltech_ex_fun.h
+index fc7e37fc..241d452f 100644
+--- a/drivers/input/touchscreen/mediatek/ft5726/focaltech_ex_fun.h
++++ b/drivers/input/touchscreen/mediatek/ft5726/focaltech_ex_fun.h
+@@ -74,6 +74,8 @@ extern unsigned char ft_routing_type;
+ #ifdef CONFIG_TOUCHSCREEN_GESTURE_WAKEUP
+ extern void kpd_tpd_wakeup_handler(unsigned long pressed);
+ extern int gesture_wakeup_enabled;
++/* ON-FireLOS: 1 while waking needs a double tap instead of any touch. */
++extern int gesture_double_tap;
+ extern struct mutex fts_gesture_wakeup_mutex;
+ #endif
+ int hid_to_i2c(struct i2c_client *client);
