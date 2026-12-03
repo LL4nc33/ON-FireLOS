@@ -12,7 +12,7 @@ later.
 - **Camera** (photo, video), Bluetooth, 5GHz Wi-Fi
 - **Chromium 138:** ad blocking, web apps, reader, picture in picture
 - **YouTube** smooth up to 1080p, **Widevine L1** for streaming apps
-- **Clock with weather**, *Today* widget
+- **Clock with weather**, *Today* widget, network location without Google
 - **Gallery** with Immich backup
 - **No Google needed:** Droid-ify, Aurora Store
 - **No Amazon:** no apps, no lock screen ads
