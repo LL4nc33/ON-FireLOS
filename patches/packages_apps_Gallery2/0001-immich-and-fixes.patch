@@ -571,14 +571,13 @@ index b21bf3d..9c9b742 100644
          android:visible="false"
 diff --git a/res/values-af/onfirelos_translations.xml b/res/values-af/onfirelos_translations.xml
 new file mode 100644
-index 0000000..a3ec033
+index 0000000..5e32e6e
 --- /dev/null
 +++ b/res/values-af/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Alle foto\'s</string>
 +    <string name="immich_already_there">Reeds op die bediener: %1$d</string>
 +    <string name="immich_backup">Rugsteun nuwe foto\'s en video\'s outomaties</string>
@@ -635,14 +634,13 @@ index 0000000..a3ec033
 +</resources>
 diff --git a/res/values-am/onfirelos_translations.xml b/res/values-am/onfirelos_translations.xml
 new file mode 100644
-index 0000000..db8b71e
+index 0000000..ece67e2
 --- /dev/null
 +++ b/res/values-am/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">ሁሉም ፎቶዎች</string>
 +    <string name="immich_already_there">አስቀድሞ በአገልጋዩ ላይ: %1$d</string>
 +    <string name="immich_backup">አዲስ ፎቶዎችን እና ቪዲዮዎችን በራስ-ሰር ምትኬ አስቀምጥ</string>
@@ -699,14 +697,13 @@ index 0000000..db8b71e
 +</resources>
 diff --git a/res/values-ar/onfirelos_translations.xml b/res/values-ar/onfirelos_translations.xml
 new file mode 100644
-index 0000000..b88088e
+index 0000000..5434940
 --- /dev/null
 +++ b/res/values-ar/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">كل الصور</string>
 +    <string name="immich_already_there">موجودة على الخادم مسبقًا: %1$d</string>
 +    <string name="immich_backup">الاحتفاظ بنسخة احتياطية من الصور والفيديوهات الجديدة تلقائيًا</string>
@@ -763,14 +760,13 @@ index 0000000..b88088e
 +</resources>
 diff --git a/res/values-as/onfirelos_translations.xml b/res/values-as/onfirelos_translations.xml
 new file mode 100644
-index 0000000..434ed2b
+index 0000000..ed388c5
 --- /dev/null
 +++ b/res/values-as/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">সকলো ফট’</string>
 +    <string name="immich_already_there">ইতিমধ্যে ছাৰ্ভাৰত আছে: %1$d</string>
 +    <string name="immich_backup">নতুন ফট’ আৰু ভিডিঅ’ স্বয়ংক্ৰিয়ভাৱে বেকআপ লওক</string>
@@ -827,14 +823,13 @@ index 0000000..434ed2b
 +</resources>
 diff --git a/res/values-ast-rES/onfirelos_translations.xml b/res/values-ast-rES/onfirelos_translations.xml
 new file mode 100644
-index 0000000..8b176b0
+index 0000000..4cece00
 --- /dev/null
 +++ b/res/values-ast-rES/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Toles fotos</string>
 +    <string name="immich_already_there">Yá tán nel sirvidor: %1$d</string>
 +    <string name="immich_backup">Facer copia de seguranza automática de les fotos y vídeos nuevos</string>
@@ -891,14 +886,13 @@ index 0000000..8b176b0
 +</resources>
 diff --git a/res/values-az/onfirelos_translations.xml b/res/values-az/onfirelos_translations.xml
 new file mode 100644
-index 0000000..5fa3324
+index 0000000..edf4953
 --- /dev/null
 +++ b/res/values-az/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Bütün fotolar</string>
 +    <string name="immich_already_there">Artıq serverdədir: %1$d</string>
 +    <string name="immich_backup">Yeni foto və videoların ehtiyat nüsxəsini avtomatik çıxar</string>
@@ -955,14 +949,13 @@ index 0000000..5fa3324
 +</resources>
 diff --git a/res/values-b+sr+Latn/onfirelos_translations.xml b/res/values-b+sr+Latn/onfirelos_translations.xml
 new file mode 100644
-index 0000000..01a3a83
+index 0000000..8a2127f
 --- /dev/null
 +++ b/res/values-b+sr+Latn/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Sve fotografije</string>
 +    <string name="immich_already_there">Već na serveru: %1$d</string>
 +    <string name="immich_backup">Automatski pravi rezervnu kopiju novih slika i videa</string>
@@ -1019,14 +1012,13 @@ index 0000000..01a3a83
 +</resources>
 diff --git a/res/values-be/onfirelos_translations.xml b/res/values-be/onfirelos_translations.xml
 new file mode 100644
-index 0000000..69730fa
+index 0000000..7ef351e
 --- /dev/null
 +++ b/res/values-be/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Усе фота</string>
 +    <string name="immich_already_there">Ужо на серверы: %1$d</string>
 +    <string name="immich_backup">Аўтаматычна ствараць рэзервовыя копіі новых фота і відэа</string>
@@ -1083,14 +1075,13 @@ index 0000000..69730fa
 +</resources>
 diff --git a/res/values-bg/onfirelos_translations.xml b/res/values-bg/onfirelos_translations.xml
 new file mode 100644
-index 0000000..a658440
+index 0000000..33171d1
 --- /dev/null
 +++ b/res/values-bg/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Всички снимки</string>
 +    <string name="immich_already_there">Вече са на сървъра: %1$d</string>
 +    <string name="immich_backup">Автоматично резервно копие на нови снимки и видеоклипове</string>
@@ -1147,14 +1138,13 @@ index 0000000..a658440
 +</resources>
 diff --git a/res/values-bn/onfirelos_translations.xml b/res/values-bn/onfirelos_translations.xml
 new file mode 100644
-index 0000000..4af6202
+index 0000000..dff7a0c
 --- /dev/null
 +++ b/res/values-bn/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">সব ফটো</string>
 +    <string name="immich_already_there">ইতিমধ্যে সার্ভারে আছে: %1$d</string>
 +    <string name="immich_backup">নতুন ফটো ও ভিডিও অটোমেটিক ব্যাক-আপ নিন</string>
@@ -1211,14 +1201,13 @@ index 0000000..4af6202
 +</resources>
 diff --git a/res/values-bs/onfirelos_translations.xml b/res/values-bs/onfirelos_translations.xml
 new file mode 100644
-index 0000000..fb890c5
+index 0000000..fabed5a
 --- /dev/null
 +++ b/res/values-bs/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Sve fotografije</string>
 +    <string name="immich_already_there">Već na serveru: %1$d</string>
 +    <string name="immich_backup">Automatski napravi sigurnosnu kopiju novih fotografija i videozapisa</string>
@@ -1275,14 +1264,13 @@ index 0000000..fb890c5
 +</resources>
 diff --git a/res/values-ca/onfirelos_translations.xml b/res/values-ca/onfirelos_translations.xml
 new file mode 100644
-index 0000000..979de8b
+index 0000000..f855d88
 --- /dev/null
 +++ b/res/values-ca/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Totes les fotos</string>
 +    <string name="immich_already_there">Ja són al servidor: %1$d</string>
 +    <string name="immich_backup">Fes còpia de seguretat automàtica de les fotos i els vídeos nous</string>
@@ -1339,14 +1327,13 @@ index 0000000..979de8b
 +</resources>
 diff --git a/res/values-cs/onfirelos_translations.xml b/res/values-cs/onfirelos_translations.xml
 new file mode 100644
-index 0000000..01f045b
+index 0000000..641cc69
 --- /dev/null
 +++ b/res/values-cs/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Všechny fotky</string>
 +    <string name="immich_already_there">Už na serveru: %1$d</string>
 +    <string name="immich_backup">Automaticky zálohovat nové fotky a videa</string>
@@ -1403,14 +1390,13 @@ index 0000000..01f045b
 +</resources>
 diff --git a/res/values-cy/onfirelos_translations.xml b/res/values-cy/onfirelos_translations.xml
 new file mode 100644
-index 0000000..12b4f4e
+index 0000000..a28dba5
 --- /dev/null
 +++ b/res/values-cy/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Pob llun</string>
 +    <string name="immich_already_there">Ar y gweinydd yn barod: %1$d</string>
 +    <string name="immich_backup">Gwneud copi wrth gefn o luniau a fideos newydd yn awtomatig</string>
@@ -1467,14 +1453,13 @@ index 0000000..12b4f4e
 +</resources>
 diff --git a/res/values-da/onfirelos_translations.xml b/res/values-da/onfirelos_translations.xml
 new file mode 100644
-index 0000000..eef5f22
+index 0000000..65a3c0e
 --- /dev/null
 +++ b/res/values-da/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Alle billeder</string>
 +    <string name="immich_already_there">Allerede på serveren: %1$d</string>
 +    <string name="immich_backup">Sikkerhedskopiér nye billeder og videoer automatisk</string>
@@ -1545,15 +1530,14 @@ index 0000000..8a3d49e
 +</resources>
 diff --git a/res/values-de/onfirelos_immich_strings.xml b/res/values-de/onfirelos_immich_strings.xml
 new file mode 100644
-index 0000000..4850812
+index 0000000..7ba61d5
 --- /dev/null
 +++ b/res/values-de/onfirelos_immich_strings.xml
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,37 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 +    <string name="immich_title">Immich</string>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Alle Fotos</string>
 +    <string name="immich_share_label">Zu Immich hochladen</string>
 +    <string name="immich_upload_channel">Immich-Upload</string>
@@ -1615,14 +1599,13 @@ index 0000000..e039092
 +</resources>
 diff --git a/res/values-el/onfirelos_translations.xml b/res/values-el/onfirelos_translations.xml
 new file mode 100644
-index 0000000..006d821
+index 0000000..bc2cc6a
 --- /dev/null
 +++ b/res/values-el/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Όλες οι φωτογραφίες</string>
 +    <string name="immich_already_there">Ήδη στον διακομιστή: %1$d</string>
 +    <string name="immich_backup">Αυτόματη δημιουργία αντιγράφων ασφαλείας νέων φωτογραφιών και βίντεο</string>
@@ -1679,14 +1662,13 @@ index 0000000..006d821
 +</resources>
 diff --git a/res/values-eo/onfirelos_translations.xml b/res/values-eo/onfirelos_translations.xml
 new file mode 100644
-index 0000000..b110c34
+index 0000000..f3eebdb
 --- /dev/null
 +++ b/res/values-eo/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Ĉiuj fotoj</string>
 +    <string name="immich_already_there">Jam en la servilo: %1$d</string>
 +    <string name="immich_backup">Aŭtomate savkopii novajn fotojn kaj filmetojn</string>
@@ -1743,14 +1725,13 @@ index 0000000..b110c34
 +</resources>
 diff --git a/res/values-es-rUS/onfirelos_translations.xml b/res/values-es-rUS/onfirelos_translations.xml
 new file mode 100644
-index 0000000..8c8e600
+index 0000000..c770171
 --- /dev/null
 +++ b/res/values-es-rUS/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Todas las fotos</string>
 +    <string name="immich_already_there">Ya en el servidor: %1$d</string>
 +    <string name="immich_backup">Crear copias de seguridad de fotos y videos nuevos automáticamente</string>
@@ -1807,14 +1788,13 @@ index 0000000..8c8e600
 +</resources>
 diff --git a/res/values-es/onfirelos_translations.xml b/res/values-es/onfirelos_translations.xml
 new file mode 100644
-index 0000000..29963ff
+index 0000000..60b3198
 --- /dev/null
 +++ b/res/values-es/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Todas las fotos</string>
 +    <string name="immich_already_there">Ya en el servidor: %1$d</string>
 +    <string name="immich_backup">Hacer copia de seguridad automática de fotos y vídeos nuevos</string>
@@ -1871,14 +1851,13 @@ index 0000000..29963ff
 +</resources>
 diff --git a/res/values-et/onfirelos_translations.xml b/res/values-et/onfirelos_translations.xml
 new file mode 100644
-index 0000000..034ea54
+index 0000000..73e75ea
 --- /dev/null
 +++ b/res/values-et/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Kõik fotod</string>
 +    <string name="immich_already_there">Juba serveris: %1$d</string>
 +    <string name="immich_backup">Varunda uued fotod ja videod automaatselt</string>
@@ -1935,14 +1914,13 @@ index 0000000..034ea54
 +</resources>
 diff --git a/res/values-eu/onfirelos_translations.xml b/res/values-eu/onfirelos_translations.xml
 new file mode 100644
-index 0000000..36e056c
+index 0000000..83515db
 --- /dev/null
 +++ b/res/values-eu/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Argazki guztiak</string>
 +    <string name="immich_already_there">Zerbitzarian daude dagoeneko: %1$d</string>
 +    <string name="immich_backup">Egin argazki eta bideo berrien babeskopia automatikoki</string>
@@ -1999,14 +1977,13 @@ index 0000000..36e056c
 +</resources>
 diff --git a/res/values-fa/onfirelos_translations.xml b/res/values-fa/onfirelos_translations.xml
 new file mode 100644
-index 0000000..c1a9e4d
+index 0000000..22ed23f
 --- /dev/null
 +++ b/res/values-fa/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">همه عکس‌ها</string>
 +    <string name="immich_already_there">ازقبل در سرور: %1$d</string>
 +    <string name="immich_backup">پشتیبان‌گیری خودکار از عکس‌ها و ویدیوهای جدید</string>
@@ -2063,14 +2040,13 @@ index 0000000..c1a9e4d
 +</resources>
 diff --git a/res/values-fi/onfirelos_translations.xml b/res/values-fi/onfirelos_translations.xml
 new file mode 100644
-index 0000000..9403faa
+index 0000000..4c0d8d7
 --- /dev/null
 +++ b/res/values-fi/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Kaikki kuvat</string>
 +    <string name="immich_already_there">Jo palvelimella: %1$d</string>
 +    <string name="immich_backup">Varmuuskopioi uudet kuvat ja videot automaattisesti</string>
@@ -2127,14 +2103,13 @@ index 0000000..9403faa
 +</resources>
 diff --git a/res/values-fr-rCA/onfirelos_translations.xml b/res/values-fr-rCA/onfirelos_translations.xml
 new file mode 100644
-index 0000000..d57a936
+index 0000000..4de6429
 --- /dev/null
 +++ b/res/values-fr-rCA/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Toutes les photos</string>
 +    <string name="immich_already_there">Déjà sur le serveur : %1$d</string>
 +    <string name="immich_backup">Sauvegarder automatiquement les nouvelles photos et vidéos</string>
@@ -2191,14 +2166,13 @@ index 0000000..d57a936
 +</resources>
 diff --git a/res/values-fr/onfirelos_translations.xml b/res/values-fr/onfirelos_translations.xml
 new file mode 100644
-index 0000000..edc5575
+index 0000000..81f784a
 --- /dev/null
 +++ b/res/values-fr/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Toutes les photos</string>
 +    <string name="immich_already_there">Déjà sur le serveur : %1$d</string>
 +    <string name="immich_backup">Sauvegarder automatiquement les nouvelles photos et vidéos</string>
@@ -2255,14 +2229,13 @@ index 0000000..edc5575
 +</resources>
 diff --git a/res/values-fy-rNL/onfirelos_translations.xml b/res/values-fy-rNL/onfirelos_translations.xml
 new file mode 100644
-index 0000000..e4e663d
+index 0000000..e4f33ed
 --- /dev/null
 +++ b/res/values-fy-rNL/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Alle foto\'s</string>
 +    <string name="immich_already_there">Al op de server: %1$d</string>
 +    <string name="immich_backup">Nije foto\'s en fideo\'s automatysk reservekopiearje</string>
@@ -2319,14 +2292,13 @@ index 0000000..e4e663d
 +</resources>
 diff --git a/res/values-gd/onfirelos_translations.xml b/res/values-gd/onfirelos_translations.xml
 new file mode 100644
-index 0000000..87bfb54
+index 0000000..a830211
 --- /dev/null
 +++ b/res/values-gd/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">A h-uile dealbh</string>
 +    <string name="immich_already_there">Air an fhrithealaiche mu thràth: %1$d</string>
 +    <string name="immich_backup">Dèan lethbhreac-glèidhidh de dhealbhan \'s videothan ùra gu fèin-obrachail</string>
@@ -2383,14 +2355,13 @@ index 0000000..87bfb54
 +</resources>
 diff --git a/res/values-gl/onfirelos_translations.xml b/res/values-gl/onfirelos_translations.xml
 new file mode 100644
-index 0000000..e032313
+index 0000000..e4bf0dc
 --- /dev/null
 +++ b/res/values-gl/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Todas as fotos</string>
 +    <string name="immich_already_there">Xa no servidor: %1$d</string>
 +    <string name="immich_backup">Facer automaticamente copia de seguranza das fotos e vídeos novos</string>
@@ -2447,14 +2418,13 @@ index 0000000..e032313
 +</resources>
 diff --git a/res/values-gu/onfirelos_translations.xml b/res/values-gu/onfirelos_translations.xml
 new file mode 100644
-index 0000000..9dec6bd
+index 0000000..91b784e
 --- /dev/null
 +++ b/res/values-gu/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">બધા ફોટા</string>
 +    <string name="immich_already_there">સર્વર પર પહેલેથી છે: %1$d</string>
 +    <string name="immich_backup">નવા ફોટા અને વીડિયોનું ઑટોમૅટિક રીતે બૅકઅપ લો</string>
@@ -2511,14 +2481,13 @@ index 0000000..9dec6bd
 +</resources>
 diff --git a/res/values-in/onfirelos_translations.xml b/res/values-in/onfirelos_translations.xml
 new file mode 100644
-index 0000000..5c0c538
+index 0000000..b140940
 --- /dev/null
 +++ b/res/values-in/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Semua foto</string>
 +    <string name="immich_already_there">Sudah ada di server: %1$d</string>
 +    <string name="immich_backup">Cadangkan foto dan video baru secara otomatis</string>
@@ -2575,14 +2544,13 @@ index 0000000..5c0c538
 +</resources>
 diff --git a/res/values-is/onfirelos_translations.xml b/res/values-is/onfirelos_translations.xml
 new file mode 100644
-index 0000000..8e4424b
+index 0000000..e75d97f
 --- /dev/null
 +++ b/res/values-is/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Allar myndir</string>
 +    <string name="immich_already_there">Þegar á þjóninum: %1$d</string>
 +    <string name="immich_backup">Taka sjálfkrafa öryggisafrit af nýjum myndum og myndskeiðum</string>
@@ -2639,14 +2607,13 @@ index 0000000..8e4424b
 +</resources>
 diff --git a/res/values-it/onfirelos_translations.xml b/res/values-it/onfirelos_translations.xml
 new file mode 100644
-index 0000000..83aa46a
+index 0000000..6aecb70
 --- /dev/null
 +++ b/res/values-it/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Tutte le foto</string>
 +    <string name="immich_already_there">Già sul server: %1$d</string>
 +    <string name="immich_backup">Esegui automaticamente il backup di nuove foto e video</string>
@@ -2703,14 +2670,13 @@ index 0000000..83aa46a
 +</resources>
 diff --git a/res/values-iw/onfirelos_translations.xml b/res/values-iw/onfirelos_translations.xml
 new file mode 100644
-index 0000000..4eb34aa
+index 0000000..380cdc1
 --- /dev/null
 +++ b/res/values-iw/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">כל התמונות</string>
 +    <string name="immich_already_there">כבר בשרת: %1$d</string>
 +    <string name="immich_backup">גיבוי אוטומטי של תמונות וסרטונים חדשים</string>
@@ -2767,14 +2733,13 @@ index 0000000..4eb34aa
 +</resources>
 diff --git a/res/values-ja/onfirelos_translations.xml b/res/values-ja/onfirelos_translations.xml
 new file mode 100644
-index 0000000..f2f8ce7
+index 0000000..592c72d
 --- /dev/null
 +++ b/res/values-ja/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">すべての写真</string>
 +    <string name="immich_already_there">サーバーに保存済み: %1$d</string>
 +    <string name="immich_backup">新しい写真と動画を自動的にバックアップ</string>
@@ -2831,14 +2796,13 @@ index 0000000..f2f8ce7
 +</resources>
 diff --git a/res/values-ka/onfirelos_translations.xml b/res/values-ka/onfirelos_translations.xml
 new file mode 100644
-index 0000000..567910f
+index 0000000..4ca3faa
 --- /dev/null
 +++ b/res/values-ka/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">ყველა ფოტო</string>
 +    <string name="immich_already_there">უკვე სერვერზეა: %1$d</string>
 +    <string name="immich_backup">ახალი ფოტოებისა და ვიდეოების ავტომატური სარეზერვო კოპირება</string>
@@ -2895,14 +2859,13 @@ index 0000000..567910f
 +</resources>
 diff --git a/res/values-kk/onfirelos_translations.xml b/res/values-kk/onfirelos_translations.xml
 new file mode 100644
-index 0000000..b802d81
+index 0000000..62151a5
 --- /dev/null
 +++ b/res/values-kk/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Барлық фотосурет</string>
 +    <string name="immich_already_there">Серверде бар: %1$d</string>
 +    <string name="immich_backup">Жаңа фотосуреттер мен бейнелердің сақтық көшірмесін автоматты түрде жасау</string>
@@ -2959,14 +2922,13 @@ index 0000000..b802d81
 +</resources>
 diff --git a/res/values-km/onfirelos_translations.xml b/res/values-km/onfirelos_translations.xml
 new file mode 100644
-index 0000000..4d16997
+index 0000000..cc60735
 --- /dev/null
 +++ b/res/values-km/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">រូបថតទាំងអស់</string>
 +    <string name="immich_already_there">មាននៅលើម៉ាស៊ីនមេរួចហើយ៖ %1$d</string>
 +    <string name="immich_backup">បម្រុងទុករូបថត និងវីដេអូថ្មីដោយស្វ័យប្រវត្តិ</string>
@@ -3023,14 +2985,13 @@ index 0000000..4d16997
 +</resources>
 diff --git a/res/values-kn/onfirelos_translations.xml b/res/values-kn/onfirelos_translations.xml
 new file mode 100644
-index 0000000..7711a71
+index 0000000..fb5d3d4
 --- /dev/null
 +++ b/res/values-kn/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">ಎಲ್ಲಾ ಫೋಟೋಗಳು</string>
 +    <string name="immich_already_there">ಈಗಾಗಲೇ ಸರ್ವರ್‌ನಲ್ಲಿದೆ: %1$d</string>
 +    <string name="immich_backup">ಹೊಸ ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬ್ಯಾಕಪ್ ಮಾಡಿ</string>
@@ -3087,14 +3048,13 @@ index 0000000..7711a71
 +</resources>
 diff --git a/res/values-ko/onfirelos_translations.xml b/res/values-ko/onfirelos_translations.xml
 new file mode 100644
-index 0000000..9dd3588
+index 0000000..606e0a5
 --- /dev/null
 +++ b/res/values-ko/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">모든 사진</string>
 +    <string name="immich_already_there">이미 서버에 있음: %1$d개</string>
 +    <string name="immich_backup">새 사진 및 동영상 자동 백업</string>
@@ -3151,14 +3111,13 @@ index 0000000..9dd3588
 +</resources>
 diff --git a/res/values-ku/onfirelos_translations.xml b/res/values-ku/onfirelos_translations.xml
 new file mode 100644
-index 0000000..cf81999
+index 0000000..fc47261
 --- /dev/null
 +++ b/res/values-ku/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">هەموو وێنەکان</string>
 +    <string name="immich_already_there">پێشتر لەسەر ڕاژەکارە: %1$d</string>
 +    <string name="immich_backup">وێنە و ڤیدیۆ نوێیەکان بە شێوەی خۆکار یەدەگ بکە</string>
@@ -3215,14 +3174,13 @@ index 0000000..cf81999
 +</resources>
 diff --git a/res/values-ky/onfirelos_translations.xml b/res/values-ky/onfirelos_translations.xml
 new file mode 100644
-index 0000000..18b7374
+index 0000000..0d26d61
 --- /dev/null
 +++ b/res/values-ky/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Бардык сүрөттөр</string>
 +    <string name="immich_already_there">Серверде бар: %1$d</string>
 +    <string name="immich_backup">Жаңы сүрөттөрдүн жана видеолордун камдык көчүрмөсүн автоматтык түрдө сактоо</string>
@@ -3279,14 +3237,13 @@ index 0000000..18b7374
 +</resources>
 diff --git a/res/values-lb/onfirelos_translations.xml b/res/values-lb/onfirelos_translations.xml
 new file mode 100644
-index 0000000..9d3f283
+index 0000000..3583589
 --- /dev/null
 +++ b/res/values-lb/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">All Fotoen</string>
 +    <string name="immich_already_there">Schonn um Server: %1$d</string>
 +    <string name="immich_backup">Nei Fotoen a Videoen automatesch sécheren</string>
@@ -3343,14 +3300,13 @@ index 0000000..9d3f283
 +</resources>
 diff --git a/res/values-lo/onfirelos_translations.xml b/res/values-lo/onfirelos_translations.xml
 new file mode 100644
-index 0000000..04047dc
+index 0000000..79bb7b9
 --- /dev/null
 +++ b/res/values-lo/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">ຮູບພາບທັງໝົດ</string>
 +    <string name="immich_already_there">ມີຢູ່ໃນເຊີບເວີແລ້ວ: %1$d</string>
 +    <string name="immich_backup">ສຳຮອງຮູບພາບ ແລະ ວິດີໂອໃໝ່ໂດຍອັດຕະໂນມັດ</string>
@@ -3407,14 +3363,13 @@ index 0000000..04047dc
 +</resources>
 diff --git a/res/values-lt/onfirelos_translations.xml b/res/values-lt/onfirelos_translations.xml
 new file mode 100644
-index 0000000..7df75d2
+index 0000000..247b213
 --- /dev/null
 +++ b/res/values-lt/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Visos nuotraukos</string>
 +    <string name="immich_already_there">Jau serveryje: %1$d</string>
 +    <string name="immich_backup">Automatiškai kurti naujų nuotraukų ir vaizdo įrašų atsargines kopijas</string>
@@ -3471,14 +3426,13 @@ index 0000000..7df75d2
 +</resources>
 diff --git a/res/values-lu/onfirelos_translations.xml b/res/values-lu/onfirelos_translations.xml
 new file mode 100644
-index 0000000..edc5575
+index 0000000..81f784a
 --- /dev/null
 +++ b/res/values-lu/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Toutes les photos</string>
 +    <string name="immich_already_there">Déjà sur le serveur : %1$d</string>
 +    <string name="immich_backup">Sauvegarder automatiquement les nouvelles photos et vidéos</string>
@@ -3535,14 +3489,13 @@ index 0000000..edc5575
 +</resources>
 diff --git a/res/values-lv/onfirelos_translations.xml b/res/values-lv/onfirelos_translations.xml
 new file mode 100644
-index 0000000..c4465bb
+index 0000000..94eda92
 --- /dev/null
 +++ b/res/values-lv/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Visi fotoattēli</string>
 +    <string name="immich_already_there">Jau serverī: %1$d</string>
 +    <string name="immich_backup">Automātiski dublēt jaunus fotoattēlus un videoklipus</string>
@@ -3599,14 +3552,13 @@ index 0000000..c4465bb
 +</resources>
 diff --git a/res/values-mk/onfirelos_translations.xml b/res/values-mk/onfirelos_translations.xml
 new file mode 100644
-index 0000000..978a9f8
+index 0000000..0447624
 --- /dev/null
 +++ b/res/values-mk/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Сите фотографии</string>
 +    <string name="immich_already_there">Веќе на серверот: %1$d</string>
 +    <string name="immich_backup">Автоматски прави резервна копија на новите фотографии и видеа</string>
@@ -3663,14 +3615,13 @@ index 0000000..978a9f8
 +</resources>
 diff --git a/res/values-ml/onfirelos_translations.xml b/res/values-ml/onfirelos_translations.xml
 new file mode 100644
-index 0000000..9c5cf20
+index 0000000..b625d71
 --- /dev/null
 +++ b/res/values-ml/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">എല്ലാ ഫോട്ടോകളും</string>
 +    <string name="immich_already_there">ഇതിനകം സെർവറിലുണ്ട്: %1$d</string>
 +    <string name="immich_backup">പുതിയ ഫോട്ടോകളും വീഡിയോകളും സ്വയമേവ ബാക്കപ്പ് ചെയ്യുക</string>
@@ -3727,14 +3678,13 @@ index 0000000..9c5cf20
 +</resources>
 diff --git a/res/values-mn/onfirelos_translations.xml b/res/values-mn/onfirelos_translations.xml
 new file mode 100644
-index 0000000..845756b
+index 0000000..f2c7cdc
 --- /dev/null
 +++ b/res/values-mn/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Бүх зураг</string>
 +    <string name="immich_already_there">Серверт аль хэдийн байгаа: %1$d</string>
 +    <string name="immich_backup">Шинэ зураг, видеог автоматаар нөөцлөх</string>
@@ -3791,14 +3741,13 @@ index 0000000..845756b
 +</resources>
 diff --git a/res/values-mr/onfirelos_translations.xml b/res/values-mr/onfirelos_translations.xml
 new file mode 100644
-index 0000000..dfc839f
+index 0000000..670b4b3
 --- /dev/null
 +++ b/res/values-mr/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">सर्व फोटो</string>
 +    <string name="immich_already_there">आधीपासून सर्व्हरवर: %1$d</string>
 +    <string name="immich_backup">नवीन फोटो आणि व्हिडिओंचा आपोआप बॅकअप घ्या</string>
@@ -3855,14 +3804,13 @@ index 0000000..dfc839f
 +</resources>
 diff --git a/res/values-ms/onfirelos_translations.xml b/res/values-ms/onfirelos_translations.xml
 new file mode 100644
-index 0000000..3dfcfce
+index 0000000..2abd3b6
 --- /dev/null
 +++ b/res/values-ms/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Semua foto</string>
 +    <string name="immich_already_there">Sudah ada pada pelayan: %1$d</string>
 +    <string name="immich_backup">Sandarkan foto dan video baharu secara automatik</string>
@@ -3919,14 +3867,13 @@ index 0000000..3dfcfce
 +</resources>
 diff --git a/res/values-my/onfirelos_translations.xml b/res/values-my/onfirelos_translations.xml
 new file mode 100644
-index 0000000..34776b7
+index 0000000..d9f7688
 --- /dev/null
 +++ b/res/values-my/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">ဓာတ်ပုံအားလုံး</string>
 +    <string name="immich_already_there">ဆာဗာပေါ်တွင် ရှိပြီးသား- %1$d</string>
 +    <string name="immich_backup">ဓာတ်ပုံနှင့် ဗီဒီယိုအသစ်များကို အလိုအလျောက် အရန်သိမ်းရန်</string>
@@ -3983,14 +3930,13 @@ index 0000000..34776b7
 +</resources>
 diff --git a/res/values-nb/onfirelos_translations.xml b/res/values-nb/onfirelos_translations.xml
 new file mode 100644
-index 0000000..f5204f6
+index 0000000..5bfab75
 --- /dev/null
 +++ b/res/values-nb/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Alle bilder</string>
 +    <string name="immich_already_there">Allerede på serveren: %1$d</string>
 +    <string name="immich_backup">Sikkerhetskopier nye bilder og videoer automatisk</string>
@@ -4047,14 +3993,13 @@ index 0000000..f5204f6
 +</resources>
 diff --git a/res/values-ne/onfirelos_translations.xml b/res/values-ne/onfirelos_translations.xml
 new file mode 100644
-index 0000000..9decc25
+index 0000000..17e61d8
 --- /dev/null
 +++ b/res/values-ne/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">सबै फोटोहरू</string>
 +    <string name="immich_already_there">सर्भरमा पहिल्यै छ: %1$d</string>
 +    <string name="immich_backup">नयाँ फोटो र भिडियोहरू स्वतः ब्याकअप गर्नुहोस्</string>
@@ -4186,14 +4131,13 @@ index 0000000..8da889d
 +</resources>
 diff --git a/res/values-nl/onfirelos_translations.xml b/res/values-nl/onfirelos_translations.xml
 new file mode 100644
-index 0000000..bdbf0a2
+index 0000000..88a04e5
 --- /dev/null
 +++ b/res/values-nl/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Alle foto\'s</string>
 +    <string name="immich_already_there">Al op de server: %1$d</string>
 +    <string name="immich_backup">Automatisch back-up maken van nieuwe foto\'s en video\'s</string>
@@ -4250,14 +4194,13 @@ index 0000000..bdbf0a2
 +</resources>
 diff --git a/res/values-or/onfirelos_translations.xml b/res/values-or/onfirelos_translations.xml
 new file mode 100644
-index 0000000..40c9f7b
+index 0000000..6eadf8d
 --- /dev/null
 +++ b/res/values-or/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">ସମସ୍ତ ଫଟୋ</string>
 +    <string name="immich_already_there">ପୂର୍ବରୁ ସର୍ଭରରେ ଅଛି: %1$d</string>
 +    <string name="immich_backup">ନୂଆ ଫଟୋ ଏବଂ ଭିଡିଓଗୁଡ଼ିକୁ ସ୍ୱତଃ ବ୍ୟାକଅପ ନିଅନ୍ତୁ</string>
@@ -4314,14 +4257,13 @@ index 0000000..40c9f7b
 +</resources>
 diff --git a/res/values-pa/onfirelos_translations.xml b/res/values-pa/onfirelos_translations.xml
 new file mode 100644
-index 0000000..d257d65
+index 0000000..60bdd64
 --- /dev/null
 +++ b/res/values-pa/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">ਸਾਰੀਆਂ ਫ਼ੋਟੋਆਂ</string>
 +    <string name="immich_already_there">ਪਹਿਲਾਂ ਤੋਂ ਹੀ ਸਰਵਰ \'ਤੇ: %1$d</string>
 +    <string name="immich_backup">ਨਵੀਆਂ ਫ਼ੋਟੋਆਂ ਅਤੇ ਵੀਡੀਓ ਦਾ ਸਵੈਚਲਿਤ ਤੌਰ \'ਤੇ ਬੈਕਅੱਪ ਲਓ</string>
@@ -4378,14 +4320,13 @@ index 0000000..d257d65
 +</resources>
 diff --git a/res/values-pl/onfirelos_translations.xml b/res/values-pl/onfirelos_translations.xml
 new file mode 100644
-index 0000000..e72e5c8
+index 0000000..71c573a
 --- /dev/null
 +++ b/res/values-pl/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Wszystkie zdjęcia</string>
 +    <string name="immich_already_there">Już na serwerze: %1$d</string>
 +    <string name="immich_backup">Automatycznie twórz kopię zapasową nowych zdjęć i filmów</string>
@@ -4442,14 +4383,13 @@ index 0000000..e72e5c8
 +</resources>
 diff --git a/res/values-pt-rBR/onfirelos_translations.xml b/res/values-pt-rBR/onfirelos_translations.xml
 new file mode 100644
-index 0000000..4d1900b
+index 0000000..a062281
 --- /dev/null
 +++ b/res/values-pt-rBR/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Todas as fotos</string>
 +    <string name="immich_already_there">Já no servidor: %1$d</string>
 +    <string name="immich_backup">Fazer backup automático de novas fotos e vídeos</string>
@@ -4506,14 +4446,13 @@ index 0000000..4d1900b
 +</resources>
 diff --git a/res/values-pt-rPT/onfirelos_translations.xml b/res/values-pt-rPT/onfirelos_translations.xml
 new file mode 100644
-index 0000000..2271bc2
+index 0000000..a508635
 --- /dev/null
 +++ b/res/values-pt-rPT/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Todas as fotos</string>
 +    <string name="immich_already_there">Já no servidor: %1$d</string>
 +    <string name="immich_backup">Fazer automaticamente cópia de segurança de novas fotos e vídeos</string>
@@ -4570,14 +4509,13 @@ index 0000000..2271bc2
 +</resources>
 diff --git a/res/values-pt/onfirelos_translations.xml b/res/values-pt/onfirelos_translations.xml
 new file mode 100644
-index 0000000..0d08472
+index 0000000..ddd08f5
 --- /dev/null
 +++ b/res/values-pt/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Todas as fotos</string>
 +    <string name="immich_already_there">Já no servidor: %1$d</string>
 +    <string name="immich_backup">Fazer backup automático de novas fotos e vídeos</string>
@@ -4634,14 +4572,13 @@ index 0000000..0d08472
 +</resources>
 diff --git a/res/values-ro/onfirelos_translations.xml b/res/values-ro/onfirelos_translations.xml
 new file mode 100644
-index 0000000..0a50698
+index 0000000..3c6f674
 --- /dev/null
 +++ b/res/values-ro/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Toate fotografiile</string>
 +    <string name="immich_already_there">Deja pe server: %1$d</string>
 +    <string name="immich_backup">Fă automat backup pentru fotografiile și videoclipurile noi</string>
@@ -4698,14 +4635,13 @@ index 0000000..0a50698
 +</resources>
 diff --git a/res/values-ru/onfirelos_translations.xml b/res/values-ru/onfirelos_translations.xml
 new file mode 100644
-index 0000000..ca2d99b
+index 0000000..85e055f
 --- /dev/null
 +++ b/res/values-ru/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Все фото</string>
 +    <string name="immich_already_there">Уже на сервере: %1$d</string>
 +    <string name="immich_backup">Автоматически создавать резервные копии новых фото и видео</string>
@@ -4762,14 +4698,13 @@ index 0000000..ca2d99b
 +</resources>
 diff --git a/res/values-sc-rIT/onfirelos_translations.xml b/res/values-sc-rIT/onfirelos_translations.xml
 new file mode 100644
-index 0000000..770da50
+index 0000000..06588a9
 --- /dev/null
 +++ b/res/values-sc-rIT/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Totu is fotografias</string>
 +    <string name="immich_already_there">Giai in su serbidore: %1$d</string>
 +    <string name="immich_backup">Faghe una còpia de seguresa automàtica de is fotografias e de is vìdeos noos</string>
@@ -4826,14 +4761,13 @@ index 0000000..770da50
 +</resources>
 diff --git a/res/values-si/onfirelos_translations.xml b/res/values-si/onfirelos_translations.xml
 new file mode 100644
-index 0000000..491fd8c
+index 0000000..8efd38c
 --- /dev/null
 +++ b/res/values-si/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">සියලු ඡායාරූප</string>
 +    <string name="immich_already_there">දැනටමත් සේවාදායකයේ: %1$d</string>
 +    <string name="immich_backup">නව ඡායාරූප සහ වීඩියෝ ස්වයංක්‍රීයව උපස්ථ කරන්න</string>
@@ -4890,14 +4824,13 @@ index 0000000..491fd8c
 +</resources>
 diff --git a/res/values-sk/onfirelos_translations.xml b/res/values-sk/onfirelos_translations.xml
 new file mode 100644
-index 0000000..7df3622
+index 0000000..e7ad44a
 --- /dev/null
 +++ b/res/values-sk/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Všetky fotky</string>
 +    <string name="immich_already_there">Už na serveri: %1$d</string>
 +    <string name="immich_backup">Automaticky zálohovať nové fotky a videá</string>
@@ -4954,14 +4887,13 @@ index 0000000..7df3622
 +</resources>
 diff --git a/res/values-sl/onfirelos_translations.xml b/res/values-sl/onfirelos_translations.xml
 new file mode 100644
-index 0000000..db8aa15
+index 0000000..a6b2797
 --- /dev/null
 +++ b/res/values-sl/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Vse fotografije</string>
 +    <string name="immich_already_there">Že v strežniku: %1$d</string>
 +    <string name="immich_backup">Samodejno varnostno kopiraj nove fotografije in videoposnetke</string>
@@ -5018,14 +4950,13 @@ index 0000000..db8aa15
 +</resources>
 diff --git a/res/values-sq/onfirelos_translations.xml b/res/values-sq/onfirelos_translations.xml
 new file mode 100644
-index 0000000..f4d85e7
+index 0000000..d6c78e8
 --- /dev/null
 +++ b/res/values-sq/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Të gjitha fotografitë</string>
 +    <string name="immich_already_there">Tashmë në server: %1$d</string>
 +    <string name="immich_backup">Rezervo automatikisht fotografitë dhe videot e reja</string>
@@ -5082,14 +5013,13 @@ index 0000000..f4d85e7
 +</resources>
 diff --git a/res/values-sr/onfirelos_translations.xml b/res/values-sr/onfirelos_translations.xml
 new file mode 100644
-index 0000000..cc05a87
+index 0000000..b01fe15
 --- /dev/null
 +++ b/res/values-sr/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Све фотографије</string>
 +    <string name="immich_already_there">Већ на серверу: %1$d</string>
 +    <string name="immich_backup">Аутоматски прави резервне копије нових слика и видео снимака</string>
@@ -5146,14 +5076,13 @@ index 0000000..cc05a87
 +</resources>
 diff --git a/res/values-sv/onfirelos_translations.xml b/res/values-sv/onfirelos_translations.xml
 new file mode 100644
-index 0000000..7ae6d2b
+index 0000000..0e88f72
 --- /dev/null
 +++ b/res/values-sv/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Alla foton</string>
 +    <string name="immich_already_there">Redan på servern: %1$d</string>
 +    <string name="immich_backup">Säkerhetskopiera nya foton och videor automatiskt</string>
@@ -5210,14 +5139,13 @@ index 0000000..7ae6d2b
 +</resources>
 diff --git a/res/values-ta/onfirelos_translations.xml b/res/values-ta/onfirelos_translations.xml
 new file mode 100644
-index 0000000..57b68b1
+index 0000000..ddc00cd
 --- /dev/null
 +++ b/res/values-ta/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">அனைத்துப் படங்களும்</string>
 +    <string name="immich_already_there">ஏற்கெனவே சேவையகத்தில் உள்ளவை: %1$d</string>
 +    <string name="immich_backup">புதிய படங்களையும் வீடியோக்களையும் தானாகக் காப்புப்பிரதி எடு</string>
@@ -5274,14 +5202,13 @@ index 0000000..57b68b1
 +</resources>
 diff --git a/res/values-te/onfirelos_translations.xml b/res/values-te/onfirelos_translations.xml
 new file mode 100644
-index 0000000..129fbf5
+index 0000000..242f9a1
 --- /dev/null
 +++ b/res/values-te/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">అన్ని ఫోటోలు</string>
 +    <string name="immich_already_there">ఇప్పటికే సర్వర్‌లో ఉన్నాయి: %1$d</string>
 +    <string name="immich_backup">కొత్త ఫోటోలు, వీడియోలను ఆటోమేటిక్‌గా బ్యాకప్ చేయండి</string>
@@ -5338,14 +5265,13 @@ index 0000000..129fbf5
 +</resources>
 diff --git a/res/values-th/onfirelos_translations.xml b/res/values-th/onfirelos_translations.xml
 new file mode 100644
-index 0000000..7c5dfcd
+index 0000000..6b2622d
 --- /dev/null
 +++ b/res/values-th/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">รูปภาพทั้งหมด</string>
 +    <string name="immich_already_there">มีอยู่ในเซิร์ฟเวอร์แล้ว: %1$d</string>
 +    <string name="immich_backup">สำรองข้อมูลรูปภาพและวิดีโอใหม่โดยอัตโนมัติ</string>
@@ -5402,14 +5328,13 @@ index 0000000..7c5dfcd
 +</resources>
 diff --git a/res/values-tl/onfirelos_translations.xml b/res/values-tl/onfirelos_translations.xml
 new file mode 100644
-index 0000000..765ba9a
+index 0000000..82b75d3
 --- /dev/null
 +++ b/res/values-tl/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Lahat ng larawan</string>
 +    <string name="immich_already_there">Nasa server na: %1$d</string>
 +    <string name="immich_backup">Awtomatikong i-back up ang mga bagong larawan at video</string>
@@ -5466,14 +5391,13 @@ index 0000000..765ba9a
 +</resources>
 diff --git a/res/values-tr/onfirelos_translations.xml b/res/values-tr/onfirelos_translations.xml
 new file mode 100644
-index 0000000..14717ab
+index 0000000..e6f8fa1
 --- /dev/null
 +++ b/res/values-tr/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Tüm fotoğraflar</string>
 +    <string name="immich_already_there">Zaten sunucuda: %1$d</string>
 +    <string name="immich_backup">Yeni fotoğraf ve videoları otomatik olarak yedekle</string>
@@ -5530,14 +5454,13 @@ index 0000000..14717ab
 +</resources>
 diff --git a/res/values-ug/onfirelos_translations.xml b/res/values-ug/onfirelos_translations.xml
 new file mode 100644
-index 0000000..666d217
+index 0000000..daad83c
 --- /dev/null
 +++ b/res/values-ug/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">بارلىق سۈرەتلەر</string>
 +    <string name="immich_already_there">مۇلازىمېتىردا بار: %1$d</string>
 +    <string name="immich_backup">يېڭى سۈرەت ۋە سىنلارنى ئاپتوماتىك زاپاسلا</string>
@@ -5594,14 +5517,13 @@ index 0000000..666d217
 +</resources>
 diff --git a/res/values-uk/onfirelos_translations.xml b/res/values-uk/onfirelos_translations.xml
 new file mode 100644
-index 0000000..8d3f0ec
+index 0000000..44bf9db
 --- /dev/null
 +++ b/res/values-uk/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Усі фото</string>
 +    <string name="immich_already_there">Уже на сервері: %1$d</string>
 +    <string name="immich_backup">Автоматично створювати резервні копії нових фото й відео</string>
@@ -5658,14 +5580,13 @@ index 0000000..8d3f0ec
 +</resources>
 diff --git a/res/values-ur/onfirelos_translations.xml b/res/values-ur/onfirelos_translations.xml
 new file mode 100644
-index 0000000..4d2e299
+index 0000000..99a45fa
 --- /dev/null
 +++ b/res/values-ur/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">سبھی تصاویر</string>
 +    <string name="immich_already_there">سرور پر پہلے سے موجود: %1$d</string>
 +    <string name="immich_backup">نئی تصاویر اور ویڈیوز کا خودکار طور پر بیک اپ لیں</string>
@@ -5722,14 +5643,13 @@ index 0000000..4d2e299
 +</resources>
 diff --git a/res/values-uz/onfirelos_translations.xml b/res/values-uz/onfirelos_translations.xml
 new file mode 100644
-index 0000000..9c9277b
+index 0000000..9f3e455
 --- /dev/null
 +++ b/res/values-uz/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Barcha suratlar</string>
 +    <string name="immich_already_there">Serverda bor: %1$d</string>
 +    <string name="immich_backup">Yangi surat va videolarni avtomatik zaxiralash</string>
@@ -5786,14 +5706,13 @@ index 0000000..9c9277b
 +</resources>
 diff --git a/res/values-vi/onfirelos_translations.xml b/res/values-vi/onfirelos_translations.xml
 new file mode 100644
-index 0000000..12588fe
+index 0000000..1bbd010
 --- /dev/null
 +++ b/res/values-vi/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Tất cả ảnh</string>
 +    <string name="immich_already_there">Đã có trên máy chủ: %1$d</string>
 +    <string name="immich_backup">Tự động sao lưu ảnh và video mới</string>
@@ -5850,14 +5769,13 @@ index 0000000..12588fe
 +</resources>
 diff --git a/res/values-zh-rCN/onfirelos_translations.xml b/res/values-zh-rCN/onfirelos_translations.xml
 new file mode 100644
-index 0000000..88a3fc0
+index 0000000..0720698
 --- /dev/null
 +++ b/res/values-zh-rCN/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">所有照片</string>
 +    <string name="immich_already_there">已在服务器上：%1$d</string>
 +    <string name="immich_backup">自动备份新照片和视频</string>
@@ -5914,14 +5832,13 @@ index 0000000..88a3fc0
 +</resources>
 diff --git a/res/values-zh-rHK/onfirelos_translations.xml b/res/values-zh-rHK/onfirelos_translations.xml
 new file mode 100644
-index 0000000..4ea6355
+index 0000000..11f8f2f
 --- /dev/null
 +++ b/res/values-zh-rHK/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">所有相片</string>
 +    <string name="immich_already_there">已在伺服器上：%1$d</string>
 +    <string name="immich_backup">自動備份新相片和影片</string>
@@ -5978,14 +5895,13 @@ index 0000000..4ea6355
 +</resources>
 diff --git a/res/values-zh-rTW/onfirelos_translations.xml b/res/values-zh-rTW/onfirelos_translations.xml
 new file mode 100644
-index 0000000..6c03b75
+index 0000000..c46fb85
 --- /dev/null
 +++ b/res/values-zh-rTW/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">所有相片</string>
 +    <string name="immich_already_there">已在伺服器上：%1$d</string>
 +    <string name="immich_backup">自動備份新的相片和影片</string>
@@ -6042,14 +5958,13 @@ index 0000000..6c03b75
 +</resources>
 diff --git a/res/values-zu/onfirelos_translations.xml b/res/values-zu/onfirelos_translations.xml
 new file mode 100644
-index 0000000..6b7ce99
+index 0000000..0e22057
 --- /dev/null
 +++ b/res/values-zu/onfirelos_translations.xml
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,57 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">Zonke izithombe</string>
 +    <string name="immich_already_there">Sekukhona kuseva: %1$d</string>
 +    <string name="immich_backup">Yenza isipele sezithombe namavidiyo amasha ngokuzenzakalelayo</string>
@@ -6196,15 +6111,14 @@ index 0000000..abdb1e2
 +</resources>
 diff --git a/res/values/onfirelos_immich_strings.xml b/res/values/onfirelos_immich_strings.xml
 new file mode 100644
-index 0000000..9eb5bd8
+index 0000000..75c44cd
 --- /dev/null
 +++ b/res/values/onfirelos_immich_strings.xml
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,37 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0 -->
 +<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 +    <string name="immich_title">Immich</string>
-+    <string name="immich_album_label">Immich · %1$s</string>
 +    <string name="immich_all_photos">All photos</string>
 +    <string name="immich_share_label">Upload to Immich</string>
 +    <string name="immich_upload_channel">Immich upload</string>
@@ -9584,10 +9498,10 @@ index 0000000..2f11fb1
 +}
 diff --git a/src/com/android/gallery3d/immich/ImmichConfig.java b/src/com/android/gallery3d/immich/ImmichConfig.java
 new file mode 100644
-index 0000000..b88a110
+index 0000000..7794b93
 --- /dev/null
 +++ b/src/com/android/gallery3d/immich/ImmichConfig.java
-@@ -0,0 +1,225 @@
+@@ -0,0 +1,224 @@
 +/*
 + * Copyright (C) 2026 ON-FireLOS
 + *
@@ -9637,7 +9551,6 @@ index 0000000..b88a110
 +    public static final String KEY_BACKUP = "backup";
 +    public static final String KEY_BACKUP_WIFI = "backup_wifi_only";
 +    public static final String KEY_BACKUP_CHARGING = "backup_charging_only";
-+    public static final String KEY_BACKUP_SINCE = "backup_since";
 +    private static final String KEYSTORE = "AndroidKeyStore";
 +    private static final String ALIAS = "immich_api_key";
 +

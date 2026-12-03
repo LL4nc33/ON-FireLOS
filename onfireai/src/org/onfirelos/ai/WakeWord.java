@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -27,7 +29,6 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
-import android.media.MediaRecorder;
 import android.os.BatteryManager;
 import android.os.Handler;
 import android.os.IBinder;
@@ -44,10 +45,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * The wake word: listens on the tablet itself (sherpa-onnx keyword spotting, offline) for the
@@ -57,7 +56,6 @@ import java.util.Map;
  */
 public class WakeWord extends Service {
 
-    private static final String TAG = "ONFireAI";
     private static final int RATE = 16000;
     private static final String CHANNEL = "wake_word";
 
@@ -95,7 +93,7 @@ public class WakeWord extends Service {
     }
 
     static boolean wanted(Context context) {
-        return Prefs.get(context).getBoolean(Prefs.WAKE, false);
+        return Prefs.flag(context, Prefs.WAKE, false);
     }
 
     /** Starts or stops the service as the settings say. */
@@ -181,8 +179,7 @@ public class WakeWord extends Service {
                 new Intent(this, SettingsActivity.class), PendingIntent.FLAG_UPDATE_CURRENT);
         final Notification n = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_settings_tile)
-                .setContentTitle(getString(R.string.wake_listening,
-                        Prefs.get(this).getString(Prefs.WAKE_WORD, PRESETS[0][0])))
+                .setContentTitle(getString(R.string.wake_listening, word(this)))
                 .setContentIntent(settings)
                 .setOngoing(true)
                 .build();
@@ -235,14 +232,10 @@ public class WakeWord extends Service {
         try {
             final KeywordSpotterConfig config = config();
             final KeywordSpotter spotter = new KeywordSpotter(getAssets(), config);
-            final String word = Prefs.get(this).getString(Prefs.WAKE_WORD, PRESETS[0][0]);
-            final OnlineStream stream = spotter.createStream(tokens(this, word) + " @"
-                    + word.replace(' ', '_'));
+            final String word = word(this);
+            final OnlineStream stream = spotter.createStream(keyword(tokens(this, word), word));
             final byte[] all = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(path));
-            final float[] samples = new float[(all.length - 44) / 2];
-            for (int i = 0; i < samples.length; i++) {
-                samples[i] = (short) ((all[44 + 2 * i] & 0xff) | (all[45 + 2 * i] << 8)) / 32768f;
-            }
+            final float[] samples = LocalSpeech.toFloat(all, 44);
             stream.acceptWaveform(new float[RATE / 2], RATE);
             stream.acceptWaveform(samples, RATE);
             stream.acceptWaveform(new float[RATE], RATE);
@@ -297,15 +290,7 @@ public class WakeWord extends Service {
         // The recording too, as a WAV in the app's files, to look at elsewhere.
         try (java.io.FileOutputStream out = new java.io.FileOutputStream(
                 new java.io.File(getFilesDir(), "mic-" + source + ".wav"))) {
-            final byte[] pcmBytes = raw.toByteArray();
-            final java.nio.ByteBuffer h = java.nio.ByteBuffer.allocate(44)
-                    .order(java.nio.ByteOrder.LITTLE_ENDIAN);
-            h.put("RIFF".getBytes()).putInt(36 + pcmBytes.length).put("WAVEfmt ".getBytes())
-                    .putInt(16).putShort((short) 1).putShort((short) 1).putInt(RATE)
-                    .putInt(RATE * 2).putShort((short) 2).putShort((short) 16)
-                    .put("data".getBytes()).putInt(pcmBytes.length);
-            out.write(h.array());
-            out.write(pcmBytes);
+            out.write(WhisperInput.wav(raw.toByteArray()));
         } catch (IOException e) {
             Log.w(TAG, "mic test", e);
         }
@@ -400,9 +385,11 @@ public class WakeWord extends Service {
         }
     }
 
-    /** 100 ms of the test recording; 0 at its end. */
-    private static int readTest(java.io.InputStream in, short[] pcm) throws IOException {
-        final byte[] bytes = new byte[pcm.length * 2];
+    /**
+     * The next samples of a test recording (16-bit, little-endian) into pcm, as many as
+     * bytes (twice its length) holds; how many came, 0 at its end.
+     */
+    static int readTest(java.io.InputStream in, short[] pcm, byte[] bytes) throws IOException {
         int got = 0;
         while (got < bytes.length) {
             final int r = in.read(bytes, got, bytes.length - got);
@@ -427,6 +414,16 @@ public class WakeWord extends Service {
         System.arraycopy(delayed, n, delayed, 0, LATE);
     }
 
+    /** The wake word as set, else the first of the presets. */
+    static String word(Context context) {
+        return Prefs.get(context).getString(Prefs.WAKE_WORD, PRESETS[0][0]);
+    }
+
+    /** The spotter's keyword line: the word's tokens, then its name. */
+    private static String keyword(String tokens, String word) {
+        return tokens + " @" + word.replace(' ', '_');
+    }
+
     private static float[] toFloat(short[] pcm, int n) {
         final float[] out = new float[n];
         for (int i = 0; i < n; i++) {
@@ -438,7 +435,7 @@ public class WakeWord extends Service {
     private boolean mayListen() {
         // Paused only while ON-FireAI itself listens: while it speaks, the word interrupts it.
         return !sPaused && !Session.listening() && (mCharging
-                || !Prefs.get(this).getBoolean(Prefs.WAKE_CHARGING_ONLY, true)
+                || !Prefs.flag(this, Prefs.WAKE_CHARGING_ONLY)
                 // Off the charger too while ON-FireAI answers: talking into it is heard.
                 || (Session.working() && Prefs.bargeIn(this)));
     }
@@ -449,10 +446,9 @@ public class WakeWord extends Service {
         OnlineStream late = null;
         try {
             spotter = new KeywordSpotter(getAssets(), config());
-            final String word = Prefs.get(this).getString(Prefs.WAKE_WORD, PRESETS[0][0]);
+            final String word = word(this);
             final String tokens = tokens(this, word);
-            final String keyword = tokens.isEmpty() ? "" : tokens + " @"
-                    + word.replace(' ', '_');
+            final String keyword = tokens.isEmpty() ? "" : keyword(tokens, word);
             stream = spotter.createStream(keyword);
             late = spotter.createStream(keyword);
             Log.i(TAG, "wake word '" + word + "' as " + tokens);
@@ -495,17 +491,24 @@ public class WakeWord extends Service {
     private static final int LATE = RATE * 13 / 100;
     /** One word heard by both listeners counts once. */
     private static final long AGAIN_AFTER = 2000;
-    /** The quiet gate: dB over the room's floor that opens it, how long it stays open,
-     *  what it hears from before, and how fast the floor follows a steady noise. */
+    /** The quiet gate: dB over the room's floor that opens it, how long it stays open and
+     *  what it hears from before. The floor is a low fifth of the last 10 s, not their
+     *  minimum: a quiet room swings 3 dB either way, and its minimum plus 6 dB kept the
+     *  gate open 99% of the time (measured on 3 room recordings; now 0-62%, the word
+     *  opens it as early as before). The first chunks after the microphone starts are
+     *  10-15 dB too low and are left out. */
     private static final float GATE_DB = 6f;
     private static final int GATE_HANG_CHUNKS = 15;     // 1.5 s
     private static final int GATE_PREROLL_CHUNKS = 5;   // 0.5 s
-    private static final float GATE_RISE_DB = 0.02f;    // 0.2 dB a second
+    private static final int GATE_FLOOR_CHUNKS = 100;   // 10 s
+    private static final int GATE_START_CHUNKS = 3;
     /** Open over this whatever the floor: speech at a normal level reaches 43-46 dB on
      *  this microphone from across a room, a quiet room 30-38. */
     private static final float GATE_ALWAYS_DB = 42f;
 
     private void listen(KeywordSpotter spotter, OnlineStream stream, OnlineStream late) {
+        // Looked up once, not for every chunk (log.tag.ONFireAI set later: the next start).
+        final boolean debug = Log.isLoggable(TAG, Log.DEBUG);
         final short[] pcm = new short[RATE / 10];
         final float[] samples = new float[pcm.length];
         final float[] delayed = new float[LATE + pcm.length];
@@ -515,7 +518,10 @@ public class WakeWord extends Service {
         final float[] levels = new float[AMBIENT_CHUNKS];
         int count = 0;
         // The quiet gate: the room's floor, and until which chunk the spotter listens.
-        float noise = Float.MAX_VALUE;
+        final float[] floorLevels = new float[GATE_FLOOR_CHUNKS];
+        final float[] sorted = new float[GATE_FLOOR_CHUNKS];
+        int floorCount = 0;
+        int startChunks = 0;
         int openUntil = 0;
         boolean gated = false;
         java.io.InputStream test = null;
@@ -553,7 +559,7 @@ public class WakeWord extends Service {
                 }
                 final int n;
                 if (test != null) {
-                    n = readTest(test, pcm);
+                    n = readTest(test, pcm, new byte[pcm.length * 2]);
                     if (n <= 0) {
                         test.close();
                         test = null;
@@ -574,6 +580,7 @@ public class WakeWord extends Service {
                         continue;
                     }
                     record.startRecording();
+                    startChunks = GATE_START_CHUNKS;
                     spotter.reset(stream);
                     spotter.reset(late);
                     java.util.Arrays.fill(delayed, 0f);
@@ -609,9 +616,22 @@ public class WakeWord extends Service {
                 // The spotter costs about 40% of a core with nothing to hear. It only gets
                 // the room while something louder than its floor goes on, and a moment
                 // after; reopened, it hears the half second before first, so a word's
-                // start is not lost. The floor follows a steady noise (a fan) up slowly.
-                noise = level < noise ? level : noise + GATE_RISE_DB;
-                if (level > noise + GATE_DB || level > GATE_ALWAYS_DB) {
+                // start is not lost.
+                boolean louder = level > GATE_ALWAYS_DB;
+                float floor = Float.NaN;
+                if (startChunks > 0) {
+                    startChunks--;
+                } else {
+                    floorLevels[floorCount++ % GATE_FLOOR_CHUNKS] = level;
+                }
+                if (!louder && floorCount >= 10) {
+                    final int k = Math.min(floorCount, GATE_FLOOR_CHUNKS);
+                    System.arraycopy(floorLevels, 0, sorted, 0, k);
+                    java.util.Arrays.sort(sorted, 0, k);
+                    floor = sorted[k / 5];
+                    louder = level > floor + GATE_DB;
+                }
+                if (louder) {
                     openUntil = count + GATE_HANG_CHUNKS;
                 }
                 final boolean open = count <= openUntil || test != null || Session.speaking()
@@ -630,13 +650,16 @@ public class WakeWord extends Service {
                         feed(stream, late, delayed, toFloat(before, before.length));
                     }
                 }
-                int peak = 0;
                 for (int i = 0; i < n; i++) {
                     samples[i] = heard[i] / 32768f;
-                    peak = Math.max(peak, Math.abs(heard[i]));
                 }
-                if (Log.isLoggable(TAG, Log.DEBUG)) {
-                    Log.d(TAG, "wake word level " + peak);
+                if (debug) {
+                    int peak = 0;
+                    for (int i = 0; i < n; i++) {
+                        peak = Math.max(peak, Math.abs(heard[i]));
+                    }
+                    Log.d(TAG, "wake word level " + peak + String.format(Locale.ROOT,
+                            " %.1f dB, floor %.1f%s", level, floor, louder ? ", louder" : ""));
                 }
                 final float[] chunk = n == samples.length ? samples
                         : java.util.Arrays.copyOf(samples, n);

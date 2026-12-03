@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.content.Context;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
@@ -31,7 +33,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
@@ -42,7 +43,6 @@ import java.util.Locale;
  */
 final class WhisperInput implements Listening {
 
-    private static final String TAG = "ONFireAI";
     private static final int RATE = 16000;
     private static final int FRAME = 320;            // 20 ms
     private static final int SPEECH_FRAMES = 4;      // 80 ms above the noise to count as speech
@@ -143,7 +143,7 @@ final class WhisperInput implements Listening {
      * no server is set.
      */
     static boolean local(Context context) {
-        final String mode = Prefs.get(context).getString(Prefs.STT_MODE, "auto");
+        final String mode = Prefs.sttMode(context);
         return LocalSpeech.available(context) && ("tablet".equals(mode)
                 || ("auto".equals(mode) && !configured(context)));
     }
@@ -156,11 +156,10 @@ final class WhisperInput implements Listening {
         final byte[] wav = wav(pcm);
         try {
             return transcribe(wav);
-        } catch (java.net.ConnectException | java.net.SocketTimeoutException e) {
+        } catch (IOException e) {
             // A Wi-Fi that drops out for a moment: once more before giving up. Only when
             // the connection itself failed; a slow answer is not asked twice.
-            if (e instanceof java.net.SocketTimeoutException
-                    && !String.valueOf(e.getMessage()).contains("connect")) {
+            if (!Net.connectFailed(e)) {
                 throw e;
             }
             Log.i(TAG, "whisper: no connection, once more");
@@ -608,19 +607,10 @@ final class WhisperInput implements Listening {
     private static int readTest(java.io.InputStream in, short[] frame, byte[] bytes) {
         int got = 0;
         try {
-            while (got < bytes.length) {
-                final int r = in.read(bytes, got, bytes.length - got);
-                if (r < 0) {
-                    break;
-                }
-                got += r;
-            }
+            got = WakeWord.readTest(in, frame, bytes);
         } catch (IOException ignored) {
         }
-        for (int i = 0; i < frame.length; i++) {
-            frame[i] = 2 * i + 1 < got
-                    ? (short) ((bytes[2 * i] & 0xff) | (bytes[2 * i + 1] << 8)) : 0;
-        }
+        java.util.Arrays.fill(frame, got, frame.length, (short) 0);
         android.os.SystemClock.sleep(20);
         return frame.length;
     }
@@ -683,52 +673,28 @@ final class WhisperInput implements Listening {
         return t.replaceAll("^[\\s.…]+$", "");
     }
 
-    private static byte[] wav(byte[] pcm) {
-        final ByteArrayOutputStream out = new ByteArrayOutputStream(pcm.length + 44);
-        final int byteRate = RATE * 2;
-        writeAscii(out, "RIFF");
-        writeInt(out, 36 + pcm.length);
-        writeAscii(out, "WAVE");
-        writeAscii(out, "fmt ");
-        writeInt(out, 16);
-        writeShort(out, 1);         // PCM
-        writeShort(out, 1);         // mono
-        writeInt(out, RATE);
-        writeInt(out, byteRate);
-        writeShort(out, 2);         // block align
-        writeShort(out, 16);        // bits
-        writeAscii(out, "data");
-        writeInt(out, pcm.length);
-        out.write(pcm, 0, pcm.length);
-        return out.toByteArray();
-    }
-
-    private static void writeAscii(ByteArrayOutputStream out, String s) {
-        final byte[] b = s.getBytes(StandardCharsets.US_ASCII);
-        out.write(b, 0, b.length);
-    }
-
-    private static void writeInt(ByteArrayOutputStream out, int v) {
-        out.write(v);
-        out.write(v >> 8);
-        out.write(v >> 16);
-        out.write(v >> 24);
-    }
-
-    private static void writeShort(ByteArrayOutputStream out, int v) {
-        out.write(v);
-        out.write(v >> 8);
+    /** 16-bit mono PCM at 16 kHz as a WAV file. */
+    static byte[] wav(byte[] pcm) {
+        final java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(44 + pcm.length)
+                .order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        b.put("RIFF".getBytes(StandardCharsets.US_ASCII)).putInt(36 + pcm.length)
+                .put("WAVEfmt ".getBytes(StandardCharsets.US_ASCII)).putInt(16)
+                .putShort((short) 1)            // PCM
+                .putShort((short) 1)            // mono
+                .putInt(RATE).putInt(RATE * 2)  // rate, bytes a second
+                .putShort((short) 2)            // block align
+                .putShort((short) 16)           // bits
+                .put("data".getBytes(StandardCharsets.US_ASCII)).putInt(pcm.length).put(pcm);
+        return b.array();
     }
 
     private String transcribe(byte[] wav) throws IOException {
         final String base = Prefs.string(mContext, Prefs.STT_URL);
         final String model = Prefs.string(mContext, Prefs.STT_MODEL);
         final String boundary = "----onfireai" + System.nanoTime();
-        final HttpURLConnection c = (HttpURLConnection) new URL(
-                LlmClient.endpoint(base, "/audio/transcriptions")).openConnection();
+        final HttpURLConnection c = Net.open(LlmClient.endpoint(base, "/audio/transcriptions"),
+                3000, 30000, null);
         try {
-            c.setConnectTimeout(3000);
-            c.setReadTimeout(30000);
             c.setDoOutput(true);
             c.setRequestMethod("POST");
             c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
@@ -743,7 +709,7 @@ final class WhisperInput implements Listening {
                 field(out, boundary, "temperature", "0");
                 // A short natural sentence in the style of a question to an assistant:
                 // Whisper then writes in that style, with its punctuation and the name.
-                field(out, boundary, "prompt", "de".equals(Locale.getDefault().getLanguage())
+                field(out, boundary, "prompt", Spoken.germanLocale()
                         ? "Hey ON-FireAI, wie wird das Wetter morgen? Stell einen Timer auf"
                                 + " zehn Minuten."
                         : "Hey ON-FireAI, what's the weather tomorrow? Set a timer for ten"
@@ -758,7 +724,7 @@ final class WhisperInput implements Listening {
             if (code / 100 != 2) {
                 throw new LlmClient.ServerException(String.valueOf(code));
             }
-            final String body = LlmClient.readAll(c.getInputStream()).trim();
+            final String body = Net.readAll(c.getInputStream()).trim();
             if (body.startsWith("{")) {
                 return new JSONObject(body).optString("text", "");
             }

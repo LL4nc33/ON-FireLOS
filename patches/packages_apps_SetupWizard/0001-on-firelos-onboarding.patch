@@ -2677,10 +2677,10 @@ index d997994..c9f8510 100644
  
 diff --git a/res/values-af/onfirelos_strings.xml b/res/values-af/onfirelos_strings.xml
 new file mode 100644
-index 0000000..56ae177
+index 0000000..c000e3e
 --- /dev/null
 +++ b/res/values-af/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -2691,7 +2691,6 @@ index 0000000..56ae177
 +    <string name="onfirelos_language_search">Soek tale</string>
 +    <string name="onfirelos_location_summary">Programme wat jy toelaat, kan jou benaderde ligging gebruik, byvoorbeeld die horlosie vir die plaaslike weer. Jy kan dit enige tyd in Instellings verander.</string>
 +    <string name="onfirelos_location_switch">Gebruik ligging</string>
-+    <string name="onfirelos_timezone_cities">Stede in %1$s</string>
 +    <string name="onfirelos_timezone_countries">Alle lande in %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tik op die kaart op jou streek en dan op jou land.</string>
 +    <string name="onfirelos_timezone_title">Tydsone</string>
@@ -2715,10 +2714,10 @@ index 0000000..56ae177
 +</resources>
 diff --git a/res/values-am/onfirelos_strings.xml b/res/values-am/onfirelos_strings.xml
 new file mode 100644
-index 0000000..eaf5a36
+index 0000000..4d79791
 --- /dev/null
 +++ b/res/values-am/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -2729,7 +2728,6 @@ index 0000000..eaf5a36
 +    <string name="onfirelos_language_search">ቋንቋዎችን ይፈልጉ</string>
 +    <string name="onfirelos_location_summary">የሚፈቅዷቸው መተግበሪያዎች ግምታዊ አካባቢዎን መጠቀም ይችላሉ፣ ለምሳሌ ሰዓቱ ለአካባቢው የአየር ሁኔታ። ይህን በማንኛውም ጊዜ በቅንብሮች ውስጥ መቀየር ይችላሉ።</string>
 +    <string name="onfirelos_location_switch">አካባቢን ተጠቀም</string>
-+    <string name="onfirelos_timezone_cities">በ%1$s ውስጥ ያሉ ከተሞች</string>
 +    <string name="onfirelos_timezone_countries">በ%1$s ውስጥ ያሉ ሁሉም አገሮች</string>
 +    <string name="onfirelos_timezone_subtitle">በካርታው ላይ ክልልዎን፣ ከዚያ አገርዎን መታ ያድርጉ።</string>
 +    <string name="onfirelos_timezone_title">የሰዓት ሰቅ</string>
@@ -2753,10 +2751,10 @@ index 0000000..eaf5a36
 +</resources>
 diff --git a/res/values-ar/onfirelos_strings.xml b/res/values-ar/onfirelos_strings.xml
 new file mode 100644
-index 0000000..e5ed59e
+index 0000000..224d882
 --- /dev/null
 +++ b/res/values-ar/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -2767,7 +2765,6 @@ index 0000000..e5ed59e
 +    <string name="onfirelos_language_search">البحث عن لغات</string>
 +    <string name="onfirelos_location_summary">يمكن للتطبيقات التي تسمح لها استخدام موقعك التقريبي، مثل الساعة لعرض الطقس المحلي. يمكنك تغيير ذلك في أي وقت من الإعدادات.</string>
 +    <string name="onfirelos_location_switch">استخدام الموقع الجغرافي</string>
-+    <string name="onfirelos_timezone_cities">المدن في %1$s</string>
 +    <string name="onfirelos_timezone_countries">جميع البلدان في %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">انقر على منطقتك في الخريطة، ثم على بلدك.</string>
 +    <string name="onfirelos_timezone_title">المنطقة الزمنية</string>
@@ -2791,10 +2788,10 @@ index 0000000..e5ed59e
 +</resources>
 diff --git a/res/values-as/onfirelos_strings.xml b/res/values-as/onfirelos_strings.xml
 new file mode 100644
-index 0000000..7f243c4
+index 0000000..2486f7f
 --- /dev/null
 +++ b/res/values-as/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -2805,7 +2802,6 @@ index 0000000..7f243c4
 +    <string name="onfirelos_language_search">ভাষা সন্ধান কৰক</string>
 +    <string name="onfirelos_location_summary">আপুনি অনুমতি দিয়া এপসমূহে আপোনাৰ আনুমানিক স্থান ব্যৱহাৰ কৰিব পাৰে, উদাহৰণস্বৰূপে স্থানীয় বতৰ দেখুৱাবলৈ ঘড়ীটোৱে। আপুনি এইটো যিকোনো সময়তে ছেটিংছত সলনি কৰিব পাৰে।</string>
 +    <string name="onfirelos_location_switch">স্থান ব্যৱহাৰ কৰক</string>
-+    <string name="onfirelos_timezone_cities">%1$sৰ চহৰসমূহ</string>
 +    <string name="onfirelos_timezone_countries">%1$sৰ আটাইবোৰ দেশ</string>
 +    <string name="onfirelos_timezone_subtitle">মানচিত্ৰত আপোনাৰ অঞ্চলটোত, তাৰ পিছত আপোনাৰ দেশখনত টিপক।</string>
 +    <string name="onfirelos_timezone_title">সময় মণ্ডল</string>
@@ -2829,10 +2825,10 @@ index 0000000..7f243c4
 +</resources>
 diff --git a/res/values-ast-rES/onfirelos_strings.xml b/res/values-ast-rES/onfirelos_strings.xml
 new file mode 100644
-index 0000000..ab3eb2e
+index 0000000..207479c
 --- /dev/null
 +++ b/res/values-ast-rES/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -2843,7 +2839,6 @@ index 0000000..ab3eb2e
 +    <string name="onfirelos_language_search">Buscar llingües</string>
 +    <string name="onfirelos_location_summary">Les aplicaciones que permitas puen usar el to allugamientu aproximáu, por exemplu, el reló pa amosar el tiempu llocal. Pues camudar esto en cualquier momentu n\'Axustes.</string>
 +    <string name="onfirelos_location_switch">Usar l\'allugamientu</string>
-+    <string name="onfirelos_timezone_cities">Ciudaes: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Tolos países: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Toca la to rexón nel mapa y dempués el to país.</string>
 +    <string name="onfirelos_timezone_title">Fusu horariu</string>
@@ -2867,10 +2862,10 @@ index 0000000..ab3eb2e
 +</resources>
 diff --git a/res/values-az/onfirelos_strings.xml b/res/values-az/onfirelos_strings.xml
 new file mode 100644
-index 0000000..f20659b
+index 0000000..38b6fce
 --- /dev/null
 +++ b/res/values-az/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -2881,7 +2876,6 @@ index 0000000..f20659b
 +    <string name="onfirelos_language_search">Dil axtarın</string>
 +    <string name="onfirelos_location_summary">İcazə verdiyiniz tətbiqlər təxmini məkanınızdan istifadə edə bilər, məsələn, saat yerli hava proqnozu üçün. Bunu istənilən vaxt Ayarlarda dəyişə bilərsiniz.</string>
 +    <string name="onfirelos_location_switch">Məkandan istifadə</string>
-+    <string name="onfirelos_timezone_cities">%1$s şəhərləri</string>
 +    <string name="onfirelos_timezone_countries">Bütün %1$s ölkələri</string>
 +    <string name="onfirelos_timezone_subtitle">Xəritədə regionunuza, sonra ölkənizə toxunun.</string>
 +    <string name="onfirelos_timezone_title">Saat qurşağı</string>
@@ -2905,10 +2899,10 @@ index 0000000..f20659b
 +</resources>
 diff --git a/res/values-be/onfirelos_strings.xml b/res/values-be/onfirelos_strings.xml
 new file mode 100644
-index 0000000..eb65a0c
+index 0000000..0db5490
 --- /dev/null
 +++ b/res/values-be/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -2919,7 +2913,6 @@ index 0000000..eb65a0c
 +    <string name="onfirelos_language_search">Пошук моў</string>
 +    <string name="onfirelos_location_summary">Праграмы, якім вы дасце дазвол, змогуць выкарыстоўваць ваша прыблізнае месцазнаходжанне, напрыклад гадзіннік для мясцовага надвор\'я. Гэта можна ў любы час змяніць у наладах.</string>
 +    <string name="onfirelos_location_switch">Выкарыстоўваць геалакацыю</string>
-+    <string name="onfirelos_timezone_cities">Гарады: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Усе краіны: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Націсніце на карце свой рэгіён, а потым сваю краіну.</string>
 +    <string name="onfirelos_timezone_title">Часавы пояс</string>
@@ -2943,10 +2936,10 @@ index 0000000..eb65a0c
 +</resources>
 diff --git a/res/values-bg/onfirelos_strings.xml b/res/values-bg/onfirelos_strings.xml
 new file mode 100644
-index 0000000..43eaf25
+index 0000000..c7acf8a
 --- /dev/null
 +++ b/res/values-bg/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -2957,7 +2950,6 @@ index 0000000..43eaf25
 +    <string name="onfirelos_language_search">Търсене на езици</string>
 +    <string name="onfirelos_location_summary">Приложенията, на които разрешите, могат да използват приблизителното ви местоположение, например часовникът за местната прогноза за времето. Можете да промените това по всяко време в „Настройки“.</string>
 +    <string name="onfirelos_location_switch">Използване на местоположението</string>
-+    <string name="onfirelos_timezone_cities">Градове: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Всички държави: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Докоснете региона си на картата, след това държавата си.</string>
 +    <string name="onfirelos_timezone_title">Часова зона</string>
@@ -2981,10 +2973,10 @@ index 0000000..43eaf25
 +</resources>
 diff --git a/res/values-bn/onfirelos_strings.xml b/res/values-bn/onfirelos_strings.xml
 new file mode 100644
-index 0000000..0a1e4dd
+index 0000000..b0fcbbe
 --- /dev/null
 +++ b/res/values-bn/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -2995,7 +2987,6 @@ index 0000000..0a1e4dd
 +    <string name="onfirelos_language_search">ভাষা খুঁজুন</string>
 +    <string name="onfirelos_location_summary">আপনি যেসব অ্যাপকে অনুমতি দেবেন সেগুলি আপনার আনুমানিক লোকেশন ব্যবহার করতে পারবে, যেমন স্থানীয় আবহাওয়া দেখাতে ঘড়ি। আপনি যেকোনো সময় সেটিংস থেকে এটি পরিবর্তন করতে পারবেন।</string>
 +    <string name="onfirelos_location_switch">লোকেশন ব্যবহার করুন</string>
-+    <string name="onfirelos_timezone_cities">%1$s-এর শহর</string>
 +    <string name="onfirelos_timezone_countries">%1$s-এর সব দেশ</string>
 +    <string name="onfirelos_timezone_subtitle">ম্যাপে আপনার অঞ্চলে, তারপর আপনার দেশে ট্যাপ করুন।</string>
 +    <string name="onfirelos_timezone_title">টাইম জোন</string>
@@ -3019,10 +3010,10 @@ index 0000000..0a1e4dd
 +</resources>
 diff --git a/res/values-bs/onfirelos_strings.xml b/res/values-bs/onfirelos_strings.xml
 new file mode 100644
-index 0000000..4590e8f
+index 0000000..2a70b73
 --- /dev/null
 +++ b/res/values-bs/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3033,7 +3024,6 @@ index 0000000..4590e8f
 +    <string name="onfirelos_language_search">Pretražite jezike</string>
 +    <string name="onfirelos_location_summary">Aplikacije kojima to dozvolite mogu koristiti vašu približnu lokaciju, naprimjer sat za lokalnu vremensku prognozu. To možete promijeniti bilo kada u Postavkama.</string>
 +    <string name="onfirelos_location_switch">Koristi lokaciju</string>
-+    <string name="onfirelos_timezone_cities">Gradovi: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Sve države: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Dodirnite svoju regiju na mapi, a zatim svoju državu.</string>
 +    <string name="onfirelos_timezone_title">Vremenska zona</string>
@@ -3057,10 +3047,10 @@ index 0000000..4590e8f
 +</resources>
 diff --git a/res/values-ca/onfirelos_strings.xml b/res/values-ca/onfirelos_strings.xml
 new file mode 100644
-index 0000000..3be197e
+index 0000000..71ed787
 --- /dev/null
 +++ b/res/values-ca/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3071,7 +3061,6 @@ index 0000000..3be197e
 +    <string name="onfirelos_language_search">Cerca idiomes</string>
 +    <string name="onfirelos_location_summary">Les aplicacions que permetis poden utilitzar la teva ubicació aproximada, com ara el rellotge per mostrar el temps local. Pots canviar-ho en qualsevol moment a Configuració.</string>
 +    <string name="onfirelos_location_switch">Utilitza la ubicació</string>
-+    <string name="onfirelos_timezone_cities">Ciutats: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Tots els països: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Toca la teva regió al mapa i després el teu país.</string>
 +    <string name="onfirelos_timezone_title">Fus horari</string>
@@ -3095,10 +3084,10 @@ index 0000000..3be197e
 +</resources>
 diff --git a/res/values-cs/onfirelos_strings.xml b/res/values-cs/onfirelos_strings.xml
 new file mode 100644
-index 0000000..95b2300
+index 0000000..5a2703d
 --- /dev/null
 +++ b/res/values-cs/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3109,7 +3098,6 @@ index 0000000..95b2300
 +    <string name="onfirelos_language_search">Hledat jazyky</string>
 +    <string name="onfirelos_location_summary">Aplikace, kterým to povolíte, mohou používat vaši přibližnou polohu, například hodiny pro místní počasí. Můžete to kdykoli změnit v Nastavení.</string>
 +    <string name="onfirelos_location_switch">Používat polohu</string>
-+    <string name="onfirelos_timezone_cities">Města: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Všechny země: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Klepněte na mapě na svůj region a poté na svou zemi.</string>
 +    <string name="onfirelos_timezone_title">Časové pásmo</string>
@@ -3133,10 +3121,10 @@ index 0000000..95b2300
 +</resources>
 diff --git a/res/values-cy/onfirelos_strings.xml b/res/values-cy/onfirelos_strings.xml
 new file mode 100644
-index 0000000..a59b653
+index 0000000..e57eb53
 --- /dev/null
 +++ b/res/values-cy/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3147,7 +3135,6 @@ index 0000000..a59b653
 +    <string name="onfirelos_language_search">Chwilio ieithoedd</string>
 +    <string name="onfirelos_location_summary">Gall apiau rydych chi\'n eu caniatáu ddefnyddio eich lleoliad bras, er enghraifft y cloc ar gyfer y tywydd lleol. Gallwch newid hyn unrhyw bryd yn y Gosodiadau.</string>
 +    <string name="onfirelos_location_switch">Defnyddio lleoliad</string>
-+    <string name="onfirelos_timezone_cities">Dinasoedd: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Pob gwlad: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tapiwch eich rhanbarth ar y map, yna eich gwlad.</string>
 +    <string name="onfirelos_timezone_title">Cylchfa amser</string>
@@ -3171,10 +3158,10 @@ index 0000000..a59b653
 +</resources>
 diff --git a/res/values-da/onfirelos_strings.xml b/res/values-da/onfirelos_strings.xml
 new file mode 100644
-index 0000000..e41fb06
+index 0000000..be3113f
 --- /dev/null
 +++ b/res/values-da/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3185,7 +3172,6 @@ index 0000000..e41fb06
 +    <string name="onfirelos_language_search">Søg efter sprog</string>
 +    <string name="onfirelos_location_summary">Apps, du giver tilladelse, kan bruge din omtrentlige placering, f.eks. uret til det lokale vejr. Du kan til enhver tid ændre dette i Indstillinger.</string>
 +    <string name="onfirelos_location_switch">Brug placering</string>
-+    <string name="onfirelos_timezone_cities">Byer i %1$s</string>
 +    <string name="onfirelos_timezone_countries">Alle lande i %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tryk på din region på kortet og derefter på dit land.</string>
 +    <string name="onfirelos_timezone_title">Tidszone</string>
@@ -3209,10 +3195,10 @@ index 0000000..e41fb06
 +</resources>
 diff --git a/res/values-de/onfirelos_strings.xml b/res/values-de/onfirelos_strings.xml
 new file mode 100644
-index 0000000..95aa294
+index 0000000..a42be6c
 --- /dev/null
 +++ b/res/values-de/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3223,7 +3209,6 @@ index 0000000..95aa294
 +    <string name="onfirelos_language_search">Sprache suchen</string>
 +    <string name="onfirelos_location_summary">Apps, denen du es erlaubst, können deinen ungefähren Standort verwenden, etwa die Uhr für das Wetter vor Ort. Du kannst das jederzeit in den Einstellungen ändern.</string>
 +    <string name="onfirelos_location_switch">Standort verwenden</string>
-+    <string name="onfirelos_timezone_cities">Städte in %1$s</string>
 +    <string name="onfirelos_timezone_countries">Alle Länder in %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tippe auf der Karte auf deine Region, dann auf dein Land.</string>
 +    <string name="onfirelos_timezone_title">Zeitzone</string>
@@ -3247,10 +3232,10 @@ index 0000000..95aa294
 +</resources>
 diff --git a/res/values-el/onfirelos_strings.xml b/res/values-el/onfirelos_strings.xml
 new file mode 100644
-index 0000000..a352789
+index 0000000..ca8b8f8
 --- /dev/null
 +++ b/res/values-el/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3261,7 +3246,6 @@ index 0000000..a352789
 +    <string name="onfirelos_language_search">Αναζήτηση γλωσσών</string>
 +    <string name="onfirelos_location_summary">Οι εφαρμογές στις οποίες το επιτρέπετε μπορούν να χρησιμοποιούν την κατά προσέγγιση τοποθεσία σας, για παράδειγμα το ρολόι για τον τοπικό καιρό. Μπορείτε να το αλλάξετε ανά πάσα στιγμή από τις Ρυθμίσεις.</string>
 +    <string name="onfirelos_location_switch">Χρήση τοποθεσίας</string>
-+    <string name="onfirelos_timezone_cities">Πόλεις: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Όλες οι χώρες: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Πατήστε την περιοχή σας στον χάρτη και μετά τη χώρα σας.</string>
 +    <string name="onfirelos_timezone_title">Ζώνη ώρας</string>
@@ -3285,10 +3269,10 @@ index 0000000..a352789
 +</resources>
 diff --git a/res/values-en-rAU/onfirelos_strings.xml b/res/values-en-rAU/onfirelos_strings.xml
 new file mode 100644
-index 0000000..98f6552
+index 0000000..f6b1d4a
 --- /dev/null
 +++ b/res/values-en-rAU/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3299,7 +3283,6 @@ index 0000000..98f6552
 +    <string name="onfirelos_language_search">Search languages</string>
 +    <string name="onfirelos_location_summary">Apps you allow can use your approximate location, the clock for example for the local weather. You can change this at any time in Settings.</string>
 +    <string name="onfirelos_location_switch">Use location</string>
-+    <string name="onfirelos_timezone_cities">Cities in %1$s</string>
 +    <string name="onfirelos_timezone_countries">All countries in %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tap your region on the map, then your country.</string>
 +    <string name="onfirelos_timezone_title">Time zone</string>
@@ -3323,10 +3306,10 @@ index 0000000..98f6552
 +</resources>
 diff --git a/res/values-en-rCA/onfirelos_strings.xml b/res/values-en-rCA/onfirelos_strings.xml
 new file mode 100644
-index 0000000..98f6552
+index 0000000..f6b1d4a
 --- /dev/null
 +++ b/res/values-en-rCA/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3337,7 +3320,6 @@ index 0000000..98f6552
 +    <string name="onfirelos_language_search">Search languages</string>
 +    <string name="onfirelos_location_summary">Apps you allow can use your approximate location, the clock for example for the local weather. You can change this at any time in Settings.</string>
 +    <string name="onfirelos_location_switch">Use location</string>
-+    <string name="onfirelos_timezone_cities">Cities in %1$s</string>
 +    <string name="onfirelos_timezone_countries">All countries in %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tap your region on the map, then your country.</string>
 +    <string name="onfirelos_timezone_title">Time zone</string>
@@ -3361,10 +3343,10 @@ index 0000000..98f6552
 +</resources>
 diff --git a/res/values-en-rGB/onfirelos_strings.xml b/res/values-en-rGB/onfirelos_strings.xml
 new file mode 100644
-index 0000000..98f6552
+index 0000000..f6b1d4a
 --- /dev/null
 +++ b/res/values-en-rGB/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3375,7 +3357,6 @@ index 0000000..98f6552
 +    <string name="onfirelos_language_search">Search languages</string>
 +    <string name="onfirelos_location_summary">Apps you allow can use your approximate location, the clock for example for the local weather. You can change this at any time in Settings.</string>
 +    <string name="onfirelos_location_switch">Use location</string>
-+    <string name="onfirelos_timezone_cities">Cities in %1$s</string>
 +    <string name="onfirelos_timezone_countries">All countries in %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tap your region on the map, then your country.</string>
 +    <string name="onfirelos_timezone_title">Time zone</string>
@@ -3399,10 +3380,10 @@ index 0000000..98f6552
 +</resources>
 diff --git a/res/values-en-rIN/onfirelos_strings.xml b/res/values-en-rIN/onfirelos_strings.xml
 new file mode 100644
-index 0000000..98f6552
+index 0000000..f6b1d4a
 --- /dev/null
 +++ b/res/values-en-rIN/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3413,7 +3394,6 @@ index 0000000..98f6552
 +    <string name="onfirelos_language_search">Search languages</string>
 +    <string name="onfirelos_location_summary">Apps you allow can use your approximate location, the clock for example for the local weather. You can change this at any time in Settings.</string>
 +    <string name="onfirelos_location_switch">Use location</string>
-+    <string name="onfirelos_timezone_cities">Cities in %1$s</string>
 +    <string name="onfirelos_timezone_countries">All countries in %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tap your region on the map, then your country.</string>
 +    <string name="onfirelos_timezone_title">Time zone</string>
@@ -3437,10 +3417,10 @@ index 0000000..98f6552
 +</resources>
 diff --git a/res/values-eo/onfirelos_strings.xml b/res/values-eo/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d79b637
+index 0000000..bbbaf67
 --- /dev/null
 +++ b/res/values-eo/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3451,7 +3431,6 @@ index 0000000..d79b637
 +    <string name="onfirelos_language_search">Serĉi lingvojn</string>
 +    <string name="onfirelos_location_summary">Aplikaĵoj, kiujn vi permesas, povas uzi vian proksimuman lokon, ekzemple la horloĝo por la loka vetero. Vi povas ŝanĝi tion iam ajn en Agordoj.</string>
 +    <string name="onfirelos_location_switch">Uzi lokon</string>
-+    <string name="onfirelos_timezone_cities">Urboj en %1$s</string>
 +    <string name="onfirelos_timezone_countries">Ĉiuj landoj en %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tuŝetu vian regionon sur la mapo, poste vian landon.</string>
 +    <string name="onfirelos_timezone_title">Horzono</string>
@@ -3475,10 +3454,10 @@ index 0000000..d79b637
 +</resources>
 diff --git a/res/values-es-rMX/onfirelos_strings.xml b/res/values-es-rMX/onfirelos_strings.xml
 new file mode 100644
-index 0000000..4579c3d
+index 0000000..b9c4b4e
 --- /dev/null
 +++ b/res/values-es-rMX/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3489,7 +3468,6 @@ index 0000000..4579c3d
 +    <string name="onfirelos_language_search">Buscar idiomas</string>
 +    <string name="onfirelos_location_summary">Las apps que permitas pueden usar tu ubicación aproximada, por ejemplo, el reloj para mostrar el clima local. Puedes cambiar esto en cualquier momento en Configuración.</string>
 +    <string name="onfirelos_location_switch">Usar ubicación</string>
-+    <string name="onfirelos_timezone_cities">Ciudades de %1$s</string>
 +    <string name="onfirelos_timezone_countries">Todos los países de %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Presiona tu región en el mapa y, luego, tu país.</string>
 +    <string name="onfirelos_timezone_title">Zona horaria</string>
@@ -3513,10 +3491,10 @@ index 0000000..4579c3d
 +</resources>
 diff --git a/res/values-es-rUS/onfirelos_strings.xml b/res/values-es-rUS/onfirelos_strings.xml
 new file mode 100644
-index 0000000..4579c3d
+index 0000000..b9c4b4e
 --- /dev/null
 +++ b/res/values-es-rUS/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3527,7 +3505,6 @@ index 0000000..4579c3d
 +    <string name="onfirelos_language_search">Buscar idiomas</string>
 +    <string name="onfirelos_location_summary">Las apps que permitas pueden usar tu ubicación aproximada, por ejemplo, el reloj para mostrar el clima local. Puedes cambiar esto en cualquier momento en Configuración.</string>
 +    <string name="onfirelos_location_switch">Usar ubicación</string>
-+    <string name="onfirelos_timezone_cities">Ciudades de %1$s</string>
 +    <string name="onfirelos_timezone_countries">Todos los países de %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Presiona tu región en el mapa y, luego, tu país.</string>
 +    <string name="onfirelos_timezone_title">Zona horaria</string>
@@ -3551,10 +3528,10 @@ index 0000000..4579c3d
 +</resources>
 diff --git a/res/values-es/onfirelos_strings.xml b/res/values-es/onfirelos_strings.xml
 new file mode 100644
-index 0000000..3d21ce1
+index 0000000..7f247c4
 --- /dev/null
 +++ b/res/values-es/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3565,7 +3542,6 @@ index 0000000..3d21ce1
 +    <string name="onfirelos_language_search">Buscar idiomas</string>
 +    <string name="onfirelos_location_summary">Las aplicaciones que permitas pueden usar tu ubicación aproximada, por ejemplo, el reloj para mostrar el tiempo local. Puedes cambiarlo en cualquier momento en Ajustes.</string>
 +    <string name="onfirelos_location_switch">Usar ubicación</string>
-+    <string name="onfirelos_timezone_cities">Ciudades de %1$s</string>
 +    <string name="onfirelos_timezone_countries">Todos los países de %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Toca tu región en el mapa y después tu país.</string>
 +    <string name="onfirelos_timezone_title">Zona horaria</string>
@@ -3589,10 +3565,10 @@ index 0000000..3d21ce1
 +</resources>
 diff --git a/res/values-et/onfirelos_strings.xml b/res/values-et/onfirelos_strings.xml
 new file mode 100644
-index 0000000..9a8ee1d
+index 0000000..62a97ae
 --- /dev/null
 +++ b/res/values-et/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3603,7 +3579,6 @@ index 0000000..9a8ee1d
 +    <string name="onfirelos_language_search">Otsige keeli</string>
 +    <string name="onfirelos_location_summary">Rakendused, millele loa annate, saavad kasutada teie ligikaudset asukohta, näiteks kell kohaliku ilma kuvamiseks. Saate seda igal ajal muuta rakenduses Seaded.</string>
 +    <string name="onfirelos_location_switch">Kasuta asukohta</string>
-+    <string name="onfirelos_timezone_cities">Linnad: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Kõik riigid: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Puudutage kaardil oma piirkonda ja seejärel oma riiki.</string>
 +    <string name="onfirelos_timezone_title">Ajavöönd</string>
@@ -3627,10 +3602,10 @@ index 0000000..9a8ee1d
 +</resources>
 diff --git a/res/values-eu/onfirelos_strings.xml b/res/values-eu/onfirelos_strings.xml
 new file mode 100644
-index 0000000..e32569f
+index 0000000..98a9fcc
 --- /dev/null
 +++ b/res/values-eu/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3641,7 +3616,6 @@ index 0000000..e32569f
 +    <string name="onfirelos_language_search">Bilatu hizkuntzak</string>
 +    <string name="onfirelos_location_summary">Baimena ematen diezun aplikazioek zure gutxi gorabeherako kokapena erabil dezakete; adibidez, erlojuak bertako eguraldia erakusteko. Ezarpenak atalean alda dezakezu hori edonoiz.</string>
 +    <string name="onfirelos_location_switch">Erabili kokapena</string>
-+    <string name="onfirelos_timezone_cities">Hiriak: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Herrialde guztiak: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Sakatu zure eskualdea mapan eta, gero, zure herrialdea.</string>
 +    <string name="onfirelos_timezone_title">Ordu-zona</string>
@@ -3665,10 +3639,10 @@ index 0000000..e32569f
 +</resources>
 diff --git a/res/values-fa/onfirelos_strings.xml b/res/values-fa/onfirelos_strings.xml
 new file mode 100644
-index 0000000..316a00b
+index 0000000..6ea3b8d
 --- /dev/null
 +++ b/res/values-fa/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3679,7 +3653,6 @@ index 0000000..316a00b
 +    <string name="onfirelos_language_search">جستجوی زبان‌ها</string>
 +    <string name="onfirelos_location_summary">برنامه‌هایی که اجازه می‌دهید می‌توانند از مکان تقریبی شما استفاده کنند، برای مثال ساعت برای نمایش آب‌وهوای محلی. هر زمان بخواهید می‌توانید این را در «تنظیمات» تغییر دهید.</string>
 +    <string name="onfirelos_location_switch">استفاده از مکان</string>
-+    <string name="onfirelos_timezone_cities">شهرهای %1$s</string>
 +    <string name="onfirelos_timezone_countries">همه کشورهای %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">روی منطقه‌تان در نقشه و سپس روی کشورتان ضربه بزنید.</string>
 +    <string name="onfirelos_timezone_title">منطقه زمانی</string>
@@ -3703,10 +3676,10 @@ index 0000000..316a00b
 +</resources>
 diff --git a/res/values-fi/onfirelos_strings.xml b/res/values-fi/onfirelos_strings.xml
 new file mode 100644
-index 0000000..4c7a015
+index 0000000..71b682b
 --- /dev/null
 +++ b/res/values-fi/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3717,7 +3690,6 @@ index 0000000..4c7a015
 +    <string name="onfirelos_language_search">Hae kieliä</string>
 +    <string name="onfirelos_location_summary">Sovellukset, joille annat luvan, voivat käyttää likimääräistä sijaintiasi, esimerkiksi kello paikallista säätä varten. Voit muuttaa tätä milloin tahansa Asetuksissa.</string>
 +    <string name="onfirelos_location_switch">Käytä sijaintia</string>
-+    <string name="onfirelos_timezone_cities">Kaupungit: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Kaikki maat: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Napauta kartalta aluettasi ja sitten maatasi.</string>
 +    <string name="onfirelos_timezone_title">Aikavyöhyke</string>
@@ -3741,10 +3713,10 @@ index 0000000..4c7a015
 +</resources>
 diff --git a/res/values-fil/onfirelos_strings.xml b/res/values-fil/onfirelos_strings.xml
 new file mode 100644
-index 0000000..fa3d1c3
+index 0000000..b99240f
 --- /dev/null
 +++ b/res/values-fil/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3755,7 +3727,6 @@ index 0000000..fa3d1c3
 +    <string name="onfirelos_language_search">Maghanap ng mga wika</string>
 +    <string name="onfirelos_location_summary">Magagamit ng mga app na papayagan mo ang iyong tinatayang lokasyon, halimbawa ang orasan para sa lokal na lagay ng panahon. Mababago mo ito anumang oras sa Mga Setting.</string>
 +    <string name="onfirelos_location_switch">Gamitin ang lokasyon</string>
-+    <string name="onfirelos_timezone_cities">Mga lungsod sa %1$s</string>
 +    <string name="onfirelos_timezone_countries">Lahat ng bansa sa %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">I-tap ang iyong rehiyon sa mapa, pagkatapos ay ang iyong bansa.</string>
 +    <string name="onfirelos_timezone_title">Time zone</string>
@@ -3779,10 +3750,10 @@ index 0000000..fa3d1c3
 +</resources>
 diff --git a/res/values-fr-rCA/onfirelos_strings.xml b/res/values-fr-rCA/onfirelos_strings.xml
 new file mode 100644
-index 0000000..8f476e3
+index 0000000..61f0198
 --- /dev/null
 +++ b/res/values-fr-rCA/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3793,7 +3764,6 @@ index 0000000..8f476e3
 +    <string name="onfirelos_language_search">Rechercher une langue</string>
 +    <string name="onfirelos_location_summary">Les applications que vous autorisez peuvent utiliser votre position approximative, par exemple l\'horloge pour la météo locale. Vous pouvez modifier ce choix en tout temps dans les Paramètres.</string>
 +    <string name="onfirelos_location_switch">Utiliser la position</string>
-+    <string name="onfirelos_timezone_cities">Villes : %1$s</string>
 +    <string name="onfirelos_timezone_countries">Tous les pays : %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Touchez votre région sur la carte, puis votre pays.</string>
 +    <string name="onfirelos_timezone_title">Fuseau horaire</string>
@@ -3817,10 +3787,10 @@ index 0000000..8f476e3
 +</resources>
 diff --git a/res/values-fr/onfirelos_strings.xml b/res/values-fr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..046859a
+index 0000000..497bdfd
 --- /dev/null
 +++ b/res/values-fr/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3831,7 +3801,6 @@ index 0000000..046859a
 +    <string name="onfirelos_language_search">Rechercher une langue</string>
 +    <string name="onfirelos_location_summary">Les applications que vous autorisez peuvent utiliser votre position approximative, par exemple l\'horloge pour la météo locale. Vous pouvez modifier ce choix à tout moment dans les Paramètres.</string>
 +    <string name="onfirelos_location_switch">Utiliser la localisation</string>
-+    <string name="onfirelos_timezone_cities">Villes : %1$s</string>
 +    <string name="onfirelos_timezone_countries">Tous les pays : %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Appuyez sur votre région sur la carte, puis sur votre pays.</string>
 +    <string name="onfirelos_timezone_title">Fuseau horaire</string>
@@ -3855,10 +3824,10 @@ index 0000000..046859a
 +</resources>
 diff --git a/res/values-fy-rNL/onfirelos_strings.xml b/res/values-fy-rNL/onfirelos_strings.xml
 new file mode 100644
-index 0000000..aba492e
+index 0000000..3840902
 --- /dev/null
 +++ b/res/values-fy-rNL/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3869,7 +3838,6 @@ index 0000000..aba492e
 +    <string name="onfirelos_language_search">Talen sykje</string>
 +    <string name="onfirelos_location_summary">Apps dy\'t jo tastimming jouwe, kinne jo ûngefearre lokaasje brûke, bygelyks de klok foar it pleatslike waar. Jo kinne dit altyd wizigje yn Ynstellingen.</string>
 +    <string name="onfirelos_location_switch">Lokaasje brûke</string>
-+    <string name="onfirelos_timezone_cities">Stêden yn %1$s</string>
 +    <string name="onfirelos_timezone_countries">Alle lannen yn %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tik op de kaart op jo regio en dêrnei op jo lân.</string>
 +    <string name="onfirelos_timezone_title">Tiidsône</string>
@@ -3893,10 +3861,10 @@ index 0000000..aba492e
 +</resources>
 diff --git a/res/values-gd/onfirelos_strings.xml b/res/values-gd/onfirelos_strings.xml
 new file mode 100644
-index 0000000..5760224
+index 0000000..2e56482
 --- /dev/null
 +++ b/res/values-gd/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3907,7 +3875,6 @@ index 0000000..5760224
 +    <string name="onfirelos_language_search">Lorg cànain</string>
 +    <string name="onfirelos_location_summary">Faodaidh na h-aplacaidean a cheadaicheas tu an t-ionad agad mu thuairmse a chleachdadh, can an gleoc airson na sìde ionadail. \'S urrainn dhut seo atharrachadh uair sam bith sna Roghainnean.</string>
 +    <string name="onfirelos_location_switch">Cleachd an t-ionad</string>
-+    <string name="onfirelos_timezone_cities">Bailtean-mòra: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Gach dùthaich: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Thoir gnogag air an roinn agad air a\' mhapa agus an uairsin air an dùthaich agad.</string>
 +    <string name="onfirelos_timezone_title">Roinn-tìde</string>
@@ -3931,10 +3898,10 @@ index 0000000..5760224
 +</resources>
 diff --git a/res/values-gl/onfirelos_strings.xml b/res/values-gl/onfirelos_strings.xml
 new file mode 100644
-index 0000000..0057400
+index 0000000..2d46299
 --- /dev/null
 +++ b/res/values-gl/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3945,7 +3912,6 @@ index 0000000..0057400
 +    <string name="onfirelos_language_search">Buscar idiomas</string>
 +    <string name="onfirelos_location_summary">As aplicacións que permitas poden usar a túa localización aproximada, por exemplo, o reloxo para mostrar o tempo local. Podes cambialo en calquera momento en Configuración.</string>
 +    <string name="onfirelos_location_switch">Usar a localización</string>
-+    <string name="onfirelos_timezone_cities">Cidades: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Todos os países: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Toca a túa rexión no mapa e despois o teu país.</string>
 +    <string name="onfirelos_timezone_title">Fuso horario</string>
@@ -3969,10 +3935,10 @@ index 0000000..0057400
 +</resources>
 diff --git a/res/values-gu/onfirelos_strings.xml b/res/values-gu/onfirelos_strings.xml
 new file mode 100644
-index 0000000..0f4583f
+index 0000000..6ba8d3f
 --- /dev/null
 +++ b/res/values-gu/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -3983,7 +3949,6 @@ index 0000000..0f4583f
 +    <string name="onfirelos_language_search">ભાષાઓ શોધો</string>
 +    <string name="onfirelos_location_summary">તમે જે ઍપને મંજૂરી આપો તે તમારા અંદાજિત સ્થાનનો ઉપયોગ કરી શકે છે, ઉદાહરણ તરીકે સ્થાનિક હવામાન બતાવવા માટે ઘડિયાળ. તમે સેટિંગમાં કોઈપણ સમયે આ બદલી શકો છો.</string>
 +    <string name="onfirelos_location_switch">સ્થાનનો ઉપયોગ કરો</string>
-+    <string name="onfirelos_timezone_cities">%1$s ના શહેરો</string>
 +    <string name="onfirelos_timezone_countries">%1$s ના બધા દેશો</string>
 +    <string name="onfirelos_timezone_subtitle">નકશા પર તમારા પ્રદેશ પર, પછી તમારા દેશ પર ટૅપ કરો.</string>
 +    <string name="onfirelos_timezone_title">સમય ઝોન</string>
@@ -4007,10 +3972,10 @@ index 0000000..0f4583f
 +</resources>
 diff --git a/res/values-hi/onfirelos_strings.xml b/res/values-hi/onfirelos_strings.xml
 new file mode 100644
-index 0000000..1aa7bb5
+index 0000000..e7227ce
 --- /dev/null
 +++ b/res/values-hi/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4021,7 +3986,6 @@ index 0000000..1aa7bb5
 +    <string name="onfirelos_language_search">भाषाएं खोजें</string>
 +    <string name="onfirelos_location_summary">जिन ऐप्लिकेशन को आप अनुमति देंगे वे आपकी अनुमानित जगह की जानकारी का इस्तेमाल कर सकते हैं, जैसे कि स्थानीय मौसम के लिए घड़ी। आप इसे कभी भी सेटिंग में बदल सकते हैं।</string>
 +    <string name="onfirelos_location_switch">जगह की जानकारी इस्तेमाल करें</string>
-+    <string name="onfirelos_timezone_cities">%1$s के शहर</string>
 +    <string name="onfirelos_timezone_countries">%1$s के सभी देश</string>
 +    <string name="onfirelos_timezone_subtitle">मैप पर अपने क्षेत्र पर, फिर अपने देश पर टैप करें।</string>
 +    <string name="onfirelos_timezone_title">समय क्षेत्र</string>
@@ -4045,10 +4009,10 @@ index 0000000..1aa7bb5
 +</resources>
 diff --git a/res/values-hr/onfirelos_strings.xml b/res/values-hr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..fb3a410
+index 0000000..b0773a6
 --- /dev/null
 +++ b/res/values-hr/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4059,7 +4023,6 @@ index 0000000..fb3a410
 +    <string name="onfirelos_language_search">Pretražite jezike</string>
 +    <string name="onfirelos_location_summary">Aplikacije kojima to dopustite mogu upotrebljavati vašu približnu lokaciju, primjerice sat za lokalnu vremensku prognozu. To možete promijeniti bilo kada u Postavkama.</string>
 +    <string name="onfirelos_location_switch">Koristi lokaciju</string>
-+    <string name="onfirelos_timezone_cities">Gradovi: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Sve države: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Dodirnite svoju regiju na karti, a zatim svoju državu.</string>
 +    <string name="onfirelos_timezone_title">Vremenska zona</string>
@@ -4083,10 +4046,10 @@ index 0000000..fb3a410
 +</resources>
 diff --git a/res/values-hu/onfirelos_strings.xml b/res/values-hu/onfirelos_strings.xml
 new file mode 100644
-index 0000000..c148b9d
+index 0000000..ab512c6
 --- /dev/null
 +++ b/res/values-hu/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4097,7 +4060,6 @@ index 0000000..c148b9d
 +    <string name="onfirelos_language_search">Nyelvek keresése</string>
 +    <string name="onfirelos_location_summary">Az engedélyezett alkalmazások használhatják az Ön hozzávetőleges tartózkodási helyét, például az óra a helyi időjárás megjelenítéséhez. Ezt bármikor módosíthatja a Beállításokban.</string>
 +    <string name="onfirelos_location_switch">Helyadatok használata</string>
-+    <string name="onfirelos_timezone_cities">%1$s városai</string>
 +    <string name="onfirelos_timezone_countries">%1$s összes országa</string>
 +    <string name="onfirelos_timezone_subtitle">Koppintson a térképen a régiójára, majd az országára.</string>
 +    <string name="onfirelos_timezone_title">Időzóna</string>
@@ -4121,10 +4083,10 @@ index 0000000..c148b9d
 +</resources>
 diff --git a/res/values-hy/onfirelos_strings.xml b/res/values-hy/onfirelos_strings.xml
 new file mode 100644
-index 0000000..420122d
+index 0000000..92c51ac
 --- /dev/null
 +++ b/res/values-hy/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4135,7 +4097,6 @@ index 0000000..420122d
 +    <string name="onfirelos_language_search">Որոնել լեզուներ</string>
 +    <string name="onfirelos_location_summary">Ձեր թույլատրած հավելվածները կարող են օգտագործել ձեր մոտավոր տեղադրությունը, օրինակ՝ ժամացույցը տեղական եղանակի համար։ Դա կարող եք ցանկացած ժամանակ փոխել Կարգավորումներում։</string>
 +    <string name="onfirelos_location_switch">Օգտագործել տեղորոշումը</string>
-+    <string name="onfirelos_timezone_cities">Քաղաքներ (%1$s)</string>
 +    <string name="onfirelos_timezone_countries">Բոլոր երկրները (%1$s)</string>
 +    <string name="onfirelos_timezone_subtitle">Քարտեզի վրա հպեք ձեր տարածաշրջանին, ապա ձեր երկրին։</string>
 +    <string name="onfirelos_timezone_title">Ժամային գոտի</string>
@@ -4159,10 +4120,10 @@ index 0000000..420122d
 +</resources>
 diff --git a/res/values-in/onfirelos_strings.xml b/res/values-in/onfirelos_strings.xml
 new file mode 100644
-index 0000000..b397f17
+index 0000000..9549522
 --- /dev/null
 +++ b/res/values-in/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4173,7 +4134,6 @@ index 0000000..b397f17
 +    <string name="onfirelos_language_search">Telusuri bahasa</string>
 +    <string name="onfirelos_location_summary">Aplikasi yang Anda izinkan dapat menggunakan perkiraan lokasi Anda, misalnya jam untuk cuaca setempat. Anda dapat mengubahnya kapan saja di Setelan.</string>
 +    <string name="onfirelos_location_switch">Gunakan lokasi</string>
-+    <string name="onfirelos_timezone_cities">Kota di %1$s</string>
 +    <string name="onfirelos_timezone_countries">Semua negara di %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Ketuk wilayah Anda di peta, lalu negara Anda.</string>
 +    <string name="onfirelos_timezone_title">Zona waktu</string>
@@ -4197,10 +4157,10 @@ index 0000000..b397f17
 +</resources>
 diff --git a/res/values-is/onfirelos_strings.xml b/res/values-is/onfirelos_strings.xml
 new file mode 100644
-index 0000000..353c0c0
+index 0000000..7f28504
 --- /dev/null
 +++ b/res/values-is/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4211,7 +4171,6 @@ index 0000000..353c0c0
 +    <string name="onfirelos_language_search">Leita að tungumálum</string>
 +    <string name="onfirelos_location_summary">Forrit sem þú leyfir geta notað áætlaða staðsetningu þína, til dæmis klukkan fyrir veðrið á staðnum. Þú getur breytt þessu hvenær sem er í Stillingum.</string>
 +    <string name="onfirelos_location_switch">Nota staðsetningu</string>
-+    <string name="onfirelos_timezone_cities">Borgir: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Öll lönd: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Ýttu á svæðið þitt á kortinu og síðan á landið þitt.</string>
 +    <string name="onfirelos_timezone_title">Tímabelti</string>
@@ -4235,10 +4194,10 @@ index 0000000..353c0c0
 +</resources>
 diff --git a/res/values-it/onfirelos_strings.xml b/res/values-it/onfirelos_strings.xml
 new file mode 100644
-index 0000000..7e723fc
+index 0000000..89cddb5
 --- /dev/null
 +++ b/res/values-it/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4249,7 +4208,6 @@ index 0000000..7e723fc
 +    <string name="onfirelos_language_search">Cerca lingue</string>
 +    <string name="onfirelos_location_summary">Le app a cui dai l\'autorizzazione possono usare la tua posizione approssimativa, ad esempio l\'orologio per il meteo locale. Puoi cambiare questa scelta in qualsiasi momento nelle Impostazioni.</string>
 +    <string name="onfirelos_location_switch">Usa posizione</string>
-+    <string name="onfirelos_timezone_cities">Città: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Tutti i paesi: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tocca la tua regione sulla mappa, poi il tuo paese.</string>
 +    <string name="onfirelos_timezone_title">Fuso orario</string>
@@ -4273,10 +4231,10 @@ index 0000000..7e723fc
 +</resources>
 diff --git a/res/values-iw/onfirelos_strings.xml b/res/values-iw/onfirelos_strings.xml
 new file mode 100644
-index 0000000..8c8bfc1
+index 0000000..f176afc
 --- /dev/null
 +++ b/res/values-iw/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4287,7 +4245,6 @@ index 0000000..8c8bfc1
 +    <string name="onfirelos_language_search">חיפוש שפות</string>
 +    <string name="onfirelos_location_summary">אפליקציות שיקבלו ממך הרשאה יוכלו להשתמש במיקום המשוער שלך, למשל השעון לצורך מזג האוויר המקומי. אפשר לשנות זאת בכל שלב בהגדרות.</string>
 +    <string name="onfirelos_location_switch">שימוש במיקום</string>
-+    <string name="onfirelos_timezone_cities">ערים ב-%1$s</string>
 +    <string name="onfirelos_timezone_countries">כל המדינות ב-%1$s</string>
 +    <string name="onfirelos_timezone_subtitle">יש להקיש על האזור במפה ואז על המדינה.</string>
 +    <string name="onfirelos_timezone_title">אזור זמן</string>
@@ -4311,10 +4268,10 @@ index 0000000..8c8bfc1
 +</resources>
 diff --git a/res/values-ja/onfirelos_strings.xml b/res/values-ja/onfirelos_strings.xml
 new file mode 100644
-index 0000000..402bd9d
+index 0000000..bfec088
 --- /dev/null
 +++ b/res/values-ja/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4325,7 +4282,6 @@ index 0000000..402bd9d
 +    <string name="onfirelos_language_search">言語を検索</string>
 +    <string name="onfirelos_location_summary">許可したアプリは、おおよその位置情報を使用できます（例: 時計アプリで現地の天気を表示）。この設定はいつでも [設定] で変更できます。</string>
 +    <string name="onfirelos_location_switch">位置情報を使用</string>
-+    <string name="onfirelos_timezone_cities">%1$sの都市</string>
 +    <string name="onfirelos_timezone_countries">%1$sのすべての国</string>
 +    <string name="onfirelos_timezone_subtitle">地図で地域をタップしてから、国をタップしてください。</string>
 +    <string name="onfirelos_timezone_title">タイムゾーン</string>
@@ -4349,10 +4305,10 @@ index 0000000..402bd9d
 +</resources>
 diff --git a/res/values-ka/onfirelos_strings.xml b/res/values-ka/onfirelos_strings.xml
 new file mode 100644
-index 0000000..bd233e0
+index 0000000..5e4cd80
 --- /dev/null
 +++ b/res/values-ka/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4363,7 +4319,6 @@ index 0000000..bd233e0
 +    <string name="onfirelos_language_search">ენების ძიება</string>
 +    <string name="onfirelos_location_summary">აპებს, რომლებსაც ნებას დართავთ, შეეძლებათ თქვენი მიახლოებითი მდებარეობის გამოყენება, მაგალითად, საათს ადგილობრივი ამინდისთვის. ამის შეცვლა ნებისმიერ დროს შეგიძლიათ პარამეტრებში.</string>
 +    <string name="onfirelos_location_switch">მდებარეობის გამოყენება</string>
-+    <string name="onfirelos_timezone_cities">ქალაქები: %1$s</string>
 +    <string name="onfirelos_timezone_countries">ყველა ქვეყანა: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">შეეხეთ რუკაზე თქვენს რეგიონს, შემდეგ კი თქვენს ქვეყანას.</string>
 +    <string name="onfirelos_timezone_title">სასაათო სარტყელი</string>
@@ -4387,10 +4342,10 @@ index 0000000..bd233e0
 +</resources>
 diff --git a/res/values-kk/onfirelos_strings.xml b/res/values-kk/onfirelos_strings.xml
 new file mode 100644
-index 0000000..4066147
+index 0000000..6033777
 --- /dev/null
 +++ b/res/values-kk/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4401,7 +4356,6 @@ index 0000000..4066147
 +    <string name="onfirelos_language_search">Тілдерді іздеу</string>
 +    <string name="onfirelos_location_summary">Рұқсат берген қолданбалар шамамен анықталған геодеректеріңізді пайдалана алады, мысалы, сағат жергілікті ауа райын көрсету үшін. Мұны кез келген уақытта параметрлерден өзгертуге болады.</string>
 +    <string name="onfirelos_location_switch">Геодеректерді пайдалану</string>
-+    <string name="onfirelos_timezone_cities">%1$s қалалары</string>
 +    <string name="onfirelos_timezone_countries">Барлық %1$s елдері</string>
 +    <string name="onfirelos_timezone_subtitle">Картадан аймағыңызды, содан кейін еліңізді түртіңіз.</string>
 +    <string name="onfirelos_timezone_title">Уақыт белдеуі</string>
@@ -4425,10 +4379,10 @@ index 0000000..4066147
 +</resources>
 diff --git a/res/values-km/onfirelos_strings.xml b/res/values-km/onfirelos_strings.xml
 new file mode 100644
-index 0000000..6f45bd0
+index 0000000..35ee1f6
 --- /dev/null
 +++ b/res/values-km/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4439,7 +4393,6 @@ index 0000000..6f45bd0
 +    <string name="onfirelos_language_search">ស្វែងរកភាសា</string>
 +    <string name="onfirelos_location_summary">កម្មវិធីដែលអ្នកអនុញ្ញាតអាចប្រើទីតាំងប្រហាក់ប្រហែលរបស់អ្នក ឧទាហរណ៍ នាឡិកាសម្រាប់អាកាសធាតុក្នុងតំបន់។ អ្នកអាចប្ដូរវានៅក្នុងការកំណត់បានគ្រប់ពេល។</string>
 +    <string name="onfirelos_location_switch">ប្រើទីតាំង</string>
-+    <string name="onfirelos_timezone_cities">ទីក្រុងនៅ %1$s</string>
 +    <string name="onfirelos_timezone_countries">ប្រទេសទាំងអស់នៅ %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">ចុចតំបន់របស់អ្នកនៅលើផែនទី បន្ទាប់មកចុចប្រទេសរបស់អ្នក។</string>
 +    <string name="onfirelos_timezone_title">ល្វែងម៉ោង</string>
@@ -4463,10 +4416,10 @@ index 0000000..6f45bd0
 +</resources>
 diff --git a/res/values-kn/onfirelos_strings.xml b/res/values-kn/onfirelos_strings.xml
 new file mode 100644
-index 0000000..f238eac
+index 0000000..0499745
 --- /dev/null
 +++ b/res/values-kn/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4477,7 +4430,6 @@ index 0000000..f238eac
 +    <string name="onfirelos_language_search">ಭಾಷೆಗಳನ್ನು ಹುಡುಕಿ</string>
 +    <string name="onfirelos_location_summary">ನೀವು ಅನುಮತಿಸುವ ಆ್ಯಪ್‌ಗಳು ನಿಮ್ಮ ಅಂದಾಜು ಸ್ಥಳವನ್ನು ಬಳಸಬಹುದು, ಉದಾಹರಣೆಗೆ ಸ್ಥಳೀಯ ಹವಾಮಾನವನ್ನು ತೋರಿಸಲು ಗಡಿಯಾರ. ನೀವು ಇದನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು.</string>
 +    <string name="onfirelos_location_switch">ಸ್ಥಳವನ್ನು ಬಳಸಿ</string>
-+    <string name="onfirelos_timezone_cities">%1$s ನಲ್ಲಿನ ನಗರಗಳು</string>
 +    <string name="onfirelos_timezone_countries">%1$s ನಲ್ಲಿನ ಎಲ್ಲಾ ದೇಶಗಳು</string>
 +    <string name="onfirelos_timezone_subtitle">ನಕ್ಷೆಯಲ್ಲಿ ನಿಮ್ಮ ಪ್ರದೇಶವನ್ನು, ನಂತರ ನಿಮ್ಮ ದೇಶವನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
 +    <string name="onfirelos_timezone_title">ಸಮಯ ವಲಯ</string>
@@ -4501,10 +4453,10 @@ index 0000000..f238eac
 +</resources>
 diff --git a/res/values-ko/onfirelos_strings.xml b/res/values-ko/onfirelos_strings.xml
 new file mode 100644
-index 0000000..502172c
+index 0000000..7c9aa19
 --- /dev/null
 +++ b/res/values-ko/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4515,7 +4467,6 @@ index 0000000..502172c
 +    <string name="onfirelos_language_search">언어 검색</string>
 +    <string name="onfirelos_location_summary">허용한 앱은 대략적인 위치를 사용할 수 있습니다(예: 현지 날씨를 표시하는 시계). 언제든지 설정에서 변경할 수 있습니다.</string>
 +    <string name="onfirelos_location_switch">위치 사용</string>
-+    <string name="onfirelos_timezone_cities">%1$s의 도시</string>
 +    <string name="onfirelos_timezone_countries">%1$s의 모든 국가</string>
 +    <string name="onfirelos_timezone_subtitle">지도에서 지역을 탭한 다음 국가를 탭하세요.</string>
 +    <string name="onfirelos_timezone_title">시간대</string>
@@ -4539,10 +4490,10 @@ index 0000000..502172c
 +</resources>
 diff --git a/res/values-ku/onfirelos_strings.xml b/res/values-ku/onfirelos_strings.xml
 new file mode 100644
-index 0000000..2f2e1a7
+index 0000000..4a948bb
 --- /dev/null
 +++ b/res/values-ku/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4553,7 +4504,6 @@ index 0000000..2f2e1a7
 +    <string name="onfirelos_language_search">گەڕان بۆ زمان</string>
 +    <string name="onfirelos_location_summary">ئەو بەرنامانەی ڕێگەیان پێدەدەیت دەتوانن شوێنی نزیکەیی تۆ بەکاربهێنن، بۆ نموونە کاتژمێر بۆ کەشوهەوای ناوچەکە. دەتوانیت هەر کاتێک لە ڕێکخستنەکان ئەمە بگۆڕیت.</string>
 +    <string name="onfirelos_location_switch">بەکارهێنانی شوێن</string>
-+    <string name="onfirelos_timezone_cities">شارەکانی %1$s</string>
 +    <string name="onfirelos_timezone_countries">هەموو وڵاتانی %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">لەسەر نەخشەکە کرتە لە هەرێمەکەت بکە، پاشان لە وڵاتەکەت.</string>
 +    <string name="onfirelos_timezone_title">ناوچەی کات</string>
@@ -4577,10 +4527,10 @@ index 0000000..2f2e1a7
 +</resources>
 diff --git a/res/values-ky/onfirelos_strings.xml b/res/values-ky/onfirelos_strings.xml
 new file mode 100644
-index 0000000..7b08d64
+index 0000000..ab947cc
 --- /dev/null
 +++ b/res/values-ky/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4591,7 +4541,6 @@ index 0000000..7b08d64
 +    <string name="onfirelos_language_search">Тилдерди издөө</string>
 +    <string name="onfirelos_location_summary">Уруксат берген колдонмолор болжолдуу жайгашкан жериңизди колдоно алат, мисалы, саат жергиликтүү аба ырайын көрсөтүү үчүн. Муну каалаган убакта Жөндөөлөрдөн өзгөртө аласыз.</string>
 +    <string name="onfirelos_location_switch">Жайгашкан жерди колдонуу</string>
-+    <string name="onfirelos_timezone_cities">%1$s шаарлары</string>
 +    <string name="onfirelos_timezone_countries">Бардык %1$s өлкөлөрү</string>
 +    <string name="onfirelos_timezone_subtitle">Картадан аймагыңызды, андан соң өлкөңүздү басыңыз.</string>
 +    <string name="onfirelos_timezone_title">Убакыт алкагы</string>
@@ -4627,10 +4576,10 @@ index 0000000..cc02b96
 +</resources>
 diff --git a/res/values-lb/onfirelos_strings.xml b/res/values-lb/onfirelos_strings.xml
 new file mode 100644
-index 0000000..2c432c2
+index 0000000..79cda96
 --- /dev/null
 +++ b/res/values-lb/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4641,7 +4590,6 @@ index 0000000..2c432c2
 +    <string name="onfirelos_language_search">Sprooche sichen</string>
 +    <string name="onfirelos_location_summary">Apps, deenen s du et erlaabs, kënnen däin ongeféiere Standuert benotzen, zum Beispill d\'Auer fir d\'Wieder bei dir. Du kanns dat ëmmer an den Astellungen änneren.</string>
 +    <string name="onfirelos_location_switch">Standuert benotzen</string>
-+    <string name="onfirelos_timezone_cities">Stied: %1$s</string>
 +    <string name="onfirelos_timezone_countries">All Länner: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tipp op der Kaart op deng Regioun an dann op däi Land.</string>
 +    <string name="onfirelos_timezone_title">Zäitzon</string>
@@ -4665,10 +4613,10 @@ index 0000000..2c432c2
 +</resources>
 diff --git a/res/values-lo/onfirelos_strings.xml b/res/values-lo/onfirelos_strings.xml
 new file mode 100644
-index 0000000..996c202
+index 0000000..4970683
 --- /dev/null
 +++ b/res/values-lo/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4679,7 +4627,6 @@ index 0000000..996c202
 +    <string name="onfirelos_language_search">ຊອກຫາພາສາ</string>
 +    <string name="onfirelos_location_summary">ແອັບທີ່ທ່ານອະນຸຍາດສາມາດໃຊ້ສະຖານທີ່ໂດຍປະມານຂອງທ່ານໄດ້, ຕົວຢ່າງ: ໂມງສຳລັບສະພາບອາກາດໃນທ້ອງຖິ່ນ. ທ່ານສາມາດປ່ຽນສິ່ງນີ້ໄດ້ທຸກເວລາໃນການຕັ້ງຄ່າ.</string>
 +    <string name="onfirelos_location_switch">ໃຊ້ສະຖານທີ່</string>
-+    <string name="onfirelos_timezone_cities">ເມືອງໃນ %1$s</string>
 +    <string name="onfirelos_timezone_countries">ທຸກປະເທດໃນ %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">ແຕະພາກພື້ນຂອງທ່ານຢູ່ແຜນທີ່, ຈາກນັ້ນແຕະປະເທດຂອງທ່ານ.</string>
 +    <string name="onfirelos_timezone_title">ເຂດເວລາ</string>
@@ -4703,10 +4650,10 @@ index 0000000..996c202
 +</resources>
 diff --git a/res/values-lt/onfirelos_strings.xml b/res/values-lt/onfirelos_strings.xml
 new file mode 100644
-index 0000000..02ea0a2
+index 0000000..dac1a36
 --- /dev/null
 +++ b/res/values-lt/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4717,7 +4664,6 @@ index 0000000..02ea0a2
 +    <string name="onfirelos_language_search">Ieškoti kalbų</string>
 +    <string name="onfirelos_location_summary">Programos, kurioms leisite, galės naudoti apytikslę jūsų vietovę, pavyzdžiui, laikrodis vietos orams rodyti. Tai bet kada galite pakeisti skiltyje „Nustatymai“.</string>
 +    <string name="onfirelos_location_switch">Naudoti vietovę</string>
-+    <string name="onfirelos_timezone_cities">Miestai: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Visos šalys: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Žemėlapyje palieskite savo regioną, tada savo šalį.</string>
 +    <string name="onfirelos_timezone_title">Laiko juosta</string>
@@ -4741,10 +4687,10 @@ index 0000000..02ea0a2
 +</resources>
 diff --git a/res/values-lu/onfirelos_strings.xml b/res/values-lu/onfirelos_strings.xml
 new file mode 100644
-index 0000000..2c432c2
+index 0000000..79cda96
 --- /dev/null
 +++ b/res/values-lu/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4755,7 +4701,6 @@ index 0000000..2c432c2
 +    <string name="onfirelos_language_search">Sprooche sichen</string>
 +    <string name="onfirelos_location_summary">Apps, deenen s du et erlaabs, kënnen däin ongeféiere Standuert benotzen, zum Beispill d\'Auer fir d\'Wieder bei dir. Du kanns dat ëmmer an den Astellungen änneren.</string>
 +    <string name="onfirelos_location_switch">Standuert benotzen</string>
-+    <string name="onfirelos_timezone_cities">Stied: %1$s</string>
 +    <string name="onfirelos_timezone_countries">All Länner: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tipp op der Kaart op deng Regioun an dann op däi Land.</string>
 +    <string name="onfirelos_timezone_title">Zäitzon</string>
@@ -4779,10 +4724,10 @@ index 0000000..2c432c2
 +</resources>
 diff --git a/res/values-lv/onfirelos_strings.xml b/res/values-lv/onfirelos_strings.xml
 new file mode 100644
-index 0000000..8e95b32
+index 0000000..a72acd1
 --- /dev/null
 +++ b/res/values-lv/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4793,7 +4738,6 @@ index 0000000..8e95b32
 +    <string name="onfirelos_language_search">Meklēt valodas</string>
 +    <string name="onfirelos_location_summary">Lietotnes, kurām to atļausiet, varēs izmantot jūsu aptuveno atrašanās vietu, piemēram, pulkstenis vietējo laikapstākļu rādīšanai. Šo iestatījumu varat jebkurā laikā mainīt sadaļā “Iestatījumi”.</string>
 +    <string name="onfirelos_location_switch">Izmantot atrašanās vietu</string>
-+    <string name="onfirelos_timezone_cities">Pilsētas: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Visas valstis: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Kartē pieskarieties savam reģionam un pēc tam savai valstij.</string>
 +    <string name="onfirelos_timezone_title">Laika josla</string>
@@ -4817,10 +4761,10 @@ index 0000000..8e95b32
 +</resources>
 diff --git a/res/values-mk/onfirelos_strings.xml b/res/values-mk/onfirelos_strings.xml
 new file mode 100644
-index 0000000..264f538
+index 0000000..fee1904
 --- /dev/null
 +++ b/res/values-mk/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4831,7 +4775,6 @@ index 0000000..264f538
 +    <string name="onfirelos_language_search">Пребарувајте јазици</string>
 +    <string name="onfirelos_location_summary">Апликациите на кои ќе им дозволите може да ја користат вашата приближна локација, на пример часовникот за локалната временска прогноза. Ова може да го промените во секое време во Поставки.</string>
 +    <string name="onfirelos_location_switch">Користи локација</string>
-+    <string name="onfirelos_timezone_cities">Градови во %1$s</string>
 +    <string name="onfirelos_timezone_countries">Сите земји во %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Допрете го вашиот регион на картата, а потоа вашата земја.</string>
 +    <string name="onfirelos_timezone_title">Временска зона</string>
@@ -4855,10 +4798,10 @@ index 0000000..264f538
 +</resources>
 diff --git a/res/values-ml/onfirelos_strings.xml b/res/values-ml/onfirelos_strings.xml
 new file mode 100644
-index 0000000..8aa2144
+index 0000000..1f686bc
 --- /dev/null
 +++ b/res/values-ml/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4869,7 +4812,6 @@ index 0000000..8aa2144
 +    <string name="onfirelos_language_search">ഭാഷകൾ തിരയുക</string>
 +    <string name="onfirelos_location_summary">നിങ്ങൾ അനുവദിക്കുന്ന ആപ്പുകൾക്ക് നിങ്ങളുടെ ഏകദേശ ലൊക്കേഷൻ ഉപയോഗിക്കാനാകും, ഉദാഹരണത്തിന് പ്രാദേശിക കാലാവസ്ഥ കാണിക്കാൻ ക്ലോക്കിന്. ക്രമീകരണത്തിൽ എപ്പോൾ വേണമെങ്കിലും നിങ്ങൾക്കിത് മാറ്റാം.</string>
 +    <string name="onfirelos_location_switch">ലൊക്കേഷൻ ഉപയോഗിക്കുക</string>
-+    <string name="onfirelos_timezone_cities">%1$s എന്നതിലെ നഗരങ്ങൾ</string>
 +    <string name="onfirelos_timezone_countries">%1$s എന്നതിലെ എല്ലാ രാജ്യങ്ങളും</string>
 +    <string name="onfirelos_timezone_subtitle">മാപ്പിൽ നിങ്ങളുടെ പ്രദേശത്തും തുടർന്ന് നിങ്ങളുടെ രാജ്യത്തും ടാപ്പ് ചെയ്യുക.</string>
 +    <string name="onfirelos_timezone_title">സമയ മേഖല</string>
@@ -4893,10 +4835,10 @@ index 0000000..8aa2144
 +</resources>
 diff --git a/res/values-mn/onfirelos_strings.xml b/res/values-mn/onfirelos_strings.xml
 new file mode 100644
-index 0000000..059c884
+index 0000000..8899867
 --- /dev/null
 +++ b/res/values-mn/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4907,7 +4849,6 @@ index 0000000..059c884
 +    <string name="onfirelos_language_search">Хэл хайх</string>
 +    <string name="onfirelos_location_summary">Таны зөвшөөрсөн аппууд таны ойролцоо байршлыг ашиглах боломжтой, жишээлбэл, цагны апп орон нутгийн цаг агаарыг харуулахад. Та үүнийг хүссэн үедээ Тохиргоо хэсэгт өөрчлөх боломжтой.</string>
 +    <string name="onfirelos_location_switch">Байршил ашиглах</string>
-+    <string name="onfirelos_timezone_cities">Хотууд: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Бүх улс: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Газрын зураг дээр бүс нутгаа, дараа нь улсаа товшино уу.</string>
 +    <string name="onfirelos_timezone_title">Цагийн бүс</string>
@@ -4931,10 +4872,10 @@ index 0000000..059c884
 +</resources>
 diff --git a/res/values-mr/onfirelos_strings.xml b/res/values-mr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..a0d722e
+index 0000000..0a18bdf
 --- /dev/null
 +++ b/res/values-mr/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4945,7 +4886,6 @@ index 0000000..a0d722e
 +    <string name="onfirelos_language_search">भाषा शोधा</string>
 +    <string name="onfirelos_location_summary">तुम्ही अनुमती दिलेली ॲप्स तुमचे अंदाजे स्थान वापरू शकतात, उदाहरणार्थ स्थानिक हवामानासाठी घड्याळ. तुम्ही हे कधीही सेटिंग्ज मध्ये बदलू शकता.</string>
 +    <string name="onfirelos_location_switch">स्थान वापरा</string>
-+    <string name="onfirelos_timezone_cities">%1$s मधील शहरे</string>
 +    <string name="onfirelos_timezone_countries">%1$s मधील सर्व देश</string>
 +    <string name="onfirelos_timezone_subtitle">नकाशावर तुमच्या प्रदेशावर, त्यानंतर तुमच्या देशावर टॅप करा.</string>
 +    <string name="onfirelos_timezone_title">टाइम झोन</string>
@@ -4969,10 +4909,10 @@ index 0000000..a0d722e
 +</resources>
 diff --git a/res/values-ms/onfirelos_strings.xml b/res/values-ms/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d4faae0
+index 0000000..4927e6c
 --- /dev/null
 +++ b/res/values-ms/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -4983,7 +4923,6 @@ index 0000000..d4faae0
 +    <string name="onfirelos_language_search">Cari bahasa</string>
 +    <string name="onfirelos_location_summary">Apl yang anda benarkan boleh menggunakan lokasi anggaran anda, contohnya jam untuk cuaca setempat. Anda boleh mengubah perkara ini pada bila-bila masa dalam Tetapan.</string>
 +    <string name="onfirelos_location_switch">Gunakan lokasi</string>
-+    <string name="onfirelos_timezone_cities">Bandar di %1$s</string>
 +    <string name="onfirelos_timezone_countries">Semua negara di %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Ketik rantau anda pada peta, kemudian negara anda.</string>
 +    <string name="onfirelos_timezone_title">Zon waktu</string>
@@ -5007,10 +4946,10 @@ index 0000000..d4faae0
 +</resources>
 diff --git a/res/values-my/onfirelos_strings.xml b/res/values-my/onfirelos_strings.xml
 new file mode 100644
-index 0000000..6bf0a5d
+index 0000000..ceda36a
 --- /dev/null
 +++ b/res/values-my/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5021,7 +4960,6 @@ index 0000000..6bf0a5d
 +    <string name="onfirelos_language_search">ဘာသာစကားများ ရှာရန်</string>
 +    <string name="onfirelos_location_summary">သင်ခွင့်ပြုသော အက်ပ်များသည် သင်၏ အနီးစပ်ဆုံး တည်နေရာကို သုံးနိုင်သည်၊ ဥပမာ ဒေသတွင်း မိုးလေဝသအတွက် နာရီ။ ၎င်းကို ဆက်တင်များတွင် အချိန်မရွေး ပြောင်းနိုင်သည်။</string>
 +    <string name="onfirelos_location_switch">တည်နေရာ သုံးရန်</string>
-+    <string name="onfirelos_timezone_cities">%1$s ရှိ မြို့များ</string>
 +    <string name="onfirelos_timezone_countries">%1$s ရှိ နိုင်ငံအားလုံး</string>
 +    <string name="onfirelos_timezone_subtitle">မြေပုံပေါ်ရှိ သင့်ဒေသကို တို့ပြီးနောက် သင့်နိုင်ငံကို တို့ပါ။</string>
 +    <string name="onfirelos_timezone_title">ဒေသစံတော်ချိန်</string>
@@ -5045,10 +4983,10 @@ index 0000000..6bf0a5d
 +</resources>
 diff --git a/res/values-nb/onfirelos_strings.xml b/res/values-nb/onfirelos_strings.xml
 new file mode 100644
-index 0000000..0e29959
+index 0000000..7ffb0e3
 --- /dev/null
 +++ b/res/values-nb/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5059,7 +4997,6 @@ index 0000000..0e29959
 +    <string name="onfirelos_language_search">Søk etter språk</string>
 +    <string name="onfirelos_location_summary">Apper du gir tillatelse, kan bruke den omtrentlige posisjonen din, for eksempel klokken til det lokale været. Du kan endre dette når som helst i Innstillinger.</string>
 +    <string name="onfirelos_location_switch">Bruk posisjon</string>
-+    <string name="onfirelos_timezone_cities">Byer i %1$s</string>
 +    <string name="onfirelos_timezone_countries">Alle land i %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Trykk på regionen din på kartet og deretter på landet ditt.</string>
 +    <string name="onfirelos_timezone_title">Tidssone</string>
@@ -5083,10 +5020,10 @@ index 0000000..0e29959
 +</resources>
 diff --git a/res/values-ne/onfirelos_strings.xml b/res/values-ne/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d9843bf
+index 0000000..389bfcb
 --- /dev/null
 +++ b/res/values-ne/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5097,7 +5034,6 @@ index 0000000..d9843bf
 +    <string name="onfirelos_language_search">भाषाहरू खोज्नुहोस्</string>
 +    <string name="onfirelos_location_summary">तपाईंले अनुमति दिएका एपहरूले तपाईंको अनुमानित स्थान प्रयोग गर्न सक्छन्, उदाहरणका लागि स्थानीय मौसम देखाउन घडीले। तपाईं जुनसुकै बेला सेटिङहरूमा गई यो परिवर्तन गर्न सक्नुहुन्छ।</string>
 +    <string name="onfirelos_location_switch">स्थान प्रयोग गर्नुहोस्</string>
-+    <string name="onfirelos_timezone_cities">%1$s का सहरहरू</string>
 +    <string name="onfirelos_timezone_countries">%1$s का सबै देशहरू</string>
 +    <string name="onfirelos_timezone_subtitle">नक्सामा आफ्नो क्षेत्रमा, त्यसपछि आफ्नो देशमा ट्याप गर्नुहोस्।</string>
 +    <string name="onfirelos_timezone_title">समय क्षेत्र</string>
@@ -5177,10 +5113,10 @@ index 0000000..13d90e9
 +</resources>
 diff --git a/res/values-nl/onfirelos_strings.xml b/res/values-nl/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d359627
+index 0000000..b1120f7
 --- /dev/null
 +++ b/res/values-nl/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5191,7 +5127,6 @@ index 0000000..d359627
 +    <string name="onfirelos_language_search">Talen zoeken</string>
 +    <string name="onfirelos_location_summary">Apps die je toestemming geeft, kunnen je geschatte locatie gebruiken, bijvoorbeeld de klok voor het lokale weer. Je kunt dit op elk moment wijzigen in Instellingen.</string>
 +    <string name="onfirelos_location_switch">Locatie gebruiken</string>
-+    <string name="onfirelos_timezone_cities">Steden in %1$s</string>
 +    <string name="onfirelos_timezone_countries">Alle landen in %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tik op de kaart op je regio en daarna op je land.</string>
 +    <string name="onfirelos_timezone_title">Tijdzone</string>
@@ -5215,10 +5150,10 @@ index 0000000..d359627
 +</resources>
 diff --git a/res/values-or/onfirelos_strings.xml b/res/values-or/onfirelos_strings.xml
 new file mode 100644
-index 0000000..39bd764
+index 0000000..cf81583
 --- /dev/null
 +++ b/res/values-or/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5229,7 +5164,6 @@ index 0000000..39bd764
 +    <string name="onfirelos_language_search">ଭାଷାଗୁଡ଼ିକ ସନ୍ଧାନ କରନ୍ତୁ</string>
 +    <string name="onfirelos_location_summary">ଆପଣ ଅନୁମତି ଦେଉଥିବା ଆପ୍ସ ଆପଣଙ୍କ ଆନୁମାନିକ ଲୋକେସନ ବ୍ୟବହାର କରିପାରିବେ, ଉଦାହରଣ ସ୍ୱରୂପ ସ୍ଥାନୀୟ ପାଣିପାଗ ଦେଖାଇବା ପାଇଁ ଘଣ୍ଟା। ଆପଣ ଯେକୌଣସି ସମୟରେ ସେଟିଂସରେ ଏହାକୁ ବଦଳାଇପାରିବେ।</string>
 +    <string name="onfirelos_location_switch">ଲୋକେସନ ବ୍ୟବହାର କରନ୍ତୁ</string>
-+    <string name="onfirelos_timezone_cities">%1$sର ସହରଗୁଡ଼ିକ</string>
 +    <string name="onfirelos_timezone_countries">%1$sର ସମସ୍ତ ଦେଶ</string>
 +    <string name="onfirelos_timezone_subtitle">ମାନଚିତ୍ରରେ ଆପଣଙ୍କ ଅଞ୍ଚଳରେ, ତା\'ପରେ ଆପଣଙ୍କ ଦେଶରେ ଟାପ କରନ୍ତୁ।</string>
 +    <string name="onfirelos_timezone_title">ଟାଇମ ଜୋନ</string>
@@ -5253,10 +5187,10 @@ index 0000000..39bd764
 +</resources>
 diff --git a/res/values-pa/onfirelos_strings.xml b/res/values-pa/onfirelos_strings.xml
 new file mode 100644
-index 0000000..01c55ba
+index 0000000..4ed55b5
 --- /dev/null
 +++ b/res/values-pa/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5267,7 +5201,6 @@ index 0000000..01c55ba
 +    <string name="onfirelos_language_search">ਭਾਸ਼ਾਵਾਂ ਖੋਜੋ</string>
 +    <string name="onfirelos_location_summary">ਤੁਹਾਡੇ ਵੱਲੋਂ ਇਜਾਜ਼ਤ ਦਿੱਤੀਆਂ ਐਪਾਂ ਤੁਹਾਡੇ ਅੰਦਾਜ਼ਨ ਟਿਕਾਣੇ ਦੀ ਵਰਤੋਂ ਕਰ ਸਕਦੀਆਂ ਹਨ, ਉਦਾਹਰਨ ਲਈ ਸਥਾਨਕ ਮੌਸਮ ਦਿਖਾਉਣ ਲਈ ਘੜੀ। ਤੁਸੀਂ ਇਸਨੂੰ ਕਿਸੇ ਵੇਲੇ ਵੀ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਬਦਲ ਸਕਦੇ ਹੋ।</string>
 +    <string name="onfirelos_location_switch">ਟਿਕਾਣਾ ਵਰਤੋ</string>
-+    <string name="onfirelos_timezone_cities">%1$s ਦੇ ਸ਼ਹਿਰ</string>
 +    <string name="onfirelos_timezone_countries">%1$s ਦੇ ਸਾਰੇ ਦੇਸ਼</string>
 +    <string name="onfirelos_timezone_subtitle">ਨਕਸ਼ੇ \'ਤੇ ਆਪਣੇ ਖੇਤਰ \'ਤੇ, ਫਿਰ ਆਪਣੇ ਦੇਸ਼ \'ਤੇ ਟੈਪ ਕਰੋ।</string>
 +    <string name="onfirelos_timezone_title">ਸਮਾਂ ਖੇਤਰ</string>
@@ -5291,10 +5224,10 @@ index 0000000..01c55ba
 +</resources>
 diff --git a/res/values-pl/onfirelos_strings.xml b/res/values-pl/onfirelos_strings.xml
 new file mode 100644
-index 0000000..a636778
+index 0000000..d999910
 --- /dev/null
 +++ b/res/values-pl/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5305,7 +5238,6 @@ index 0000000..a636778
 +    <string name="onfirelos_language_search">Szukaj języków</string>
 +    <string name="onfirelos_location_summary">Aplikacje, którym na to zezwolisz, mogą korzystać z Twojej przybliżonej lokalizacji, np. zegar do wyświetlania lokalnej pogody. Możesz to zmienić w każdej chwili w Ustawieniach.</string>
 +    <string name="onfirelos_location_switch">Używaj lokalizacji</string>
-+    <string name="onfirelos_timezone_cities">Miasta: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Wszystkie kraje: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Kliknij na mapie swój region, a potem swój kraj.</string>
 +    <string name="onfirelos_timezone_title">Strefa czasowa</string>
@@ -5329,10 +5261,10 @@ index 0000000..a636778
 +</resources>
 diff --git a/res/values-pt-rBR/onfirelos_strings.xml b/res/values-pt-rBR/onfirelos_strings.xml
 new file mode 100644
-index 0000000..316d661
+index 0000000..bacedbb
 --- /dev/null
 +++ b/res/values-pt-rBR/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5343,7 +5275,6 @@ index 0000000..316d661
 +    <string name="onfirelos_language_search">Pesquisar idiomas</string>
 +    <string name="onfirelos_location_summary">Os apps que você permitir poderão usar sua localização aproximada, por exemplo, o relógio para mostrar o clima local. Você pode mudar isso a qualquer momento nas Configurações.</string>
 +    <string name="onfirelos_location_switch">Usar localização</string>
-+    <string name="onfirelos_timezone_cities">Cidades: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Todos os países: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Toque na sua região no mapa e depois no seu país.</string>
 +    <string name="onfirelos_timezone_title">Fuso horário</string>
@@ -5367,10 +5298,10 @@ index 0000000..316d661
 +</resources>
 diff --git a/res/values-pt-rPT/onfirelos_strings.xml b/res/values-pt-rPT/onfirelos_strings.xml
 new file mode 100644
-index 0000000..9149c56
+index 0000000..7185718
 --- /dev/null
 +++ b/res/values-pt-rPT/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5381,7 +5312,6 @@ index 0000000..9149c56
 +    <string name="onfirelos_language_search">Pesquisar idiomas</string>
 +    <string name="onfirelos_location_summary">As apps que autorizar podem utilizar a sua localização aproximada, por exemplo, o relógio para a meteorologia local. Pode alterar esta opção em qualquer altura nas Definições.</string>
 +    <string name="onfirelos_location_switch">Utilizar localização</string>
-+    <string name="onfirelos_timezone_cities">Cidades: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Todos os países: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Toque na sua região no mapa e, em seguida, no seu país.</string>
 +    <string name="onfirelos_timezone_title">Fuso horário</string>
@@ -5405,10 +5335,10 @@ index 0000000..9149c56
 +</resources>
 diff --git a/res/values-pt/onfirelos_strings.xml b/res/values-pt/onfirelos_strings.xml
 new file mode 100644
-index 0000000..316d661
+index 0000000..bacedbb
 --- /dev/null
 +++ b/res/values-pt/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5419,7 +5349,6 @@ index 0000000..316d661
 +    <string name="onfirelos_language_search">Pesquisar idiomas</string>
 +    <string name="onfirelos_location_summary">Os apps que você permitir poderão usar sua localização aproximada, por exemplo, o relógio para mostrar o clima local. Você pode mudar isso a qualquer momento nas Configurações.</string>
 +    <string name="onfirelos_location_switch">Usar localização</string>
-+    <string name="onfirelos_timezone_cities">Cidades: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Todos os países: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Toque na sua região no mapa e depois no seu país.</string>
 +    <string name="onfirelos_timezone_title">Fuso horário</string>
@@ -5443,10 +5372,10 @@ index 0000000..316d661
 +</resources>
 diff --git a/res/values-ro/onfirelos_strings.xml b/res/values-ro/onfirelos_strings.xml
 new file mode 100644
-index 0000000..a17aa2a
+index 0000000..dbd27f7
 --- /dev/null
 +++ b/res/values-ro/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5457,7 +5386,6 @@ index 0000000..a17aa2a
 +    <string name="onfirelos_language_search">Căutați limbi</string>
 +    <string name="onfirelos_location_summary">Aplicațiile cărora le permiteți pot folosi locația aproximativă, de exemplu ceasul pentru vremea locală. Puteți modifica oricând această opțiune din Setări.</string>
 +    <string name="onfirelos_location_switch">Folosiți locația</string>
-+    <string name="onfirelos_timezone_cities">Orașe din %1$s</string>
 +    <string name="onfirelos_timezone_countries">Toate țările din %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Atingeți regiunea pe hartă, apoi țara.</string>
 +    <string name="onfirelos_timezone_title">Fus orar</string>
@@ -5481,10 +5409,10 @@ index 0000000..a17aa2a
 +</resources>
 diff --git a/res/values-ru/onfirelos_strings.xml b/res/values-ru/onfirelos_strings.xml
 new file mode 100644
-index 0000000..8e72cf8
+index 0000000..8655cec
 --- /dev/null
 +++ b/res/values-ru/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5495,7 +5423,6 @@ index 0000000..8e72cf8
 +    <string name="onfirelos_language_search">Поиск языков</string>
 +    <string name="onfirelos_location_summary">Приложения, которым вы дадите разрешение, смогут использовать ваше приблизительное местоположение, например часы для показа местной погоды. Это можно в любой момент изменить в настройках.</string>
 +    <string name="onfirelos_location_switch">Использовать геолокацию</string>
-+    <string name="onfirelos_timezone_cities">Города: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Все страны: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Нажмите на карте на свой регион, а затем на свою страну.</string>
 +    <string name="onfirelos_timezone_title">Часовой пояс</string>
@@ -5519,10 +5446,10 @@ index 0000000..8e72cf8
 +</resources>
 diff --git a/res/values-sc-rIT/onfirelos_strings.xml b/res/values-sc-rIT/onfirelos_strings.xml
 new file mode 100644
-index 0000000..8c2014b
+index 0000000..ab0dd62
 --- /dev/null
 +++ b/res/values-sc-rIT/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5533,7 +5460,6 @@ index 0000000..8c2014b
 +    <string name="onfirelos_language_search">Chirca limbas</string>
 +    <string name="onfirelos_location_summary">Sas aplicatziones chi autorizas podent impreare sa positzione aprossimativa tua, pro esèmpiu s\'orologiu pro su tempus locale. Ddu podes cambiare cando boles in Impostatziones.</string>
 +    <string name="onfirelos_location_switch">Imprea sa positzione</string>
-+    <string name="onfirelos_timezone_cities">Tzitades: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Totu sos paisos: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Toca sa regione tua in sa mapa, a pustis su paisu tuo.</string>
 +    <string name="onfirelos_timezone_title">Fusu oràriu</string>
@@ -5557,10 +5483,10 @@ index 0000000..8c2014b
 +</resources>
 diff --git a/res/values-si/onfirelos_strings.xml b/res/values-si/onfirelos_strings.xml
 new file mode 100644
-index 0000000..8a23fe5
+index 0000000..530f31b
 --- /dev/null
 +++ b/res/values-si/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5571,7 +5497,6 @@ index 0000000..8a23fe5
 +    <string name="onfirelos_language_search">භාෂා සොයන්න</string>
 +    <string name="onfirelos_location_summary">ඔබ ඉඩ දෙන යෙදුම්වලට ඔබේ ආසන්න ස්ථානය භාවිත කළ හැකිය, උදාහරණයක් ලෙස ප්‍රාදේශීය කාලගුණය පෙන්වීමට ඔරලෝසුව. ඔබට ඕනෑම වේලාවක සැකසීම් තුළ මෙය වෙනස් කළ හැකිය.</string>
 +    <string name="onfirelos_location_switch">ස්ථානය භාවිත කරන්න</string>
-+    <string name="onfirelos_timezone_cities">%1$s හි නගර</string>
 +    <string name="onfirelos_timezone_countries">%1$s හි සියලු රටවල්</string>
 +    <string name="onfirelos_timezone_subtitle">සිතියමේ ඔබේ කලාපය, පසුව ඔබේ රට තට්ටු කරන්න.</string>
 +    <string name="onfirelos_timezone_title">වේලා කලාපය</string>
@@ -5595,10 +5520,10 @@ index 0000000..8a23fe5
 +</resources>
 diff --git a/res/values-sk/onfirelos_strings.xml b/res/values-sk/onfirelos_strings.xml
 new file mode 100644
-index 0000000..9a8602c
+index 0000000..73b2c64
 --- /dev/null
 +++ b/res/values-sk/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5609,7 +5534,6 @@ index 0000000..9a8602c
 +    <string name="onfirelos_language_search">Hľadať jazyky</string>
 +    <string name="onfirelos_location_summary">Aplikácie, ktorým to povolíte, môžu používať vašu približnú polohu, napríklad hodiny na zobrazenie miestneho počasia. Môžete to kedykoľvek zmeniť v Nastaveniach.</string>
 +    <string name="onfirelos_location_switch">Používať polohu</string>
-+    <string name="onfirelos_timezone_cities">Mestá: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Všetky krajiny: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Klepnite na mape na svoj región a potom na svoju krajinu.</string>
 +    <string name="onfirelos_timezone_title">Časové pásmo</string>
@@ -5633,10 +5557,10 @@ index 0000000..9a8602c
 +</resources>
 diff --git a/res/values-sl/onfirelos_strings.xml b/res/values-sl/onfirelos_strings.xml
 new file mode 100644
-index 0000000..781196c
+index 0000000..e4c2bc2
 --- /dev/null
 +++ b/res/values-sl/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5647,7 +5571,6 @@ index 0000000..781196c
 +    <string name="onfirelos_language_search">Iskanje jezikov</string>
 +    <string name="onfirelos_location_summary">Aplikacije, ki jim to dovolite, lahko uporabljajo vašo približno lokacijo, na primer ura za prikaz lokalnega vremena. To lahko kadar koli spremenite v Nastavitvah.</string>
 +    <string name="onfirelos_location_switch">Uporaba lokacije</string>
-+    <string name="onfirelos_timezone_cities">Mesta: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Vse države: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Na zemljevidu se dotaknite svoje regije, nato še svoje države.</string>
 +    <string name="onfirelos_timezone_title">Časovni pas</string>
@@ -5671,10 +5594,10 @@ index 0000000..781196c
 +</resources>
 diff --git a/res/values-sq/onfirelos_strings.xml b/res/values-sq/onfirelos_strings.xml
 new file mode 100644
-index 0000000..fec9e07
+index 0000000..b51481f
 --- /dev/null
 +++ b/res/values-sq/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5685,7 +5608,6 @@ index 0000000..fec9e07
 +    <string name="onfirelos_language_search">Kërko gjuhë</string>
 +    <string name="onfirelos_location_summary">Aplikacionet që lejon mund të përdorin vendndodhjen tënde të përafërt, për shembull ora për motin lokal. Mund ta ndryshosh këtë në çdo kohë te Cilësimet.</string>
 +    <string name="onfirelos_location_switch">Përdor vendndodhjen</string>
-+    <string name="onfirelos_timezone_cities">Qytetet në %1$s</string>
 +    <string name="onfirelos_timezone_countries">Të gjitha shtetet në %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Trokit te rajoni yt në hartë dhe më pas te shteti yt.</string>
 +    <string name="onfirelos_timezone_title">Brezi orar</string>
@@ -5709,10 +5631,10 @@ index 0000000..fec9e07
 +</resources>
 diff --git a/res/values-sr/onfirelos_strings.xml b/res/values-sr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..8582b73
+index 0000000..97735a3
 --- /dev/null
 +++ b/res/values-sr/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5723,7 +5645,6 @@ index 0000000..8582b73
 +    <string name="onfirelos_language_search">Претражите језике</string>
 +    <string name="onfirelos_location_summary">Апликације којима то дозволите могу да користе вашу приближну локацију, на пример сат за локалну временску прогнозу. То можете да промените у било ком тренутку у Подешавањима.</string>
 +    <string name="onfirelos_location_switch">Користи локацију</string>
-+    <string name="onfirelos_timezone_cities">Градови: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Све земље: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Додирните свој регион на мапи, па своју земљу.</string>
 +    <string name="onfirelos_timezone_title">Временска зона</string>
@@ -5747,10 +5668,10 @@ index 0000000..8582b73
 +</resources>
 diff --git a/res/values-sv/onfirelos_strings.xml b/res/values-sv/onfirelos_strings.xml
 new file mode 100644
-index 0000000..a11df87
+index 0000000..e9e350d
 --- /dev/null
 +++ b/res/values-sv/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5761,7 +5682,6 @@ index 0000000..a11df87
 +    <string name="onfirelos_language_search">Sök efter språk</string>
 +    <string name="onfirelos_location_summary">Appar som du ger behörighet kan använda din ungefärliga plats, till exempel klockan för det lokala vädret. Du kan när som helst ändra detta i Inställningar.</string>
 +    <string name="onfirelos_location_switch">Använd plats</string>
-+    <string name="onfirelos_timezone_cities">Städer i %1$s</string>
 +    <string name="onfirelos_timezone_countries">Alla länder i %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tryck på din region på kartan och sedan på ditt land.</string>
 +    <string name="onfirelos_timezone_title">Tidszon</string>
@@ -5785,10 +5705,10 @@ index 0000000..a11df87
 +</resources>
 diff --git a/res/values-sw/onfirelos_strings.xml b/res/values-sw/onfirelos_strings.xml
 new file mode 100644
-index 0000000..e13a5b2
+index 0000000..e161251
 --- /dev/null
 +++ b/res/values-sw/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5799,7 +5719,6 @@ index 0000000..e13a5b2
 +    <string name="onfirelos_language_search">Tafuta lugha</string>
 +    <string name="onfirelos_location_summary">Programu unazoruhusu zinaweza kutumia mahali ulipo kwa makadirio, kwa mfano saa kwa ajili ya hali ya hewa ya eneo lako. Unaweza kubadilisha hali hii wakati wowote katika Mipangilio.</string>
 +    <string name="onfirelos_location_switch">Tumia mahali</string>
-+    <string name="onfirelos_timezone_cities">Miji katika %1$s</string>
 +    <string name="onfirelos_timezone_countries">Nchi zote katika %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Gusa eneo lako kwenye ramani, kisha nchi yako.</string>
 +    <string name="onfirelos_timezone_title">Saa za eneo</string>
@@ -5823,10 +5742,10 @@ index 0000000..e13a5b2
 +</resources>
 diff --git a/res/values-ta/onfirelos_strings.xml b/res/values-ta/onfirelos_strings.xml
 new file mode 100644
-index 0000000..6ba1a93
+index 0000000..1d1268d
 --- /dev/null
 +++ b/res/values-ta/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5837,7 +5756,6 @@ index 0000000..6ba1a93
 +    <string name="onfirelos_language_search">மொழிகளைத் தேடுக</string>
 +    <string name="onfirelos_location_summary">நீங்கள் அனுமதிக்கும் ஆப்ஸ் உங்கள் தோராயமான இருப்பிடத்தைப் பயன்படுத்தலாம், உதாரணமாக உள்ளூர் வானிலையைக் காட்டக் கடிகாரம். இதை எப்போது வேண்டுமானாலும் அமைப்புகளில் மாற்றலாம்.</string>
 +    <string name="onfirelos_location_switch">இருப்பிடத்தைப் பயன்படுத்து</string>
-+    <string name="onfirelos_timezone_cities">%1$s இல் உள்ள நகரங்கள்</string>
 +    <string name="onfirelos_timezone_countries">%1$s இல் உள்ள அனைத்து நாடுகள்</string>
 +    <string name="onfirelos_timezone_subtitle">வரைபடத்தில் உங்கள் பிராந்தியத்தையும் பிறகு உங்கள் நாட்டையும் தட்டவும்.</string>
 +    <string name="onfirelos_timezone_title">நேர மண்டலம்</string>
@@ -5861,10 +5779,10 @@ index 0000000..6ba1a93
 +</resources>
 diff --git a/res/values-te/onfirelos_strings.xml b/res/values-te/onfirelos_strings.xml
 new file mode 100644
-index 0000000..eb3b6fa
+index 0000000..483b9b0
 --- /dev/null
 +++ b/res/values-te/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5875,7 +5793,6 @@ index 0000000..eb3b6fa
 +    <string name="onfirelos_language_search">భాషలను సెర్చ్ చేయండి</string>
 +    <string name="onfirelos_location_summary">మీరు అనుమతించే యాప్‌లు మీ సుమారు లొకేషన్‌ను ఉపయోగించగలవు, ఉదాహరణకు స్థానిక వాతావరణాన్ని చూపడానికి గడియారం. మీరు దీన్ని ఎప్పుడైనా సెట్టింగ్‌లలో మార్చవచ్చు.</string>
 +    <string name="onfirelos_location_switch">లొకేషన్‌ను ఉపయోగించండి</string>
-+    <string name="onfirelos_timezone_cities">%1$sలోని నగరాలు</string>
 +    <string name="onfirelos_timezone_countries">%1$sలోని అన్ని దేశాలు</string>
 +    <string name="onfirelos_timezone_subtitle">మ్యాప్‌లో మీ ప్రాంతాన్ని, తర్వాత మీ దేశాన్ని ట్యాప్ చేయండి.</string>
 +    <string name="onfirelos_timezone_title">టైమ్ జోన్</string>
@@ -5899,10 +5816,10 @@ index 0000000..eb3b6fa
 +</resources>
 diff --git a/res/values-th/onfirelos_strings.xml b/res/values-th/onfirelos_strings.xml
 new file mode 100644
-index 0000000..eed9050
+index 0000000..fe0ac39
 --- /dev/null
 +++ b/res/values-th/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5913,7 +5830,6 @@ index 0000000..eed9050
 +    <string name="onfirelos_language_search">ค้นหาภาษา</string>
 +    <string name="onfirelos_location_summary">แอปที่คุณอนุญาตจะใช้ตำแหน่งโดยประมาณของคุณได้ เช่น นาฬิกาเพื่อแสดงสภาพอากาศในพื้นที่ คุณเปลี่ยนค่านี้ได้ทุกเมื่อในการตั้งค่า</string>
 +    <string name="onfirelos_location_switch">ใช้ตำแหน่ง</string>
-+    <string name="onfirelos_timezone_cities">เมืองใน%1$s</string>
 +    <string name="onfirelos_timezone_countries">ทุกประเทศใน%1$s</string>
 +    <string name="onfirelos_timezone_subtitle">แตะภูมิภาคของคุณบนแผนที่ แล้วแตะประเทศของคุณ</string>
 +    <string name="onfirelos_timezone_title">เขตเวลา</string>
@@ -5937,10 +5853,10 @@ index 0000000..eed9050
 +</resources>
 diff --git a/res/values-tr/onfirelos_strings.xml b/res/values-tr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..12df21c
+index 0000000..837fc19
 --- /dev/null
 +++ b/res/values-tr/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5951,7 +5867,6 @@ index 0000000..12df21c
 +    <string name="onfirelos_language_search">Dil ara</string>
 +    <string name="onfirelos_location_summary">İzin verdiğiniz uygulamalar yaklaşık konumunuzu kullanabilir. Örneğin saat, yerel hava durumunu gösterebilir. Bunu istediğiniz zaman Ayarlar\'dan değiştirebilirsiniz.</string>
 +    <string name="onfirelos_location_switch">Konumu kullan</string>
-+    <string name="onfirelos_timezone_cities">%1$s şehirleri</string>
 +    <string name="onfirelos_timezone_countries">Tüm %1$s ülkeleri</string>
 +    <string name="onfirelos_timezone_subtitle">Haritada bölgenize, ardından ülkenize dokunun.</string>
 +    <string name="onfirelos_timezone_title">Saat dilimi</string>
@@ -5975,10 +5890,10 @@ index 0000000..12df21c
 +</resources>
 diff --git a/res/values-ug/onfirelos_strings.xml b/res/values-ug/onfirelos_strings.xml
 new file mode 100644
-index 0000000..462219c
+index 0000000..60dab47
 --- /dev/null
 +++ b/res/values-ug/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -5989,7 +5904,6 @@ index 0000000..462219c
 +    <string name="onfirelos_language_search">تىل ئىزدەش</string>
 +    <string name="onfirelos_location_summary">سىز رۇخسەت قىلغان ئەپلەر تەخمىنىي ئورنىڭىزنى ئىشلىتەلەيدۇ، مەسىلەن سائەت يەرلىك ھاۋارايىنى كۆرسىتىش ئۈچۈن. بۇنى خالىغان ۋاقىتتا تەڭشەكلەردىن ئۆزگەرتەلەيسىز.</string>
 +    <string name="onfirelos_location_switch">ئورۇن ئىشلىتىش</string>
-+    <string name="onfirelos_timezone_cities">%1$s شەھەرلىرى</string>
 +    <string name="onfirelos_timezone_countries">بارلىق %1$s دۆلەتلىرى</string>
 +    <string name="onfirelos_timezone_subtitle">خەرىتىدىن رايونىڭىزنى، ئاندىن دۆلىتىڭىزنى چېكىڭ.</string>
 +    <string name="onfirelos_timezone_title">ۋاقىت رايونى</string>
@@ -6013,10 +5927,10 @@ index 0000000..462219c
 +</resources>
 diff --git a/res/values-uk/onfirelos_strings.xml b/res/values-uk/onfirelos_strings.xml
 new file mode 100644
-index 0000000..1014339
+index 0000000..2fd913a
 --- /dev/null
 +++ b/res/values-uk/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -6027,7 +5941,6 @@ index 0000000..1014339
 +    <string name="onfirelos_language_search">Пошук мов</string>
 +    <string name="onfirelos_location_summary">Додатки, яким ви надасте дозвіл, зможуть використовувати ваше приблизне місцезнаходження, наприклад годинник для місцевої погоди. Це можна будь-коли змінити в налаштуваннях.</string>
 +    <string name="onfirelos_location_switch">Використовувати геодані</string>
-+    <string name="onfirelos_timezone_cities">Міста: %1$s</string>
 +    <string name="onfirelos_timezone_countries">Усі країни: %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Натисніть на карті свій регіон, а потім свою країну.</string>
 +    <string name="onfirelos_timezone_title">Часовий пояс</string>
@@ -6051,10 +5964,10 @@ index 0000000..1014339
 +</resources>
 diff --git a/res/values-ur/onfirelos_strings.xml b/res/values-ur/onfirelos_strings.xml
 new file mode 100644
-index 0000000..0bdc275
+index 0000000..ccc3f3b
 --- /dev/null
 +++ b/res/values-ur/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -6065,7 +5978,6 @@ index 0000000..0bdc275
 +    <string name="onfirelos_language_search">زبانیں تلاش کریں</string>
 +    <string name="onfirelos_location_summary">آپ جن ایپس کو اجازت دیں گے وہ آپ کا تخمینی مقام استعمال کر سکتی ہیں، مثال کے طور پر مقامی موسم کیلئے گھڑی۔ آپ اسے کسی بھی وقت ترتیبات میں تبدیل کر سکتے ہیں۔</string>
 +    <string name="onfirelos_location_switch">مقام استعمال کریں</string>
-+    <string name="onfirelos_timezone_cities">%1$s کے شہر</string>
 +    <string name="onfirelos_timezone_countries">%1$s کے تمام ممالک</string>
 +    <string name="onfirelos_timezone_subtitle">نقشے پر اپنے علاقے، پھر اپنے ملک پر تھپتھپائیں۔</string>
 +    <string name="onfirelos_timezone_title">ٹائم زون</string>
@@ -6089,10 +6001,10 @@ index 0000000..0bdc275
 +</resources>
 diff --git a/res/values-uz/onfirelos_strings.xml b/res/values-uz/onfirelos_strings.xml
 new file mode 100644
-index 0000000..b7fc58d
+index 0000000..a462315
 --- /dev/null
 +++ b/res/values-uz/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -6103,7 +6015,6 @@ index 0000000..b7fc58d
 +    <string name="onfirelos_language_search">Tillarni qidirish</string>
 +    <string name="onfirelos_location_summary">Ruxsat bergan ilovalaringiz taxminiy joylashuvingizdan foydalana oladi, masalan, soat mahalliy ob-havoni koʻrsatish uchun. Buni istalgan vaqtda Sozlamalar orqali oʻzgartirish mumkin.</string>
 +    <string name="onfirelos_location_switch">Joylashuvdan foydalanish</string>
-+    <string name="onfirelos_timezone_cities">%1$s shaharlari</string>
 +    <string name="onfirelos_timezone_countries">Barcha %1$s davlatlari</string>
 +    <string name="onfirelos_timezone_subtitle">Xaritada mintaqangizni, keyin mamlakatingizni bosing.</string>
 +    <string name="onfirelos_timezone_title">Vaqt mintaqasi</string>
@@ -6127,10 +6038,10 @@ index 0000000..b7fc58d
 +</resources>
 diff --git a/res/values-vi/onfirelos_strings.xml b/res/values-vi/onfirelos_strings.xml
 new file mode 100644
-index 0000000..04eb75f
+index 0000000..be85ba8
 --- /dev/null
 +++ b/res/values-vi/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -6141,7 +6052,6 @@ index 0000000..04eb75f
 +    <string name="onfirelos_language_search">Tìm kiếm ngôn ngữ</string>
 +    <string name="onfirelos_location_summary">Các ứng dụng mà bạn cho phép có thể sử dụng vị trí gần đúng của bạn, chẳng hạn như đồng hồ để hiển thị thời tiết địa phương. Bạn có thể thay đổi tùy chọn này bất cứ lúc nào trong phần Cài đặt.</string>
 +    <string name="onfirelos_location_switch">Sử dụng vị trí</string>
-+    <string name="onfirelos_timezone_cities">Các thành phố ở %1$s</string>
 +    <string name="onfirelos_timezone_countries">Tất cả quốc gia ở %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Nhấn vào khu vực của bạn trên bản đồ, sau đó nhấn vào quốc gia của bạn.</string>
 +    <string name="onfirelos_timezone_title">Múi giờ</string>
@@ -6165,10 +6075,10 @@ index 0000000..04eb75f
 +</resources>
 diff --git a/res/values-zh-rCN/onfirelos_strings.xml b/res/values-zh-rCN/onfirelos_strings.xml
 new file mode 100644
-index 0000000..18cd063
+index 0000000..52d4657
 --- /dev/null
 +++ b/res/values-zh-rCN/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -6179,7 +6089,6 @@ index 0000000..18cd063
 +    <string name="onfirelos_language_search">搜索语言</string>
 +    <string name="onfirelos_location_summary">您允许的应用可以使用您的大致位置信息，例如时钟可据此显示当地天气。您可以随时在“设置”中更改此设置。</string>
 +    <string name="onfirelos_location_switch">使用位置信息</string>
-+    <string name="onfirelos_timezone_cities">%1$s的城市</string>
 +    <string name="onfirelos_timezone_countries">%1$s的所有国家/地区</string>
 +    <string name="onfirelos_timezone_subtitle">在地图上点按您所在的区域，然后点按您所在的国家/地区。</string>
 +    <string name="onfirelos_timezone_title">时区</string>
@@ -6203,10 +6112,10 @@ index 0000000..18cd063
 +</resources>
 diff --git a/res/values-zh-rHK/onfirelos_strings.xml b/res/values-zh-rHK/onfirelos_strings.xml
 new file mode 100644
-index 0000000..3320499
+index 0000000..bdc2f45
 --- /dev/null
 +++ b/res/values-zh-rHK/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -6217,7 +6126,6 @@ index 0000000..3320499
 +    <string name="onfirelos_language_search">搜尋語言</string>
 +    <string name="onfirelos_location_summary">您允許的應用程式可使用您的大概位置，例如時鐘可藉此顯示當地天氣。您可隨時在「設定」中變更此設定。</string>
 +    <string name="onfirelos_location_switch">使用位置</string>
-+    <string name="onfirelos_timezone_cities">%1$s的城市</string>
 +    <string name="onfirelos_timezone_countries">%1$s的所有國家/地區</string>
 +    <string name="onfirelos_timezone_subtitle">在地圖上輕按您所在的區域，然後輕按您所在的國家/地區。</string>
 +    <string name="onfirelos_timezone_title">時區</string>
@@ -6241,10 +6149,10 @@ index 0000000..3320499
 +</resources>
 diff --git a/res/values-zh-rTW/onfirelos_strings.xml b/res/values-zh-rTW/onfirelos_strings.xml
 new file mode 100644
-index 0000000..415fe5c
+index 0000000..f2aeb6f
 --- /dev/null
 +++ b/res/values-zh-rTW/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -6255,7 +6163,6 @@ index 0000000..415fe5c
 +    <string name="onfirelos_language_search">搜尋語言</string>
 +    <string name="onfirelos_location_summary">你允許的應用程式可以使用你的大概位置資訊，例如時鐘可藉此顯示當地天氣。你隨時可以在「設定」中變更這項設定。</string>
 +    <string name="onfirelos_location_switch">使用位置資訊</string>
-+    <string name="onfirelos_timezone_cities">%1$s的城市</string>
 +    <string name="onfirelos_timezone_countries">%1$s的所有國家/地區</string>
 +    <string name="onfirelos_timezone_subtitle">在地圖上輕觸你所在的區域，然後輕觸你所在的國家/地區。</string>
 +    <string name="onfirelos_timezone_title">時區</string>
@@ -6279,10 +6186,10 @@ index 0000000..415fe5c
 +</resources>
 diff --git a/res/values-zu/onfirelos_strings.xml b/res/values-zu/onfirelos_strings.xml
 new file mode 100644
-index 0000000..6155412
+index 0000000..bb99c61
 --- /dev/null
 +++ b/res/values-zu/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -6293,7 +6200,6 @@ index 0000000..6155412
 +    <string name="onfirelos_language_search">Sesha izilimi</string>
 +    <string name="onfirelos_location_summary">Ama-app owavumelayo angasebenzisa indawo yakho ecishe ibe yiyo, isibonelo iwashi lesimo sezulu sendawo. Ungashintsha lokhu noma nini Kuzilungiselelo.</string>
 +    <string name="onfirelos_location_switch">Sebenzisa indawo</string>
-+    <string name="onfirelos_timezone_cities">Amadolobha ku-%1$s</string>
 +    <string name="onfirelos_timezone_countries">Wonke amazwe ku-%1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Thepha isifunda sakho kumephu, bese uthepha izwe lakho.</string>
 +    <string name="onfirelos_timezone_title">Izoni yesikhathi</string>
@@ -6398,10 +6304,10 @@ index 0000000..249fd86
 +</resources>
 diff --git a/res/values/onfirelos_strings.xml b/res/values/onfirelos_strings.xml
 new file mode 100644
-index 0000000..98f6552
+index 0000000..f6b1d4a
 --- /dev/null
 +++ b/res/values/onfirelos_strings.xml
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The setup wizard's own texts
 +     (onboarding/strings.json). -->
@@ -6412,7 +6318,6 @@ index 0000000..98f6552
 +    <string name="onfirelos_language_search">Search languages</string>
 +    <string name="onfirelos_location_summary">Apps you allow can use your approximate location, the clock for example for the local weather. You can change this at any time in Settings.</string>
 +    <string name="onfirelos_location_switch">Use location</string>
-+    <string name="onfirelos_timezone_cities">Cities in %1$s</string>
 +    <string name="onfirelos_timezone_countries">All countries in %1$s</string>
 +    <string name="onfirelos_timezone_subtitle">Tap your region on the map, then your country.</string>
 +    <string name="onfirelos_timezone_title">Time zone</string>
@@ -9570,10 +9475,10 @@ index 0000000..54c11eb
 +}
 diff --git a/src/org/lineageos/setupwizard/widget/WorldMapView.java b/src/org/lineageos/setupwizard/widget/WorldMapView.java
 new file mode 100644
-index 0000000..de62dfb
+index 0000000..cc50a50
 --- /dev/null
 +++ b/src/org/lineageos/setupwizard/widget/WorldMapView.java
-@@ -0,0 +1,762 @@
+@@ -0,0 +1,754 @@
 +/*
 + * Copyright (C) 2026 ON-FireLOS
 + *
@@ -9980,14 +9885,6 @@ index 0000000..de62dfb
 +            mProgress = 1f;
 +            invalidate();
 +        }
-+    }
-+
-+    public String getSelectedIso() {
-+        return mIso;
-+    }
-+
-+    public String getSelectedRegion() {
-+        return mRegion;
 +    }
 +
 +    /**

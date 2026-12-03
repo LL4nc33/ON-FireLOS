@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.content.Context;
 import android.util.Log;
 
@@ -33,7 +35,6 @@ import com.k2fsa.sherpa.onnx.VadModelConfig;
  */
 final class SpeechDetector {
 
-    private static final String TAG = "ONFireAI";
     private static final String MODEL = "vad/silero_vad.onnx";
     private static final int WINDOW = 512;
     private static final float START = 0.55f;
@@ -100,11 +101,6 @@ final class SpeechDetector {
             }
         }
         return mSpeaking;
-    }
-
-    /** The last window's probability of speech, 0 to 1 (for the level shown). */
-    float probability() {
-        return mLast;
     }
 
     void release() {

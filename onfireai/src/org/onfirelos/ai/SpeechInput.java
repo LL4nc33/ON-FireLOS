@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.Manifest;
 import android.content.ComponentName;
 import android.content.Context;
@@ -40,9 +42,7 @@ import java.util.Locale;
  */
 final class SpeechInput implements RecognitionListener, Listening {
 
-    private static final String TAG = "ONFireAI";
     private static final String GOOGLE = "com.google.android.tts";
-
 
     private final Context mContext;
     private final Callback mCallback;

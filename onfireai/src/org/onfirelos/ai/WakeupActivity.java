@@ -120,8 +120,7 @@ public class WakeupActivity extends Activity {
             if (card == null || !card.has("now")) {
                 return;
             }
-            final JSONObject today = card.optJSONArray("days") == null ? null
-                    : card.optJSONArray("days").optJSONObject(0);
+            final JSONObject today = Weather.today(card);
             final String line = card.optLong("now") + "°" + (today == null ? ""
                     : "   " + today.optLong("max") + "° / " + today.optLong("min") + "°"
                     + (today.optInt("rain") > 0 ? "   ☂ " + today.optInt("rain") + "%" : ""));
@@ -172,7 +171,6 @@ public class WakeupActivity extends Activity {
     }
 
     private int dp(int v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
-                getResources().getDisplayMetrics()));
+        return Page.dp(this, v);
     }
 }

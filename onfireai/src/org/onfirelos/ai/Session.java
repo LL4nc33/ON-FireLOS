@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
@@ -354,8 +356,8 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
 
     /** The way through a conversation, for adb logcat with log.tag.ONFireAI set to DEBUG. */
     private static void trace(String what) {
-        if (Log.isLoggable("ONFireAI", Log.DEBUG)) {
-            Log.d("ONFireAI", "session: " + what);
+        if (Log.isLoggable(TAG, Log.DEBUG)) {
+            Log.d(TAG, "session: " + what);
         }
     }
 
@@ -438,7 +440,7 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
 
     /** The user went to type: the microphone closes. */
     void typing() {
-        Log.i("ONFireAI", "typing: listening " + (state == State.LISTENING ? "stopped" : "not on"));
+        Log.i(TAG, "typing: listening " + (state == State.LISTENING ? "stopped" : "not on"));
         if (state == State.LISTENING) {
             mListening.cancel();
             dropLive();
@@ -465,7 +467,7 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
 
     /** The tablet's own recording (to a server, or read here), rather than Android's. */
     private boolean useWhisper() {
-        final String mode = Prefs.get(mContext).getString(Prefs.STT_MODE, "auto");
+        final String mode = Prefs.sttMode(mContext);
         return "server".equals(mode) || WhisperInput.local(mContext)
                 || ("auto".equals(mode) && WhisperInput.configured(mContext));
     }
@@ -517,32 +519,13 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
         }
     }
 
-    /** Music, a video or the radio playing (ON-FireAI's own voice aside). */
-    private boolean mediaPlaying() {
-        final android.media.AudioManager audio =
-                mContext.getSystemService(android.media.AudioManager.class);
-        if (audio == null || !audio.isMusicActive()) {
-            return false;
-        }
-        for (android.media.AudioPlaybackConfiguration c
-                : audio.getActivePlaybackConfigurations()) {
-            final int usage = c.getAudioAttributes().getUsage();
-            if (c.getPlayerState() == android.media.AudioPlaybackConfiguration.PLAYER_STATE_STARTED
-                    && (usage == android.media.AudioAttributes.USAGE_MEDIA
-                    || usage == android.media.AudioAttributes.USAGE_GAME
-                    || usage == android.media.AudioAttributes.USAGE_UNKNOWN)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     /** Whether a follow-up may be listened for now: asked by voice, or a question is open. */
     private boolean followUpNow() {
-        return (mVoiceTurn || mPendingConfirm != null)
-                && (state == State.IDLE || mPendingConfirm != null)
-                // Over music a follow-up would hear the music: then only by the wake word.
-                && (mPendingConfirm != null || !mediaPlaying())
+        // An open question always; else after a voice turn, when idle, and not over music
+        // (a follow-up would hear the music: then only by the wake word).
+        return (mPendingConfirm != null || (mVoiceTurn && state == State.IDLE
+                && !Duck.mediaPlaying(mContext.getSystemService(
+                        android.media.AudioManager.class))))
                 && Prefs.flag(mContext, Prefs.FOLLOW_UP) && canListen()
                 && mContext.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
                 == android.content.pm.PackageManager.PERMISSION_GRANTED;
@@ -551,12 +534,11 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
     void submitTyped(String text) {
         mListening.cancel();
         dropLive();
+        items.add(new Item(USER, text));
         if (mPendingConfirm != null) {
-            items.add(new Item(USER, text));
             answerConfirm(isYes(text));
             return;
         }
-        items.add(new Item(USER, text));
         ask(text, false);
     }
 
@@ -646,15 +628,13 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
         // that asked nothing. Left alone, as a word from the room, rather than asked about.
         if (mFollowUp && mPendingConfirm == null && !answer.trim().endsWith("?")
                 && Router.fragment(text.toLowerCase(java.util.Locale.ROOT))) {
-            Log.i("ONFireAI", "follow-up left alone: not meant, it seems");
+            Log.i(TAG, "follow-up left alone: not meant, it seems");
             text = "";
         }
-        if (Prefs.flag(mContext, Prefs.SOUNDS)) {
-            Chime.close();
-        }
+        chimeClose();
         if (!text.equals(heard)) {
             trace("own words left out of what was heard");
-            Log.i("ONFireAI", "own words left out: " + heard.length() + " characters heard, "
+            Log.i(TAG, "own words left out: " + heard.length() + " characters heard, "
                     + text.length() + " left");
         }
         if (text.isEmpty()) {
@@ -685,12 +665,17 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
         ask(text, true);
     }
 
-    @Override
-    public void onError(int error) {
-        trace("listening error " + error);
+    /** The listening is over: its chime, unless the sounds are off. */
+    private void chimeClose() {
         if (Prefs.flag(mContext, Prefs.SOUNDS)) {
             Chime.close();
         }
+    }
+
+    @Override
+    public void onError(int error) {
+        trace("listening error " + error);
+        chimeClose();
         dropLive();
         state = State.IDLE;
         if (!mVisible) {
@@ -885,10 +870,6 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
         }
     }
 
-    boolean confirming() {
-        return mPendingConfirm != null;
-    }
-
     /**
      * A yes, said or typed: a short answer that starts with one. Anything with a no in it is
      * not one ("bitte nicht", "ja, kein Problem" is too unclear for a risky step).
@@ -1018,9 +999,8 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
     }
 
     private static String[] words(String text) {
-        final String t = text.toLowerCase(java.util.Locale.ROOT)
-                .replaceAll("[^\\p{L}\\p{N}\\s]", " ").trim();
-        return t.isEmpty() ? new String[0] : t.split("\\s+");
+        final String t = Router.plain(text);
+        return t.isEmpty() ? new String[0] : t.split(" ");
     }
 
     /** The same word, or misheard into nearly the same (one letter in four may differ). */

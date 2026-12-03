@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
@@ -28,9 +30,7 @@ import org.json.JSONObject;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -63,7 +63,6 @@ final class StreamVoice {
         void onFailed(List<String> ids);
     }
 
-    private static final String TAG = "ONFireAI";
     /** At most this many characters in one request, so the first sound comes soon. */
     private static final int BUNDLE = 320;
     /** Play once this much audio is in (a little reserve for the network). */
@@ -110,7 +109,7 @@ final class StreamVoice {
 
     /** Whether ON-FireAI speaks through this: an OpenAI-compatible voice server is set. */
     static boolean wanted(Context context) {
-        if ("elevenlabs".equals(Prefs.get(context).getString(Prefs.TTS_PROVIDER, ""))) {
+        if (Prefs.elevenLabs(context)) {
             return false;
         }
         final String url = Prefs.string(context, Prefs.TTS_URL);
@@ -213,10 +212,9 @@ final class StreamVoice {
             try {
                 try {
                     fetch(g, piece);
-                } catch (java.net.ConnectException | java.net.SocketTimeoutException e) {
+                } catch (IOException e) {
                     // The Wi-Fi gone for a moment: once more, if nothing has played yet.
-                    if (!String.valueOf(e.getMessage()).contains("connect")
-                            && !(e instanceof java.net.ConnectException)) {
+                    if (!Net.connectFailed(e)) {
                         throw e;
                     }
                     Log.i(TAG, "voice server: no connection, once more");
@@ -264,23 +262,11 @@ final class StreamVoice {
         } catch (JSONException e) {
             throw new IOException(e.getMessage());
         }
-        final HttpURLConnection c = (HttpURLConnection) new URL(LlmClient.endpoint(
-                Prefs.string(mContext, Prefs.TTS_URL), "/audio/speech")).openConnection();
+        final HttpURLConnection c = Net.open(LlmClient.endpoint(
+                Prefs.string(mContext, Prefs.TTS_URL), "/audio/speech"), 4000, 20000, null);
         mConnection = c;
-        c.setConnectTimeout(4000);
-        c.setReadTimeout(20000);
-        c.setDoOutput(true);
-        c.setRequestMethod("POST");
-        c.setRequestProperty("Content-Type", "application/json");
-        final String key = Prefs.string(mContext, Prefs.TTS_KEY);
-        if (!key.isEmpty()) {
-            c.setRequestProperty("Authorization", "Bearer " + key);
-        }
         try {
-            try (OutputStream out = c.getOutputStream()) {
-                out.write(body.getBytes(StandardCharsets.UTF_8));
-            }
-            if (c.getResponseCode() / 100 != 2) {
+            if (Net.postJson(c, body, Prefs.string(mContext, Prefs.TTS_KEY)) / 100 != 2) {
                 throw new IOException("HTTP " + c.getResponseCode());
             }
             // Read to the end and closed, not disconnected: the connection is used again.

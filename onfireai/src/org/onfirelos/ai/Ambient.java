@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.content.ComponentName;
 import android.content.Context;
 import android.graphics.Color;
@@ -98,7 +100,7 @@ public class Ambient extends DreamService {
 
     /** Once: ON-FireAI's screen becomes the one shown while charging. */
     static void becomeDefault(Context context) {
-        if (Prefs.get(context).getBoolean(Prefs.AMBIENT_SET, false)) {
+        if (Prefs.flag(context, Prefs.AMBIENT_SET, false)) {
             return;
         }
         try {
@@ -113,7 +115,7 @@ public class Ambient extends DreamService {
                     "screensaver_activate_on_dock", 1);
             Prefs.put(context, Prefs.AMBIENT_SET, true);
         } catch (SecurityException e) {
-            android.util.Log.w("ONFireAI", "screensaver: " + e);
+            android.util.Log.w(TAG, "screensaver: " + e);
         }
     }
 
@@ -276,8 +278,7 @@ public class Ambient extends DreamService {
             }
             mWeatherIcon.setImageResource(Cards.symbol(card.optInt("code"),
                     card.optBoolean("day", true)));
-            final JSONObject today = card.optJSONArray("days") == null ? null
-                    : card.optJSONArray("days").optJSONObject(0);
+            final JSONObject today = Weather.today(card);
             mWeather.setText(card.optLong("now") + "°  " + card.optString("place")
                     + (today == null ? "" : "   " + today.optLong("max") + "° / "
                             + today.optLong("min") + "°"));
@@ -364,7 +365,6 @@ public class Ambient extends DreamService {
     }
 
     private int dp(int v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
-                getResources().getDisplayMetrics()));
+        return Page.dp(this, v);
     }
 }

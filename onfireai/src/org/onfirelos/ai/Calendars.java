@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.Manifest;
 import android.content.ContentResolver;
 import android.content.ContentUris;
@@ -43,7 +45,6 @@ import java.util.TimeZone;
  */
 final class Calendars {
 
-    private static final String TAG = "ONFireAI";
     private static final String LOCAL = "ON-FireLOS";
 
     private Calendars() {

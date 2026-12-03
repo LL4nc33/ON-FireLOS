@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
@@ -39,7 +41,6 @@ import java.io.IOException;
  */
 final class LocalSpeech {
 
-    private static final String TAG = "ONFireAI";
     private static final String DIR = "asr/";
     private static final long KEEP = 5 * 60_000;
 
@@ -121,14 +122,20 @@ final class LocalSpeech {
         }
     }
 
-    /** 16-bit mono PCM at 16kHz to text; one at a time (a live transcript waits its turn). */
-    static String transcribe(Context context, byte[] pcm, int offset) throws IOException {
+    /** 16-bit little-endian PCM from offset on as samples from -1 to 1. */
+    static float[] toFloat(byte[] pcm, int offset) {
         final int n = (pcm.length - offset) / 2;
         final float[] samples = new float[n];
         for (int i = 0; i < n; i++) {
             samples[i] = (short) ((pcm[offset + 2 * i] & 0xff)
                     | (pcm[offset + 2 * i + 1] << 8)) / 32768f;
         }
+        return samples;
+    }
+
+    /** 16-bit mono PCM at 16kHz to text; one at a time (a live transcript waits its turn). */
+    static String transcribe(Context context, byte[] pcm, int offset) throws IOException {
+        final float[] samples = toFloat(pcm, offset);
         MAIN.removeCallbacks(RELEASE);
         try {
             synchronized (LOCK) {

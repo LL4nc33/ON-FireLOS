@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.app.AlarmManager;
 import android.content.Context;
 import android.content.Intent;
@@ -46,7 +48,6 @@ import java.util.regex.Pattern;
  */
 final class Agent {
 
-    private static final String TAG = "ONFireAI";
     private static final long CONVERSATION_GAP = 30 * 60 * 1000;
     private static final int MAX_ROUNDS = 5;
     /** Operating an app takes more steps: read, tap, read again ... */
@@ -158,13 +159,6 @@ final class Agent {
                     return;
                 }
             }
-        }
-    }
-
-    static boolean conversationOpen() {
-        synchronized (sHistory) {
-            return !sHistory.isEmpty()
-                    && System.currentTimeMillis() - sLastActive < CONVERSATION_GAP;
         }
     }
 

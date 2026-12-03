@@ -16,12 +16,12 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.content.Context;
 import android.content.pm.PackageManager;
-import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioManager;
-import android.media.AudioPlaybackConfiguration;
 import android.media.AudioRecord;
 import android.media.MediaRecorder;
 import android.os.SystemClock;
@@ -42,7 +42,6 @@ import android.util.Log;
  */
 final class EchoCanceller {
 
-    private static final String TAG = "ONFireAI";
     private static final int RATE = 16000;
     private static final int FRAME = 160;
     private static final int TAIL = 1024;
@@ -117,6 +116,8 @@ final class EchoCanceller {
     // For the log: how much quieter the cleaned microphone is.
     private double mInEnergy;
     private double mOutEnergy;
+    // Looked up once, not for every chunk (log.tag.ONFireAI set later: the next start).
+    private final boolean mDebug = Log.isLoggable(TAG, Log.DEBUG);
 
     EchoCanceller(Context context) {
         mAudio = context.getSystemService(AudioManager.class);
@@ -196,7 +197,7 @@ final class EchoCanceller {
         final boolean talking = outDb > 40 && outDb > mRoom + 15
                 && (!echo || (!Double.isNaN(mGap) && outDb > refDb - mGap + 16));
         mVoice = talking ? mVoice + 1 : 0;
-        if (Log.isLoggable(TAG, Log.DEBUG) && Session.speaking()) {
+        if (mDebug && Session.speaking()) {
             Log.d(TAG, "over echo: left " + Math.round(outDb) + " dB, copy " + Math.round(refDb)
                     + ", gap " + Math.round(mGap) + ", room " + Math.round(mRoom)
                     + (talking ? " TALK" : ""));
@@ -231,7 +232,7 @@ final class EchoCanceller {
             }
             return;
         }
-        if (mRecord != null && Log.isLoggable(TAG, Log.DEBUG)) {
+        if (mRecord != null && mDebug) {
             long level = 0;
             for (int i = 1; i <= 1600 && i <= mRefPos; i++) {
                 level += Math.abs(mRef[(int) ((mRefPos - i) % REF_SIZE)]);
@@ -241,7 +242,7 @@ final class EchoCanceller {
                     + ", delay " + (mLag == Long.MIN_VALUE ? "?" : mLag - mRefStartMic)
                     + (mCleaning ? ", cleaning" : ""));
         }
-        if (mediaPlaying()) {
+        if (Duck.mediaPlaying(mAudio)) {
             if (mMusicSince == 0) {
                 mMusicSince = now;
             }
@@ -255,22 +256,6 @@ final class EchoCanceller {
                 stop();
             }
         }
-    }
-
-    private boolean mediaPlaying() {
-        if (!mAudio.isMusicActive()) {
-            return false;
-        }
-        for (AudioPlaybackConfiguration c : mAudio.getActivePlaybackConfigurations()) {
-            final int usage = c.getAudioAttributes().getUsage();
-            if (c.getPlayerState() == AudioPlaybackConfiguration.PLAYER_STATE_STARTED
-                    && (usage == AudioAttributes.USAGE_MEDIA
-                    || usage == AudioAttributes.USAGE_GAME
-                    || usage == AudioAttributes.USAGE_UNKNOWN)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private void start() {
@@ -345,7 +330,7 @@ final class EchoCanceller {
      * measurement (or, the first time, the start of both counts) puts it.
      */
     private void measure() {
-        if (mOutEnergy > 0 && Log.isLoggable(TAG, Log.DEBUG)) {
+        if (mOutEnergy > 0 && mDebug) {
             Log.d(TAG, "echo: " + Math.round(10 * Math.log10(mInEnergy / mOutEnergy))
                     + " dB taken out");
         }

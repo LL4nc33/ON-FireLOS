@@ -19,11 +19,17 @@ package org.onfirelos.ai;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+
 /**
  * The assistant's settings. Server addresses and keys live only here, in the app's private
  * storage on the tablet - never in the ROM.
  */
 final class Prefs {
+
+    /** The app's log tag (adb shell setprop log.tag.ONFireAI DEBUG shows the debug lines). */
+    static final String TAG = "ONFireAI";
 
     static final String URL = "url";
     static final String API_KEY = "api_key";
@@ -84,6 +90,12 @@ final class Prefs {
     static final String SLEEP_VOLUME = "sleep_volume";
     /** ON-FireAI's screen was made the one shown while charging (once; changeable after). */
     static final String AMBIENT_SET = "ambient_set";
+    /** What Proactive said already: when it last told of rain, and the keys of the rest. */
+    static final String TOLD_RAIN = "told_rain";
+    static final String TOLD_EVENTS = "told_events";
+    static final String TOLD_WARNINGS = "told_warnings";
+    /** The MCP servers the user added, as a JSON array (see Mcp). */
+    static final String MCP_SERVERS = "mcp_servers";
 
     private Prefs() {
     }
@@ -101,6 +113,11 @@ final class Prefs {
         return get(context).getBoolean(key, true);
     }
 
+    /** A switch that starts otherwise, or a fact remembered (off until it is so). */
+    static boolean flag(Context context, String key, boolean fallback) {
+        return get(context).getBoolean(key, fallback);
+    }
+
     /** Talking into an answer: off until the user turns it on (it may hear its own voice). */
     static boolean bargeIn(Context context) {
         return get(context).getBoolean(BARGE_IN, false);
@@ -112,6 +129,29 @@ final class Prefs {
 
     static void put(Context context, String key, boolean value) {
         get(context).edit().putBoolean(key, value).apply();
+    }
+
+    /** A list kept as JSON; empty when there is none or it cannot be read. */
+    static JSONArray jsonArray(Context context, String key) {
+        try {
+            return new JSONArray(get(context).getString(key, "[]"));
+        } catch (JSONException e) {
+            return new JSONArray();
+        }
+    }
+
+    static void put(Context context, String key, JSONArray value) {
+        get(context).edit().putString(key, value.toString()).apply();
+    }
+
+    /** The voice server is ElevenLabs (else an OpenAI-compatible one). */
+    static boolean elevenLabs(Context context) {
+        return "elevenlabs".equals(get(context).getString(TTS_PROVIDER, ""));
+    }
+
+    /** Where speech is read: "auto", "tablet", "google" or "server" (see STT_MODE). */
+    static String sttMode(Context context) {
+        return get(context).getString(STT_MODE, "auto");
     }
 
     static boolean configured(Context context) {

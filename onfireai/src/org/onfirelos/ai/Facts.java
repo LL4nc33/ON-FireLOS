@@ -19,8 +19,7 @@ package org.onfirelos.ai;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.net.HttpURLConnection;
-import java.net.URL;
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -110,7 +109,7 @@ final class Facts {
         try {
             final JSONArray list = new JSONArray(get(
                     "https://date.nager.at/api/v3/NextPublicHolidays/" + c));
-            final boolean german = "de".equals(Locale.getDefault().getLanguage());
+            final boolean german = Spoken.germanLocale();
             final SimpleDateFormat in = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
             final SimpleDateFormat out = new SimpleDateFormat("EEEE d MMMM yyyy", Locale.ENGLISH);
             final String today = in.format(new Date());
@@ -137,19 +136,7 @@ final class Facts {
         }
     }
 
-    private static String get(String address) throws Exception {
-        final HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(5000);
-        c.setReadTimeout(8000);
-        c.setInstanceFollowRedirects(true);
-        c.setRequestProperty("User-Agent", "ON-FireAI");
-        try {
-            if (c.getResponseCode() != 200) {
-                throw new java.io.IOException("HTTP " + c.getResponseCode());
-            }
-            return LlmClient.readAll(c.getInputStream());
-        } finally {
-            c.disconnect();
-        }
+    private static String get(String address) throws IOException {
+        return Net.get(address, 5000, 8000, Net.AGENT);
     }
 }

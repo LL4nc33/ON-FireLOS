@@ -16,12 +16,13 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
-import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
 import android.os.SystemClock;
 import android.util.TypedValue;
@@ -85,8 +86,7 @@ final class Cards {
     // ---------------------------------------------------------------- pieces
 
     private int dp(float v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
-                mContext.getResources().getDisplayMetrics()));
+        return Page.dp(mContext, v);
     }
 
     private LinearLayout panel() {
@@ -102,11 +102,7 @@ final class Cards {
     }
 
     private TextView text(CharSequence s, float sp, int color) {
-        final TextView t = new TextView(mContext);
-        t.setText(s);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setTextColor(mContext.getColor(color));
-        return t;
+        return Page.text(mContext, s, sp, color);
     }
 
     private ImageView icon(int res, int size) {
@@ -410,7 +406,7 @@ final class Cards {
             } else {
                 final TextView still = text("expired".equals(state)
                         ? mContext.getString(R.string.card_timer_done)
-                        : clockText(t.optLong("remaining")), 32, R.color.on_background);
+                        : Clock.mmss(t.optLong("remaining")), 32, R.color.on_background);
                 still.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
                 col.addView(still);
                 if ("paused".equals(state)) {
@@ -436,12 +432,6 @@ final class Cards {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         return v.getLayoutParams();
-    }
-
-    private static String clockText(long ms) {
-        final long s = Math.max(0, ms) / 1000;
-        return s >= 3600 ? String.format(Locale.ROOT, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
-                : String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60);
     }
 
     // ---------------------------------------------------------------- alarms
@@ -691,22 +681,13 @@ final class Cards {
         view.setTag(address);
         new Thread(() -> {
             try {
-                final java.net.HttpURLConnection c = (java.net.HttpURLConnection)
-                        new java.net.URL(address).openConnection();
-                c.setConnectTimeout(5000);
-                c.setReadTimeout(8000);
                 // Wikimedia turns away pictures fetched without a name.
-                c.setRequestProperty("User-Agent", Images.AGENT);
+                final java.net.HttpURLConnection c = Net.open(address, 5000, 8000, Images.AGENT);
                 final Bitmap b;
                 try (java.io.InputStream in = c.getInputStream()) {
                     // Read whole (at most 10 MB), then decoded no larger than needed: a
                     // photo from the web can be 4000 pixels wide, too much for this memory.
-                    final java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
-                    final byte[] buf = new byte[16384];
-                    for (int n; (n = in.read(buf)) > 0 && all.size() < 10_000_000; ) {
-                        all.write(buf, 0, n);
-                    }
-                    final byte[] data = all.toByteArray();
+                    final byte[] data = Net.readBytes(in, 10_000_000);
                     final android.graphics.BitmapFactory.Options o =
                             new android.graphics.BitmapFactory.Options();
                     o.inJustDecodeBounds = true;
@@ -722,7 +703,7 @@ final class Cards {
                     c.disconnect();
                 }
                 if (b == null) {
-                    android.util.Log.w("ONFireAI", "picture: not an image, HTTP "
+                    android.util.Log.w(TAG, "picture: not an image, HTTP "
                             + c.getResponseCode());
                 }
                 if (b != null) {
@@ -735,7 +716,7 @@ final class Cards {
                 }
             } catch (Exception e) {
                 // No picture: the tile keeps its dark ground and still plays.
-                android.util.Log.w("ONFireAI", "picture: " + e);
+                android.util.Log.w(TAG, "picture: " + e);
             }
         }, "ONFireAI-picture").start();
     }
@@ -779,7 +760,7 @@ final class Cards {
 
     /** Drawn from the player itself, so it is current whenever the sheet is rebuilt. */
     private View media() {
-        final MediaController c = active(mContext);
+        final MediaController c = Tools.activeController(mContext);
         if (c == null || c.getMetadata() == null) {
             return null;
         }
@@ -809,12 +790,12 @@ final class Cards {
         r.addView(art, new LinearLayout.LayoutParams(dp(64), dp(64)));
         final LinearLayout col = new LinearLayout(mContext);
         col.setOrientation(LinearLayout.VERTICAL);
-        final TextView title = text(nonEmpty(m.getString(MediaMetadata.METADATA_KEY_TITLE)), 17,
-                R.color.on_background);
+        final TextView title = text(Tools.nonNull(m.getString(MediaMetadata.METADATA_KEY_TITLE)),
+                17, R.color.on_background);
         title.setMaxLines(1);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         col.addView(title);
-        final TextView artist = text(nonEmpty(m.getString(MediaMetadata.METADATA_KEY_ARTIST)),
+        final TextView artist = text(Tools.nonNull(m.getString(MediaMetadata.METADATA_KEY_ARTIST)),
                 14, R.color.on_background_quiet);
         artist.setMaxLines(1);
         artist.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -863,26 +844,6 @@ final class Cards {
         return b;
     }
 
-    private static String nonEmpty(String s) {
-        return s == null ? "" : s;
-    }
-
-    private static MediaController active(Context context) {
-        try {
-            final List<MediaController> list = context.getSystemService(
-                    MediaSessionManager.class).getActiveSessions(null);
-            for (MediaController c : list) {
-                final PlaybackState s = c.getPlaybackState();
-                if (s != null && s.getState() == PlaybackState.STATE_PLAYING) {
-                    return c;
-                }
-            }
-            return list.isEmpty() ? null : list.get(0);
-        } catch (SecurityException e) {
-            return null;
-        }
-    }
-
     // ---------------------------------------------------------------- news
 
     /** A page in the browser, as a tap on a headline or a source opens it. */
@@ -895,7 +856,7 @@ final class Cards {
                     android.net.Uri.parse(url))
                     .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (RuntimeException e) {
-            android.util.Log.w("ONFireAI", "open: " + e);
+            android.util.Log.w(TAG, "open: " + e);
         }
     }
 

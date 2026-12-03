@@ -105,10 +105,15 @@ final class Spoken {
     static boolean german(String text) {
         final int de = count(GERMAN_WORDS, text);
         final int en = count(ENGLISH_WORDS, text);
-        return de == en ? "de".equals(Locale.getDefault().getLanguage()) : de > en;
+        return de == en ? germanLocale() : de > en;
     }
 
-    private static int count(Pattern p, String text) {
+    /** The tablet is set to German. */
+    static boolean germanLocale() {
+        return "de".equals(Locale.getDefault().getLanguage());
+    }
+
+    static int count(Pattern p, String text) {
         final Matcher m = p.matcher(text);
         int n = 0;
         while (m.find()) {

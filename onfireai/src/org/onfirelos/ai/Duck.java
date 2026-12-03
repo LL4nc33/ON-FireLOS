@@ -20,6 +20,7 @@ import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
+import android.media.AudioPlaybackConfiguration;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -61,6 +62,23 @@ final class Duck {
                 MAIN.postDelayed(UP, BACK_UP_AFTER);
             }
         });
+    }
+
+    /** Music, a video or the radio playing (ON-FireAI's own voice aside). */
+    static boolean mediaPlaying(AudioManager audio) {
+        if (audio == null || !audio.isMusicActive()) {
+            return false;
+        }
+        for (AudioPlaybackConfiguration c : audio.getActivePlaybackConfigurations()) {
+            final int usage = c.getAudioAttributes().getUsage();
+            if (c.getPlayerState() == AudioPlaybackConfiguration.PLAYER_STATE_STARTED
+                    && (usage == AudioAttributes.USAGE_MEDIA
+                    || usage == AudioAttributes.USAGE_GAME
+                    || usage == AudioAttributes.USAGE_UNKNOWN)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Main thread. Up at once: something of ON-FireAI's own starts to play. */

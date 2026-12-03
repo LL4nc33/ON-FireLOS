@@ -21,8 +21,7 @@ import android.content.Context;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.net.HttpURLConnection;
-import java.net.URL;
+import java.io.IOException;
 import java.net.URLEncoder;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -180,18 +179,7 @@ final class Images {
         return url.replaceFirst("/(\\d+)px-", "/500px-");
     }
 
-    private static String get(String address) throws Exception {
-        final HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(5000);
-        c.setReadTimeout(8000);
-        c.setRequestProperty("User-Agent", AGENT);
-        try {
-            if (c.getResponseCode() != 200) {
-                throw new java.io.IOException("HTTP " + c.getResponseCode());
-            }
-            return LlmClient.readAll(c.getInputStream());
-        } finally {
-            c.disconnect();
-        }
+    private static String get(String address) throws IOException {
+        return Net.get(address, 5000, 8000, AGENT);
     }
 }

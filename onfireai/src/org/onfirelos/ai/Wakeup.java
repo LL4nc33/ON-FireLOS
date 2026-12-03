@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -50,7 +52,6 @@ import java.util.Locale;
  */
 public class Wakeup extends Service {
 
-    private static final String TAG = "ONFireAI";
     private static final String KEY = "wakeups";
     /** Quiet in the shade: the window over the lock screen is where it is answered. */
     private static final String CHANNEL = "wakeup_quiet";
@@ -175,15 +176,11 @@ public class Wakeup extends Service {
     // ---------------------------------------------------------------- the times
 
     static JSONArray all(Context context) {
-        try {
-            return new JSONArray(Prefs.get(context).getString(KEY, "[]"));
-        } catch (JSONException e) {
-            return new JSONArray();
-        }
+        return Prefs.jsonArray(context, KEY);
     }
 
     private static void save(Context context, JSONArray all) {
-        Prefs.get(context).edit().putString(KEY, all.toString()).apply();
+        Prefs.put(context, KEY, all);
     }
 
     private static JSONObject byId(Context context, int id) {

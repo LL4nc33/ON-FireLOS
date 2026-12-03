@@ -125,7 +125,7 @@ final class FastTrack {
                 final int factor = unit.startsWith("se") ? 1 : unit.startsWith("m") ? 60 : 3600;
                 result = tools.run("set_timer", "{\"seconds\":" + (n * factor) + "}");
                 // German nouns are written large ("2 Stunden"), as the user would.
-                if ("de".equals(java.util.Locale.getDefault().getLanguage())) {
+                if (Spoken.germanLocale()) {
                     unit = Character.toUpperCase(unit.charAt(0)) + unit.substring(1);
                 }
                 spoken = context.getString(R.string.fast_timer, n, unit);

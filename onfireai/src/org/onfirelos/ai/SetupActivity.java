@@ -40,8 +40,6 @@ import android.widget.TextView;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -92,16 +90,11 @@ public class SetupActivity extends Activity {
     }
 
     private int dp(float v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
-                getResources().getDisplayMetrics()));
+        return Page.dp(this, v);
     }
 
     private TextView text(CharSequence s, float sp, int color) {
-        final TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setTextColor(getColor(color));
-        return t;
+        return Page.text(this, s, sp, color);
     }
 
     /** One step: a column of readable width, centred, that slides in. */
@@ -298,21 +291,11 @@ public class SetupActivity extends Activity {
     /** The first model of a server at that address, or null when none answers there. */
     private static String probe(String base, int timeout) {
         try {
-            final HttpURLConnection c = (HttpURLConnection) new URL(base + "/v1/models")
-                    .openConnection();
-            try {
-                c.setConnectTimeout(timeout);
-                c.setReadTimeout(timeout * 3);
-                if (c.getResponseCode() != 200) {
-                    return null;
-                }
-                final JSONArray data = new JSONObject(LlmClient.readAll(c.getInputStream()))
-                        .optJSONArray("data");
-                return data == null || data.length() == 0 ? ""
-                        : data.optJSONObject(0).optString("id");
-            } finally {
-                c.disconnect();
-            }
+            // Anything but 200 is an error there, so no server.
+            final JSONArray data = new JSONObject(Net.get(LlmClient.endpoint(base, "/models"),
+                    timeout, timeout * 3, null)).optJSONArray("data");
+            return data == null || data.length() == 0 ? ""
+                    : data.optJSONObject(0).optString("id");
         } catch (Exception e) {
             return null;
         }

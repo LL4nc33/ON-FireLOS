@@ -45,26 +45,19 @@ public class MemoryActivity extends Activity {
 
         page.section(R.string.memory_notes);
         final List<Store.Note> notes = store.notes();
-        if (notes.isEmpty()) {
-            page.row(getString(R.string.memory_empty), "", false, null);
-        }
+        page.emptyRow(notes.isEmpty(), R.string.memory_empty);
         for (Store.Note note : notes) {
             page.row(note.text, DateUtils.formatDateTime(this, note.created,
-                    DateUtils.FORMAT_SHOW_DATE), false, v -> new AlertDialog.Builder(this)
-                            .setMessage(note.text)
-                            .setNegativeButton(R.string.cancel, null)
-                            .setPositiveButton(R.string.delete, (d, w) -> {
+                    DateUtils.FORMAT_SHOW_DATE), false, v -> Page.confirmDelete(this, note.text,
+                            () -> {
                                 store.deleteNote(note.id);
                                 build();
-                            })
-                            .show());
+                            }));
         }
 
         page.section(R.string.memory_days);
         final List<String> days = store.days();
-        if (days.isEmpty()) {
-            page.row(getString(R.string.memory_empty), "", false, null);
-        }
+        page.emptyRow(days.isEmpty(), R.string.memory_empty);
         for (String day : days) {
             final List<Store.Line> lines = store.lines(day);
             final String first = lines.isEmpty() ? "" : lines.get(0).text;
@@ -73,14 +66,11 @@ public class MemoryActivity extends Activity {
 
         final Button clear = new Button(this, null, 0, R.style.Pill_Tonal);
         clear.setText(R.string.memory_clear);
-        clear.setOnClickListener(v -> new AlertDialog.Builder(this)
-                .setMessage(R.string.memory_clear_confirm)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.delete, (d, w) -> {
+        clear.setOnClickListener(v -> Page.confirmDelete(this,
+                getString(R.string.memory_clear_confirm), () -> {
                     store.clear();
                     build();
-                })
-                .show());
+                }));
         page.add(clear);
     }
 

@@ -23,7 +23,6 @@ import org.xmlpull.v1.XmlPullParser;
 
 import java.io.InputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -33,6 +32,9 @@ import java.util.TimeZone;
  * Switzerland, BBC elsewhere - or of a feed the user sets.
  */
 final class News {
+
+    /** For the articles' own pages, read for their preview picture. */
+    private static final String PAGE_AGENT = "Mozilla/5.0 (Linux; Android 9) ON-FireAI";
 
     private News() {
     }
@@ -44,14 +46,13 @@ final class News {
             return own;
         }
         final String zone = TimeZone.getDefault().getID();
-        final String lang = Locale.getDefault().getLanguage();
         if ("Europe/Vienna".equals(zone)) {
             return "https://rss.orf.at/news.xml";
         }
         if ("Europe/Zurich".equals(zone)) {
             return "https://www.srf.ch/news/bnf/rss/1646";
         }
-        if ("de".equals(lang)) {
+        if (Spoken.germanLocale()) {
             return "https://www.tagesschau.de/xml/rss2/";
         }
         return "https://feeds.bbci.co.uk/news/rss.xml";
@@ -102,10 +103,7 @@ final class News {
         final String address = feed(context);
         final org.json.JSONArray items = new org.json.JSONArray();
         try {
-            final HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-            c.setConnectTimeout(5000);
-            c.setReadTimeout(10000);
-            c.setRequestProperty("User-Agent", "ON-FireAI");
+            final HttpURLConnection c = Net.open(address, 5000, 10000, Net.AGENT);
             try (InputStream in = c.getInputStream()) {
                 final XmlPullParser p = Xml.newPullParser();
                 p.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false);
@@ -299,17 +297,9 @@ final class News {
 
     /** The first 96 KB of a page: the preview picture is named in its head. */
     private static String head(String address) throws java.io.IOException {
-        final HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(2500);
-        c.setReadTimeout(2500);
-        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 9) ON-FireAI");
+        final HttpURLConnection c = Net.open(address, 2500, 2500, PAGE_AGENT);
         try (InputStream in = c.getInputStream()) {
-            final java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-            final byte[] buf = new byte[8192];
-            for (int n; out.size() < 96 * 1024 && (n = in.read(buf)) > 0; ) {
-                out.write(buf, 0, n);
-            }
-            return out.toString("UTF-8");
+            return Net.readString(in, 96 * 1024);
         } finally {
             c.disconnect();
         }

@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.content.Context;
 import android.util.Log;
 
@@ -23,19 +25,12 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLEncoder;
-import java.util.Locale;
-
 /**
  * The info card: a recipe, a person, a place, a thing explained - shown with a picture, its
  * key facts, lists and steps, as a phone's assistant shows them. The model writes the
  * content; the picture is looked up here.
  */
 final class Info {
-
-    private static final String TAG = "ONFireAI";
 
     private Info() {
     }
@@ -93,28 +88,21 @@ final class Info {
         final String searx = Prefs.string(context, Prefs.SEARCH_URL);
         if (!searx.isEmpty()) {
             try {
-                String b = searx.contains("://") ? searx : "https://" + searx;
-                while (b.endsWith("/")) {
-                    b = b.substring(0, b.length() - 1);
-                }
-                final JSONArray results = new JSONObject(get(b + "/search?format=json"
-                        + "&categories=images&q=" + URLEncoder.encode(query, "UTF-8")
-                        + "&language=" + Locale.getDefault().getLanguage()))
-                        .optJSONArray("results");
+                final JSONArray results = WebSearch.searxResults(searx, query, "images",
+                        a -> Net.get(a, 4000, 6000, Net.AGENT));
                 for (int i = 0; results != null && i < results.length() && i < 10; i++) {
                     final JSONObject r = results.getJSONObject(i);
                     final String full = r.optString("img_src");
-                    String thumb = r.optString("thumbnail_src");
                     if (!full.startsWith("http")) {
                         continue;
                     }
-                    // A small thumbnail would look blurred as the card's large picture.
-                    thumb = full;
                     String source = r.optString("source");
                     if (source.isEmpty()) {
                         source = android.net.Uri.parse(r.optString("url")).getHost();
                     }
-                    return new String[] {thumb, full, source == null ? "" : source};
+                    // The large picture as the thumbnail too: SearXNG's small one would look
+                    // blurred as the card's large picture.
+                    return new String[] {full, full, source == null ? "" : source};
                 }
             } catch (Exception e) {
                 Log.w(TAG, "info picture: " + e);
@@ -125,25 +113,10 @@ final class Info {
             final JSONArray images = found.card.optJSONArray("images");
             final JSONObject first = images == null ? null : images.optJSONObject(0);
             if (first != null) {
-                return new String[] {first.optString("full"), first.optString("full"),
-                        first.optString("source")};
+                final String full = first.optString("full");
+                return new String[] {full, full, first.optString("source")};
             }
         }
         return null;
-    }
-
-    private static String get(String address) throws Exception {
-        final HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(4000);
-        c.setReadTimeout(6000);
-        c.setRequestProperty("User-Agent", "ON-FireAI");
-        try {
-            if (c.getResponseCode() != 200) {
-                throw new java.io.IOException("HTTP " + c.getResponseCode());
-            }
-            return LlmClient.readAll(c.getInputStream());
-        } finally {
-            c.disconnect();
-        }
     }
 }

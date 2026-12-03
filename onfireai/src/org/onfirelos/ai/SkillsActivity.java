@@ -43,7 +43,7 @@ public class SkillsActivity extends Activity {
     private void edit(Skills.Skill skill) {
         final android.widget.LinearLayout box = new android.widget.LinearLayout(this);
         box.setOrientation(android.widget.LinearLayout.VERTICAL);
-        final int pad = (int) (24 * getResources().getDisplayMetrics().density);
+        final int pad = Page.dp(this, 24);
         box.setPadding(pad, pad / 3, pad, 0);
         final android.widget.EditText name = field(R.string.skills_field_name, 1);
         final android.widget.EditText what = field(R.string.skills_field_what, 2);

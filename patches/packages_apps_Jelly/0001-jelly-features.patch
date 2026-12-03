@@ -15310,10 +15310,10 @@ index 0000000..52f0362
 +})();
 diff --git a/app/src/main/res/values-af/onfirelos_strings.xml b/app/src/main/res/values-af/onfirelos_strings.xml
 new file mode 100644
-index 0000000..e751ec5
+index 0000000..db0112f
 --- /dev/null
 +++ b/app/src/main/res/values-af/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS-blaaier</string>
@@ -15321,7 +15321,6 @@ index 0000000..e751ec5
 +    <string name="location_prompt_block">Blokkeer</string>
 +    <string name="location_prompt_message">%1$s wil jou ligging gebruik.</string>
 +    <string name="location_prompt_title">Deel ligging?</string>
-+    <string name="menu_block_on_site">Blokkeer advertensies op hierdie werf</string>
 +    <string name="menu_dark_pages">Donker bladsye</string>
 +    <string name="pip_pause">Onderbreek</string>
 +    <string name="pip_play">Speel</string>
@@ -15391,7 +15390,6 @@ index 0000000..e751ec5
 +    <string name="tabs_title">Oortjies</string>
 +    <string name="tab_close">Maak oortjie toe</string>
 +    <string name="tabs_close_all">Maak alle oortjies toe</string>
-+    <string name="tabs_close_all_confirm">Maak al %1$d oortjies toe?</string>
 +    <string name="tabs_private">Privaat oortjie</string>
 +    <string name="history_search">Deursoek geskiedenis</string>
 +    <string name="tabs_close_others">Maak ander oortjies toe</string>
@@ -15406,10 +15404,10 @@ index 0000000..e751ec5
 +</resources>
 diff --git a/app/src/main/res/values-am/onfirelos_strings.xml b/app/src/main/res/values-am/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d0ac7c4
+index 0000000..ab68c40
 --- /dev/null
 +++ b/app/src/main/res/values-am/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS አሳሽ</string>
@@ -15417,7 +15415,6 @@ index 0000000..d0ac7c4
 +    <string name="location_prompt_block">አግድ</string>
 +    <string name="location_prompt_message">%1$s የእርስዎን አካባቢ መጠቀም ይፈልጋል።</string>
 +    <string name="location_prompt_title">አካባቢ ይጋራ?</string>
-+    <string name="menu_block_on_site">በዚህ ጣቢያ ላይ ማስታወቂያዎችን አግድ</string>
 +    <string name="menu_dark_pages">ጨለማ ገጾች</string>
 +    <string name="pip_pause">ባለበት አቁም</string>
 +    <string name="pip_play">አጫውት</string>
@@ -15487,7 +15484,6 @@ index 0000000..d0ac7c4
 +    <string name="tabs_title">ትሮች</string>
 +    <string name="tab_close">ትር ዝጋ</string>
 +    <string name="tabs_close_all">ሁሉንም ትሮች ዝጋ</string>
-+    <string name="tabs_close_all_confirm">ሁሉንም %1$d ትሮች ይዘጉ?</string>
 +    <string name="tabs_private">የግል ትር</string>
 +    <string name="history_search">ታሪክን ፈልግ</string>
 +    <string name="tabs_close_others">ሌሎች ትሮችን ዝጋ</string>
@@ -15502,10 +15498,10 @@ index 0000000..d0ac7c4
 +</resources>
 diff --git a/app/src/main/res/values-ar/onfirelos_strings.xml b/app/src/main/res/values-ar/onfirelos_strings.xml
 new file mode 100644
-index 0000000..dc639c1
+index 0000000..42b461c
 --- /dev/null
 +++ b/app/src/main/res/values-ar/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">متصفح ON-FireLOS</string>
@@ -15513,7 +15509,6 @@ index 0000000..dc639c1
 +    <string name="location_prompt_block">حظر</string>
 +    <string name="location_prompt_message">يريد %1$s استخدام موقعك الجغرافي.</string>
 +    <string name="location_prompt_title">هل تريد مشاركة الموقع الجغرافي؟</string>
-+    <string name="menu_block_on_site">حظر الإعلانات على هذا الموقع</string>
 +    <string name="menu_dark_pages">صفحات داكنة</string>
 +    <string name="pip_pause">إيقاف مؤقت</string>
 +    <string name="pip_play">تشغيل</string>
@@ -15583,7 +15578,6 @@ index 0000000..dc639c1
 +    <string name="tabs_title">علامات التبويب</string>
 +    <string name="tab_close">إغلاق علامة التبويب</string>
 +    <string name="tabs_close_all">إغلاق كل علامات التبويب</string>
-+    <string name="tabs_close_all_confirm">هل تريد إغلاق علامات التبويب الـ %1$d كلها؟</string>
 +    <string name="tabs_private">علامة تبويب خاصة</string>
 +    <string name="history_search">البحث في السجل</string>
 +    <string name="tabs_close_others">إغلاق علامات التبويب الأخرى</string>
@@ -15611,10 +15605,10 @@ index a7f3ffd..78d8b0e 100644
      <string name="pref_clear_text_traffic_summary_off">لا يتم السماح بمرور النص الواضح (مثل http)</string>
 diff --git a/app/src/main/res/values-as/onfirelos_strings.xml b/app/src/main/res/values-as/onfirelos_strings.xml
 new file mode 100644
-index 0000000..9d85055
+index 0000000..cce700a
 --- /dev/null
 +++ b/app/src/main/res/values-as/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS ব্ৰাউজাৰ</string>
@@ -15622,7 +15616,6 @@ index 0000000..9d85055
 +    <string name="location_prompt_block">অৱৰোধ কৰক</string>
 +    <string name="location_prompt_message">%1$sএ আপোনাৰ অৱস্থান ব্যৱহাৰ কৰিব বিচাৰিছে।</string>
 +    <string name="location_prompt_title">অৱস্থান শ্বেয়াৰ কৰিবনে?</string>
-+    <string name="menu_block_on_site">এই ছাইটত বিজ্ঞাপন অৱৰোধ কৰক</string>
 +    <string name="menu_dark_pages">গাঢ় পৃষ্ঠা</string>
 +    <string name="pip_pause">পজ কৰক</string>
 +    <string name="pip_play">প্লে কৰক</string>
@@ -15692,7 +15685,6 @@ index 0000000..9d85055
 +    <string name="tabs_title">টেব</string>
 +    <string name="tab_close">টেব বন্ধ কৰক</string>
 +    <string name="tabs_close_all">সকলো টেব বন্ধ কৰক</string>
-+    <string name="tabs_close_all_confirm">সকলো %1$dটা টেব বন্ধ কৰিবনে?</string>
 +    <string name="tabs_private">ব্যক্তিগত টেব</string>
 +    <string name="history_search">ইতিহাস সন্ধান কৰক</string>
 +    <string name="tabs_close_others">অন্য টেবসমূহ বন্ধ কৰক</string>
@@ -15707,10 +15699,10 @@ index 0000000..9d85055
 +</resources>
 diff --git a/app/src/main/res/values-az/onfirelos_strings.xml b/app/src/main/res/values-az/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d4a2a43
+index 0000000..2640bd2
 --- /dev/null
 +++ b/app/src/main/res/values-az/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS Brauzer</string>
@@ -15718,7 +15710,6 @@ index 0000000..d4a2a43
 +    <string name="location_prompt_block">Bloklayın</string>
 +    <string name="location_prompt_message">%1$s məkanınızdan istifadə etmək istəyir.</string>
 +    <string name="location_prompt_title">Məkan paylaşılsın?</string>
-+    <string name="menu_block_on_site">Bu saytda reklamları bloklayın</string>
 +    <string name="menu_dark_pages">Tünd səhifələr</string>
 +    <string name="pip_pause">Pauza</string>
 +    <string name="pip_play">Oxudun</string>
@@ -15788,7 +15779,6 @@ index 0000000..d4a2a43
 +    <string name="tabs_title">Tablar</string>
 +    <string name="tab_close">Tabı bağlayın</string>
 +    <string name="tabs_close_all">Bütün tabları bağlayın</string>
-+    <string name="tabs_close_all_confirm">Bütün %1$d tab bağlansın?</string>
 +    <string name="tabs_private">Məxfi tab</string>
 +    <string name="history_search">Tarixçədə axtarın</string>
 +    <string name="tabs_close_others">Digər tabları bağlayın</string>
@@ -15816,10 +15806,10 @@ index b6fd58b..2a6b45f 100644
      <string name="pref_clear_text_traffic_summary_off">Mətn trafikini (http kimi) təmizləməyə icazə verilmədi</string>
 diff --git a/app/src/main/res/values-be/onfirelos_strings.xml b/app/src/main/res/values-be/onfirelos_strings.xml
 new file mode 100644
-index 0000000..6e4a2e1
+index 0000000..6cc7177
 --- /dev/null
 +++ b/app/src/main/res/values-be/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Браўзер ON-FireLOS</string>
@@ -15827,7 +15817,6 @@ index 0000000..6e4a2e1
 +    <string name="location_prompt_block">Заблакіраваць</string>
 +    <string name="location_prompt_message">%1$s хоча выкарыстоўваць ваша месцазнаходжанне.</string>
 +    <string name="location_prompt_title">Абагуліць месцазнаходжанне?</string>
-+    <string name="menu_block_on_site">Блакіраваць рэкламу на гэтым сайце</string>
 +    <string name="menu_dark_pages">Цёмныя старонкі</string>
 +    <string name="pip_pause">Паўза</string>
 +    <string name="pip_play">Прайграць</string>
@@ -15897,7 +15886,6 @@ index 0000000..6e4a2e1
 +    <string name="tabs_title">Укладкі</string>
 +    <string name="tab_close">Закрыць укладку</string>
 +    <string name="tabs_close_all">Закрыць усе ўкладкі</string>
-+    <string name="tabs_close_all_confirm">Закрыць усе ўкладкі (%1$d)?</string>
 +    <string name="tabs_private">Прыватная ўкладка</string>
 +    <string name="history_search">Пошук у гісторыі</string>
 +    <string name="tabs_close_others">Закрыць іншыя ўкладкі</string>
@@ -15912,10 +15900,10 @@ index 0000000..6e4a2e1
 +</resources>
 diff --git a/app/src/main/res/values-bg/onfirelos_strings.xml b/app/src/main/res/values-bg/onfirelos_strings.xml
 new file mode 100644
-index 0000000..285d57e
+index 0000000..f0fa5c6
 --- /dev/null
 +++ b/app/src/main/res/values-bg/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Браузър ON-FireLOS</string>
@@ -15923,7 +15911,6 @@ index 0000000..285d57e
 +    <string name="location_prompt_block">Блокиране</string>
 +    <string name="location_prompt_message">%1$s иска да използва местоположението ви.</string>
 +    <string name="location_prompt_title">Да се сподели ли местоположението?</string>
-+    <string name="menu_block_on_site">Блокиране на рекламите в този сайт</string>
 +    <string name="menu_dark_pages">Тъмни страници</string>
 +    <string name="pip_pause">Пауза</string>
 +    <string name="pip_play">Пускане</string>
@@ -15993,7 +15980,6 @@ index 0000000..285d57e
 +    <string name="tabs_title">Раздели</string>
 +    <string name="tab_close">Затваряне на раздела</string>
 +    <string name="tabs_close_all">Затваряне на всички раздели</string>
-+    <string name="tabs_close_all_confirm">Да се затворят ли всички %1$d раздела?</string>
 +    <string name="tabs_private">Частен раздел</string>
 +    <string name="history_search">Търсене в историята</string>
 +    <string name="tabs_close_others">Затваряне на другите раздели</string>
@@ -16021,10 +16007,10 @@ index cf57278..9f0bb10 100644
      <string name="pref_clear_text_traffic_summary_off">Незащитеният трафик (например http) е забранен</string>
 diff --git a/app/src/main/res/values-bn/onfirelos_strings.xml b/app/src/main/res/values-bn/onfirelos_strings.xml
 new file mode 100644
-index 0000000..f4256e9
+index 0000000..f837ee7
 --- /dev/null
 +++ b/app/src/main/res/values-bn/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS ব্রাউজার</string>
@@ -16032,7 +16018,6 @@ index 0000000..f4256e9
 +    <string name="location_prompt_block">ব্লক করুন</string>
 +    <string name="location_prompt_message">%1$s আপনার লোকেশন ব্যবহার করতে চায়।</string>
 +    <string name="location_prompt_title">লোকেশন শেয়ার করবেন?</string>
-+    <string name="menu_block_on_site">এই সাইটে বিজ্ঞাপন ব্লক করুন</string>
 +    <string name="menu_dark_pages">ডার্ক পেজ</string>
 +    <string name="pip_pause">পজ করুন</string>
 +    <string name="pip_play">চালান</string>
@@ -16102,7 +16087,6 @@ index 0000000..f4256e9
 +    <string name="tabs_title">ট্যাব</string>
 +    <string name="tab_close">ট্যাব বন্ধ করুন</string>
 +    <string name="tabs_close_all">সব ট্যাব বন্ধ করুন</string>
-+    <string name="tabs_close_all_confirm">সব %1$dটি ট্যাব বন্ধ করবেন?</string>
 +    <string name="tabs_private">প্রাইভেট ট্যাব</string>
 +    <string name="history_search">ইতিহাসে খুঁজুন</string>
 +    <string name="tabs_close_others">অন্য ট্যাবগুলি বন্ধ করুন</string>
@@ -16117,10 +16101,10 @@ index 0000000..f4256e9
 +</resources>
 diff --git a/app/src/main/res/values-bs/onfirelos_strings.xml b/app/src/main/res/values-bs/onfirelos_strings.xml
 new file mode 100644
-index 0000000..23a9d46
+index 0000000..797955f
 --- /dev/null
 +++ b/app/src/main/res/values-bs/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Preglednik ON-FireLOS</string>
@@ -16128,7 +16112,6 @@ index 0000000..23a9d46
 +    <string name="location_prompt_block">Blokiraj</string>
 +    <string name="location_prompt_message">%1$s želi koristiti vašu lokaciju.</string>
 +    <string name="location_prompt_title">Dijeliti lokaciju?</string>
-+    <string name="menu_block_on_site">Blokiraj oglase na ovoj stranici</string>
 +    <string name="menu_dark_pages">Tamne stranice</string>
 +    <string name="pip_pause">Pauziraj</string>
 +    <string name="pip_play">Reproduciraj</string>
@@ -16198,7 +16181,6 @@ index 0000000..23a9d46
 +    <string name="tabs_title">Kartice</string>
 +    <string name="tab_close">Zatvori karticu</string>
 +    <string name="tabs_close_all">Zatvori sve kartice</string>
-+    <string name="tabs_close_all_confirm">Zatvoriti sve kartice (%1$d)?</string>
 +    <string name="tabs_private">Privatna kartica</string>
 +    <string name="history_search">Pretraži historiju</string>
 +    <string name="tabs_close_others">Zatvori ostale kartice</string>
@@ -16213,10 +16195,10 @@ index 0000000..23a9d46
 +</resources>
 diff --git a/app/src/main/res/values-ca/onfirelos_strings.xml b/app/src/main/res/values-ca/onfirelos_strings.xml
 new file mode 100644
-index 0000000..17ac7e5
+index 0000000..e8e1e41
 --- /dev/null
 +++ b/app/src/main/res/values-ca/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Navegador ON-FireLOS</string>
@@ -16224,7 +16206,6 @@ index 0000000..17ac7e5
 +    <string name="location_prompt_block">Bloqueja</string>
 +    <string name="location_prompt_message">%1$s vol utilitzar la teva ubicació.</string>
 +    <string name="location_prompt_title">Vols compartir la ubicació?</string>
-+    <string name="menu_block_on_site">Bloqueja els anuncis en aquest lloc</string>
 +    <string name="menu_dark_pages">Pàgines fosques</string>
 +    <string name="pip_pause">Posa en pausa</string>
 +    <string name="pip_play">Reprodueix</string>
@@ -16294,7 +16275,6 @@ index 0000000..17ac7e5
 +    <string name="tabs_title">Pestanyes</string>
 +    <string name="tab_close">Tanca la pestanya</string>
 +    <string name="tabs_close_all">Tanca totes les pestanyes</string>
-+    <string name="tabs_close_all_confirm">Vols tancar les %1$d pestanyes?</string>
 +    <string name="tabs_private">Pestanya privada</string>
 +    <string name="history_search">Cerca a l’historial</string>
 +    <string name="tabs_close_others">Tanca les altres pestanyes</string>
@@ -16322,10 +16302,10 @@ index 109f1db..67068f5 100644
      <string name="pref_clear_text_traffic_summary_off">El tràfic de text no xifrat (com ara http) no està permès</string>
 diff --git a/app/src/main/res/values-cs/onfirelos_strings.xml b/app/src/main/res/values-cs/onfirelos_strings.xml
 new file mode 100644
-index 0000000..da4f898
+index 0000000..0360801
 --- /dev/null
 +++ b/app/src/main/res/values-cs/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Prohlížeč ON-FireLOS</string>
@@ -16333,7 +16313,6 @@ index 0000000..da4f898
 +    <string name="location_prompt_block">Blokovat</string>
 +    <string name="location_prompt_message">%1$s chce použít vaši polohu.</string>
 +    <string name="location_prompt_title">Sdílet polohu?</string>
-+    <string name="menu_block_on_site">Blokovat reklamy na tomto webu</string>
 +    <string name="menu_dark_pages">Tmavé stránky</string>
 +    <string name="pip_pause">Pozastavit</string>
 +    <string name="pip_play">Přehrát</string>
@@ -16403,7 +16382,6 @@ index 0000000..da4f898
 +    <string name="tabs_title">Karty</string>
 +    <string name="tab_close">Zavřít kartu</string>
 +    <string name="tabs_close_all">Zavřít všechny karty</string>
-+    <string name="tabs_close_all_confirm">Zavřít všechny karty (%1$d)?</string>
 +    <string name="tabs_private">Soukromá karta</string>
 +    <string name="history_search">Hledat v historii</string>
 +    <string name="tabs_close_others">Zavřít ostatní karty</string>
@@ -16444,10 +16422,10 @@ index bea1e9d..9febf0d 100644
      <string name="pref_clear_text_traffic_summary_off">Ni chaniateir clirio traffig testun (fel http)</string>
 diff --git a/app/src/main/res/values-da/onfirelos_strings.xml b/app/src/main/res/values-da/onfirelos_strings.xml
 new file mode 100644
-index 0000000..7a878a5
+index 0000000..b67b57b
 --- /dev/null
 +++ b/app/src/main/res/values-da/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS-browser</string>
@@ -16455,7 +16433,6 @@ index 0000000..7a878a5
 +    <string name="location_prompt_block">Bloker</string>
 +    <string name="location_prompt_message">%1$s vil gerne bruge din placering.</string>
 +    <string name="location_prompt_title">Vil du dele din placering?</string>
-+    <string name="menu_block_on_site">Bloker annoncer på dette website</string>
 +    <string name="menu_dark_pages">Mørke sider</string>
 +    <string name="pip_pause">Pause</string>
 +    <string name="pip_play">Afspil</string>
@@ -16525,7 +16502,6 @@ index 0000000..7a878a5
 +    <string name="tabs_title">Faner</string>
 +    <string name="tab_close">Luk fane</string>
 +    <string name="tabs_close_all">Luk alle faner</string>
-+    <string name="tabs_close_all_confirm">Vil du lukke alle %1$d faner?</string>
 +    <string name="tabs_private">Privat fane</string>
 +    <string name="history_search">Søg i historik</string>
 +    <string name="tabs_close_others">Luk andre faner</string>
@@ -16539,7 +16515,7 @@ index 0000000..7a878a5
 +    <string name="pref_address_bar_bottom_summary">Adresselinje og indlæsningslinje nederst på skærmen, nemme at nå med tommelfingrene</string>
 +</resources>
 diff --git a/app/src/main/res/values-de/strings.xml b/app/src/main/res/values-de/strings.xml
-index 966d412..9e9e246 100644
+index 966d412..d58a03e 100644
 --- a/app/src/main/res/values-de/strings.xml
 +++ b/app/src/main/res/values-de/strings.xml
 @@ -60,8 +60,6 @@
@@ -16551,7 +16527,7 @@ index 966d412..9e9e246 100644
      <string name="pref_clear_text_traffic_title">Unsichere Websites zulassen</string>
      <string name="pref_clear_text_traffic_summary_on">Klartext-Datenverkehr (wie z. B. http) ist erlaubt</string>
      <string name="pref_clear_text_traffic_summary_off">Klartext-Datenverkehr (wie z. B. http) ist nicht erlaubt</string>
-@@ -103,4 +101,99 @@
+@@ -103,4 +101,97 @@
      <string name="ssl_cert_dialog_issued_on">Ausgestellt am</string>
      <string name="ssl_cert_dialog_expires_on">Gültig bis</string>
      <string name="ssl_cert_dialog_dismiss">Verwerfen</string>
@@ -16592,7 +16568,6 @@ index 966d412..9e9e246 100644
 +    <string name="webapp_action_open_browser">Im Browser öffnen</string>
 +
 +    <!-- Inhaltsblocker (ON-FireLOS) -->
-+    <string name="menu_block_on_site">Werbung auf dieser Seite blockieren</string>
 +    <string name="pref_content_blocker_title">Werbung und Tracker blockieren</string>
 +    <string name="pref_content_blocker_summary">Seiten laden schneller und brauchen weniger Speicher. Die Liste wird wöchentlich aktualisiert.</string>
 +    <string name="media_prompt_title">Zugriff erlauben?</string>
@@ -16638,7 +16613,6 @@ index 966d412..9e9e246 100644
 +    <string name="tabs_title">Tabs</string>
 +    <string name="tab_close">Tab schließen</string>
 +    <string name="tabs_close_all">Alle Tabs schließen</string>
-+    <string name="tabs_close_all_confirm">Alle %1$d Tabs schließen?</string>
 +    <string name="tabs_private">Privater Tab</string>
 +    <string name="history_search">Verlauf durchsuchen</string>
 +    <string name="tabs_close_others">Andere Tabs schließen</string>
@@ -16653,10 +16627,10 @@ index 966d412..9e9e246 100644
  </resources>
 diff --git a/app/src/main/res/values-el/onfirelos_strings.xml b/app/src/main/res/values-el/onfirelos_strings.xml
 new file mode 100644
-index 0000000..94ebdba
+index 0000000..5e6e433
 --- /dev/null
 +++ b/app/src/main/res/values-el/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Πρόγραμμα περιήγησης ON-FireLOS</string>
@@ -16664,7 +16638,6 @@ index 0000000..94ebdba
 +    <string name="location_prompt_block">Αποκλεισμός</string>
 +    <string name="location_prompt_message">Ο ιστότοπος %1$s θέλει να χρησιμοποιήσει την τοποθεσία σας.</string>
 +    <string name="location_prompt_title">Κοινοποίηση τοποθεσίας;</string>
-+    <string name="menu_block_on_site">Αποκλεισμός διαφημίσεων σε αυτόν τον ιστότοπο</string>
 +    <string name="menu_dark_pages">Σκούρες σελίδες</string>
 +    <string name="pip_pause">Παύση</string>
 +    <string name="pip_play">Αναπαραγωγή</string>
@@ -16734,7 +16707,6 @@ index 0000000..94ebdba
 +    <string name="tabs_title">Καρτέλες</string>
 +    <string name="tab_close">Κλείσιμο καρτέλας</string>
 +    <string name="tabs_close_all">Κλείσιμο όλων των καρτελών</string>
-+    <string name="tabs_close_all_confirm">Κλείσιμο και των %1$d καρτελών;</string>
 +    <string name="tabs_private">Ιδιωτική καρτέλα</string>
 +    <string name="history_search">Αναζήτηση στο ιστορικό</string>
 +    <string name="tabs_close_others">Κλείσιμο άλλων καρτελών</string>
@@ -16814,10 +16786,10 @@ index 28a8494..36c2baf 100644
      <string name="pref_clear_text_traffic_summary_off">Clear text traffic (such as http) is not allowed</string>
 diff --git a/app/src/main/res/values-es-rUS/onfirelos_strings.xml b/app/src/main/res/values-es-rUS/onfirelos_strings.xml
 new file mode 100644
-index 0000000..26c2aae
+index 0000000..3fea4e9
 --- /dev/null
 +++ b/app/src/main/res/values-es-rUS/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Navegador ON-FireLOS</string>
@@ -16825,7 +16797,6 @@ index 0000000..26c2aae
 +    <string name="location_prompt_block">Bloquear</string>
 +    <string name="location_prompt_message">%1$s quiere usar tu ubicación.</string>
 +    <string name="location_prompt_title">¿Quieres compartir tu ubicación?</string>
-+    <string name="menu_block_on_site">Bloquear anuncios en este sitio</string>
 +    <string name="menu_dark_pages">Páginas oscuras</string>
 +    <string name="pip_pause">Pausar</string>
 +    <string name="pip_play">Reproducir</string>
@@ -16895,7 +16866,6 @@ index 0000000..26c2aae
 +    <string name="tabs_title">Pestañas</string>
 +    <string name="tab_close">Cerrar pestaña</string>
 +    <string name="tabs_close_all">Cerrar todas las pestañas</string>
-+    <string name="tabs_close_all_confirm">¿Cerrar las %1$d pestañas?</string>
 +    <string name="tabs_private">Pestaña privada</string>
 +    <string name="history_search">Buscar en el historial</string>
 +    <string name="tabs_close_others">Cerrar otras pestañas</string>
@@ -16923,10 +16893,10 @@ index d5881fa..84bbb3e 100644
      <string name="pref_clear_text_traffic_summary_off">No se permite el tráfico de texto no cifrado (como por ejemplo http)</string>
 diff --git a/app/src/main/res/values-es/onfirelos_strings.xml b/app/src/main/res/values-es/onfirelos_strings.xml
 new file mode 100644
-index 0000000..7451b1f
+index 0000000..9b1a49b
 --- /dev/null
 +++ b/app/src/main/res/values-es/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Navegador ON-FireLOS</string>
@@ -16934,7 +16904,6 @@ index 0000000..7451b1f
 +    <string name="location_prompt_block">Bloquear</string>
 +    <string name="location_prompt_message">%1$s quiere usar tu ubicación.</string>
 +    <string name="location_prompt_title">¿Compartir ubicación?</string>
-+    <string name="menu_block_on_site">Bloquear anuncios en este sitio</string>
 +    <string name="menu_dark_pages">Páginas oscuras</string>
 +    <string name="pip_pause">Pausar</string>
 +    <string name="pip_play">Reproducir</string>
@@ -17004,7 +16973,6 @@ index 0000000..7451b1f
 +    <string name="tabs_title">Pestañas</string>
 +    <string name="tab_close">Cerrar pestaña</string>
 +    <string name="tabs_close_all">Cerrar todas las pestañas</string>
-+    <string name="tabs_close_all_confirm">¿Cerrar las %1$d pestañas?</string>
 +    <string name="tabs_private">Pestaña privada</string>
 +    <string name="history_search">Buscar en el historial</string>
 +    <string name="tabs_close_others">Cerrar otras pestañas</string>
@@ -17032,10 +17000,10 @@ index 32c2340..a100fd5 100644
      <string name="pref_clear_text_traffic_summary_off">El tráfico de texto no cifrado (como por ejemplo HTTP) no está permitido</string>
 diff --git a/app/src/main/res/values-et/onfirelos_strings.xml b/app/src/main/res/values-et/onfirelos_strings.xml
 new file mode 100644
-index 0000000..e77d596
+index 0000000..60bf1cf
 --- /dev/null
 +++ b/app/src/main/res/values-et/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Brauser ON-FireLOS</string>
@@ -17043,7 +17011,6 @@ index 0000000..e77d596
 +    <string name="location_prompt_block">Blokeeri</string>
 +    <string name="location_prompt_message">%1$s soovib kasutada teie asukohta.</string>
 +    <string name="location_prompt_title">Kas jagada asukohta?</string>
-+    <string name="menu_block_on_site">Blokeeri reklaamid sellel saidil</string>
 +    <string name="menu_dark_pages">Tumedad lehed</string>
 +    <string name="pip_pause">Peata</string>
 +    <string name="pip_play">Esita</string>
@@ -17113,7 +17080,6 @@ index 0000000..e77d596
 +    <string name="tabs_title">Vahelehed</string>
 +    <string name="tab_close">Sulge vaheleht</string>
 +    <string name="tabs_close_all">Sulge kõik vahelehed</string>
-+    <string name="tabs_close_all_confirm">Kas sulgeda kõik %1$d vahelehte?</string>
 +    <string name="tabs_private">Privaatne vaheleht</string>
 +    <string name="history_search">Otsi ajaloost</string>
 +    <string name="tabs_close_others">Sulge teised vahelehed</string>
@@ -17141,10 +17107,10 @@ index 04019ba..e807bdb 100644
      <string name="pref_clear_text_traffic_summary_off">Lihttekstina liiklus (nagu HTTP) ei ole lubatud</string>
 diff --git a/app/src/main/res/values-eu/onfirelos_strings.xml b/app/src/main/res/values-eu/onfirelos_strings.xml
 new file mode 100644
-index 0000000..f328a4e
+index 0000000..b2d2729
 --- /dev/null
 +++ b/app/src/main/res/values-eu/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS arakatzailea</string>
@@ -17152,7 +17118,6 @@ index 0000000..f328a4e
 +    <string name="location_prompt_block">Blokeatu</string>
 +    <string name="location_prompt_message">%1$s webguneak zure kokapena erabili nahi du.</string>
 +    <string name="location_prompt_title">Kokapena partekatu nahi duzu?</string>
-+    <string name="menu_block_on_site">Blokeatu webgune honetako iragarkiak</string>
 +    <string name="menu_dark_pages">Orri ilunak</string>
 +    <string name="pip_pause">Pausatu</string>
 +    <string name="pip_play">Erreproduzitu</string>
@@ -17222,7 +17187,6 @@ index 0000000..f328a4e
 +    <string name="tabs_title">Fitxak</string>
 +    <string name="tab_close">Itxi fitxa</string>
 +    <string name="tabs_close_all">Itxi fitxa guztiak</string>
-+    <string name="tabs_close_all_confirm">%1$d fitxak itxi nahi dituzu?</string>
 +    <string name="tabs_private">Fitxa pribatua</string>
 +    <string name="history_search">Bilatu historian</string>
 +    <string name="tabs_close_others">Itxi beste fitxak</string>
@@ -17250,10 +17214,10 @@ index 59997f4..54671a7 100644
      <string name="pref_clear_text_traffic_summary_off">Zifratu gabeko testuaren garraioa ez da baimentzen (http esaterako)</string>
 diff --git a/app/src/main/res/values-fa/onfirelos_strings.xml b/app/src/main/res/values-fa/onfirelos_strings.xml
 new file mode 100644
-index 0000000..88c30e5
+index 0000000..6bbae25
 --- /dev/null
 +++ b/app/src/main/res/values-fa/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">مرورگر ON-FireLOS</string>
@@ -17261,7 +17225,6 @@ index 0000000..88c30e5
 +    <string name="location_prompt_block">مسدود کردن</string>
 +    <string name="location_prompt_message">%1$s می‌خواهد از مکان شما استفاده کند.</string>
 +    <string name="location_prompt_title">مکان هم‌رسانی شود؟</string>
-+    <string name="menu_block_on_site">مسدود کردن تبلیغات در این سایت</string>
 +    <string name="menu_dark_pages">صفحه‌های تیره</string>
 +    <string name="pip_pause">مکث</string>
 +    <string name="pip_play">پخش</string>
@@ -17331,7 +17294,6 @@ index 0000000..88c30e5
 +    <string name="tabs_title">برگه‌ها</string>
 +    <string name="tab_close">بستن برگه</string>
 +    <string name="tabs_close_all">بستن همه برگه‌ها</string>
-+    <string name="tabs_close_all_confirm">همه %1$d برگه بسته شوند؟</string>
 +    <string name="tabs_private">برگه خصوصی</string>
 +    <string name="history_search">جستجو در سابقه</string>
 +    <string name="tabs_close_others">بستن برگه‌های دیگر</string>
@@ -17346,10 +17308,10 @@ index 0000000..88c30e5
 +</resources>
 diff --git a/app/src/main/res/values-fi/onfirelos_strings.xml b/app/src/main/res/values-fi/onfirelos_strings.xml
 new file mode 100644
-index 0000000..471ecc7
+index 0000000..341e5c2
 --- /dev/null
 +++ b/app/src/main/res/values-fi/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS-selain</string>
@@ -17357,7 +17319,6 @@ index 0000000..471ecc7
 +    <string name="location_prompt_block">Estä</string>
 +    <string name="location_prompt_message">%1$s haluaa käyttää sijaintiasi.</string>
 +    <string name="location_prompt_title">Jaetaanko sijainti?</string>
-+    <string name="menu_block_on_site">Estä mainokset tällä sivustolla</string>
 +    <string name="menu_dark_pages">Tummat sivut</string>
 +    <string name="pip_pause">Keskeytä</string>
 +    <string name="pip_play">Toista</string>
@@ -17427,7 +17388,6 @@ index 0000000..471ecc7
 +    <string name="tabs_title">Välilehdet</string>
 +    <string name="tab_close">Sulje välilehti</string>
 +    <string name="tabs_close_all">Sulje kaikki välilehdet</string>
-+    <string name="tabs_close_all_confirm">Suljetaanko kaikki %1$d välilehteä?</string>
 +    <string name="tabs_private">Yksityinen välilehti</string>
 +    <string name="history_search">Hae historiasta</string>
 +    <string name="tabs_close_others">Sulje muut välilehdet</string>
@@ -17455,10 +17415,10 @@ index f9b4299..b34dfb1 100644
      <string name="pref_clear_text_traffic_summary_off">Tekstimuotoinen liikenne (kuten http) ei ole sallittu</string>
 diff --git a/app/src/main/res/values-fr-rCA/onfirelos_strings.xml b/app/src/main/res/values-fr-rCA/onfirelos_strings.xml
 new file mode 100644
-index 0000000..c3337c9
+index 0000000..6cfd438
 --- /dev/null
 +++ b/app/src/main/res/values-fr-rCA/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Navigateur ON-FireLOS</string>
@@ -17466,7 +17426,6 @@ index 0000000..c3337c9
 +    <string name="location_prompt_block">Bloquer</string>
 +    <string name="location_prompt_message">%1$s veut utiliser votre position.</string>
 +    <string name="location_prompt_title">Partager votre position?</string>
-+    <string name="menu_block_on_site">Bloquer les publicités sur ce site</string>
 +    <string name="menu_dark_pages">Pages sombres</string>
 +    <string name="pip_pause">Pause</string>
 +    <string name="pip_play">Lire</string>
@@ -17536,7 +17495,6 @@ index 0000000..c3337c9
 +    <string name="tabs_title">Onglets</string>
 +    <string name="tab_close">Fermer l’onglet</string>
 +    <string name="tabs_close_all">Fermer tous les onglets</string>
-+    <string name="tabs_close_all_confirm">Fermer les %1$d onglets?</string>
 +    <string name="tabs_private">Onglet privé</string>
 +    <string name="history_search">Rechercher dans l’historique</string>
 +    <string name="tabs_close_others">Fermer les autres onglets</string>
@@ -17551,10 +17509,10 @@ index 0000000..c3337c9
 +</resources>
 diff --git a/app/src/main/res/values-fr/onfirelos_strings.xml b/app/src/main/res/values-fr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..bfe4907
+index 0000000..877b22c
 --- /dev/null
 +++ b/app/src/main/res/values-fr/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Navigateur ON-FireLOS</string>
@@ -17562,7 +17520,6 @@ index 0000000..bfe4907
 +    <string name="location_prompt_block">Bloquer</string>
 +    <string name="location_prompt_message">%1$s souhaite utiliser votre position.</string>
 +    <string name="location_prompt_title">Partager votre position ?</string>
-+    <string name="menu_block_on_site">Bloquer les publicités sur ce site</string>
 +    <string name="menu_dark_pages">Pages sombres</string>
 +    <string name="pip_pause">Pause</string>
 +    <string name="pip_play">Lire</string>
@@ -17632,7 +17589,6 @@ index 0000000..bfe4907
 +    <string name="tabs_title">Onglets</string>
 +    <string name="tab_close">Fermer l’onglet</string>
 +    <string name="tabs_close_all">Fermer tous les onglets</string>
-+    <string name="tabs_close_all_confirm">Fermer les %1$d onglets ?</string>
 +    <string name="tabs_private">Onglet privé</string>
 +    <string name="history_search">Rechercher dans l’historique</string>
 +    <string name="tabs_close_others">Fermer les autres onglets</string>
@@ -17686,10 +17642,10 @@ index 6aac41b..37b20c6 100644
      <string name="pref_clear_text_traffic_summary_off">Cha bhi trafaig ann an teacsa soilleir (can http) ceadaichte</string>
 diff --git a/app/src/main/res/values-gl/onfirelos_strings.xml b/app/src/main/res/values-gl/onfirelos_strings.xml
 new file mode 100644
-index 0000000..98ca7b0
+index 0000000..ab2f06d
 --- /dev/null
 +++ b/app/src/main/res/values-gl/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Navegador ON-FireLOS</string>
@@ -17697,7 +17653,6 @@ index 0000000..98ca7b0
 +    <string name="location_prompt_block">Bloquear</string>
 +    <string name="location_prompt_message">%1$s quere usar a túa localización.</string>
 +    <string name="location_prompt_title">Queres compartir a localización?</string>
-+    <string name="menu_block_on_site">Bloquear anuncios neste sitio</string>
 +    <string name="menu_dark_pages">Páxinas escuras</string>
 +    <string name="pip_pause">Pausar</string>
 +    <string name="pip_play">Reproducir</string>
@@ -17767,7 +17722,6 @@ index 0000000..98ca7b0
 +    <string name="tabs_title">Lapelas</string>
 +    <string name="tab_close">Pechar lapela</string>
 +    <string name="tabs_close_all">Pechar todas as lapelas</string>
-+    <string name="tabs_close_all_confirm">Queres pechar as %1$d lapelas?</string>
 +    <string name="tabs_private">Lapela privada</string>
 +    <string name="history_search">Buscar no historial</string>
 +    <string name="tabs_close_others">Pechar outras pestanas</string>
@@ -17795,10 +17749,10 @@ index 793b235..741c358 100644
      <string name="pref_clear_text_traffic_summary_off">O tráfico de texto sen cifrar (como o http) non está permitido</string>
 diff --git a/app/src/main/res/values-gu/onfirelos_strings.xml b/app/src/main/res/values-gu/onfirelos_strings.xml
 new file mode 100644
-index 0000000..fee2d0d
+index 0000000..ea161bd
 --- /dev/null
 +++ b/app/src/main/res/values-gu/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS બ્રાઉઝર</string>
@@ -17806,7 +17760,6 @@ index 0000000..fee2d0d
 +    <string name="location_prompt_block">બ્લૉક કરો</string>
 +    <string name="location_prompt_message">%1$s તમારા સ્થાનનો ઉપયોગ કરવા માગે છે.</string>
 +    <string name="location_prompt_title">સ્થાન શેર કરીએ?</string>
-+    <string name="menu_block_on_site">આ સાઇટ પર જાહેરાતો બ્લૉક કરો</string>
 +    <string name="menu_dark_pages">ઘેરાં પેજ</string>
 +    <string name="pip_pause">થોભાવો</string>
 +    <string name="pip_play">ચલાવો</string>
@@ -17876,7 +17829,6 @@ index 0000000..fee2d0d
 +    <string name="tabs_title">ટૅબ</string>
 +    <string name="tab_close">ટૅબ બંધ કરો</string>
 +    <string name="tabs_close_all">બધી ટૅબ બંધ કરો</string>
-+    <string name="tabs_close_all_confirm">બધી %1$d ટૅબ બંધ કરીએ?</string>
 +    <string name="tabs_private">ખાનગી ટૅબ</string>
 +    <string name="history_search">ઇતિહાસમાં શોધો</string>
 +    <string name="tabs_close_others">અન્ય ટૅબ બંધ કરો</string>
@@ -17891,10 +17843,10 @@ index 0000000..fee2d0d
 +</resources>
 diff --git a/app/src/main/res/values-hi/onfirelos_strings.xml b/app/src/main/res/values-hi/onfirelos_strings.xml
 new file mode 100644
-index 0000000..fa3d998
+index 0000000..21e97ad
 --- /dev/null
 +++ b/app/src/main/res/values-hi/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS ब्राउज़र</string>
@@ -17902,7 +17854,6 @@ index 0000000..fa3d998
 +    <string name="location_prompt_block">ब्लॉक करें</string>
 +    <string name="location_prompt_message">%1$s आपकी जगह की जानकारी का इस्तेमाल करना चाहता है.</string>
 +    <string name="location_prompt_title">जगह की जानकारी शेयर करें?</string>
-+    <string name="menu_block_on_site">इस साइट पर विज्ञापन ब्लॉक करें</string>
 +    <string name="menu_dark_pages">गहरे रंग वाले पेज</string>
 +    <string name="pip_pause">रोकें</string>
 +    <string name="pip_play">चलाएं</string>
@@ -17972,7 +17923,6 @@ index 0000000..fa3d998
 +    <string name="tabs_title">टैब</string>
 +    <string name="tab_close">टैब बंद करें</string>
 +    <string name="tabs_close_all">सभी टैब बंद करें</string>
-+    <string name="tabs_close_all_confirm">सभी %1$d टैब बंद करें?</string>
 +    <string name="tabs_private">निजी टैब</string>
 +    <string name="history_search">इतिहास में खोजें</string>
 +    <string name="tabs_close_others">अन्य टैब बंद करें</string>
@@ -17987,10 +17937,10 @@ index 0000000..fa3d998
 +</resources>
 diff --git a/app/src/main/res/values-hr/onfirelos_strings.xml b/app/src/main/res/values-hr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..177fcea
+index 0000000..4f8c9b1
 --- /dev/null
 +++ b/app/src/main/res/values-hr/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Preglednik ON-FireLOS</string>
@@ -17998,7 +17948,6 @@ index 0000000..177fcea
 +    <string name="location_prompt_block">Blokiraj</string>
 +    <string name="location_prompt_message">%1$s želi upotrijebiti vašu lokaciju.</string>
 +    <string name="location_prompt_title">Želite li dijeliti lokaciju?</string>
-+    <string name="menu_block_on_site">Blokiraj oglase na ovoj web-lokaciji</string>
 +    <string name="menu_dark_pages">Tamne stranice</string>
 +    <string name="pip_pause">Pauza</string>
 +    <string name="pip_play">Reproduciraj</string>
@@ -18068,7 +18017,6 @@ index 0000000..177fcea
 +    <string name="tabs_title">Kartice</string>
 +    <string name="tab_close">Zatvori karticu</string>
 +    <string name="tabs_close_all">Zatvori sve kartice</string>
-+    <string name="tabs_close_all_confirm">Zatvoriti sve kartice (%1$d)?</string>
 +    <string name="tabs_private">Privatna kartica</string>
 +    <string name="history_search">Pretraži povijest</string>
 +    <string name="tabs_close_others">Zatvori ostale kartice</string>
@@ -18083,10 +18031,10 @@ index 0000000..177fcea
 +</resources>
 diff --git a/app/src/main/res/values-hu/onfirelos_strings.xml b/app/src/main/res/values-hu/onfirelos_strings.xml
 new file mode 100644
-index 0000000..9177b8f
+index 0000000..f40bce1
 --- /dev/null
 +++ b/app/src/main/res/values-hu/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS Böngésző</string>
@@ -18094,7 +18042,6 @@ index 0000000..9177b8f
 +    <string name="location_prompt_block">Letiltás</string>
 +    <string name="location_prompt_message">A(z) %1$s szeretné használni az Ön tartózkodási helyét.</string>
 +    <string name="location_prompt_title">Megosztja a helyadatokat?</string>
-+    <string name="menu_block_on_site">Hirdetések letiltása ezen a webhelyen</string>
 +    <string name="menu_dark_pages">Sötét oldalak</string>
 +    <string name="pip_pause">Szünet</string>
 +    <string name="pip_play">Lejátszás</string>
@@ -18164,7 +18111,6 @@ index 0000000..9177b8f
 +    <string name="tabs_title">Lapok</string>
 +    <string name="tab_close">Lap bezárása</string>
 +    <string name="tabs_close_all">Összes lap bezárása</string>
-+    <string name="tabs_close_all_confirm">Bezárja mind a(z) %1$d lapot?</string>
 +    <string name="tabs_private">Privát lap</string>
 +    <string name="history_search">Keresés az előzményekben</string>
 +    <string name="tabs_close_others">Többi lap bezárása</string>
@@ -18192,10 +18138,10 @@ index efd4bef..add2b1a 100644
      <string name="pref_clear_text_traffic_summary_off">Szöveges forgalom (például http) törlése nem engedélyezett</string>
 diff --git a/app/src/main/res/values-hy/onfirelos_strings.xml b/app/src/main/res/values-hy/onfirelos_strings.xml
 new file mode 100644
-index 0000000..f806b56
+index 0000000..1a01ac3
 --- /dev/null
 +++ b/app/src/main/res/values-hy/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS դիտարկիչ</string>
@@ -18203,7 +18149,6 @@ index 0000000..f806b56
 +    <string name="location_prompt_block">Արգելափակել</string>
 +    <string name="location_prompt_message">%1$s կայքը ցանկանում է օգտագործել ձեր տեղադրությունը։</string>
 +    <string name="location_prompt_title">Կիսվե՞լ տեղադրությամբ</string>
-+    <string name="menu_block_on_site">Արգելափակել գովազդն այս կայքում</string>
 +    <string name="menu_dark_pages">Մուգ էջեր</string>
 +    <string name="pip_pause">Դադար</string>
 +    <string name="pip_play">Նվագարկել</string>
@@ -18273,7 +18218,6 @@ index 0000000..f806b56
 +    <string name="tabs_title">Ներդիրներ</string>
 +    <string name="tab_close">Փակել ներդիրը</string>
 +    <string name="tabs_close_all">Փակել բոլոր ներդիրները</string>
-+    <string name="tabs_close_all_confirm">Փակե՞լ բոլոր %1$d ներդիրները</string>
 +    <string name="tabs_private">Գաղտնի ներդիր</string>
 +    <string name="history_search">Որոնել պատմության մեջ</string>
 +    <string name="tabs_close_others">Փակել մյուս ներդիրները</string>
@@ -18288,10 +18232,10 @@ index 0000000..f806b56
 +</resources>
 diff --git a/app/src/main/res/values-in/onfirelos_strings.xml b/app/src/main/res/values-in/onfirelos_strings.xml
 new file mode 100644
-index 0000000..0233439
+index 0000000..9b31f7e
 --- /dev/null
 +++ b/app/src/main/res/values-in/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Browser ON-FireLOS</string>
@@ -18299,7 +18243,6 @@ index 0000000..0233439
 +    <string name="location_prompt_block">Blokir</string>
 +    <string name="location_prompt_message">%1$s ingin menggunakan lokasi Anda.</string>
 +    <string name="location_prompt_title">Bagikan lokasi?</string>
-+    <string name="menu_block_on_site">Blokir iklan di situs ini</string>
 +    <string name="menu_dark_pages">Halaman gelap</string>
 +    <string name="pip_pause">Jeda</string>
 +    <string name="pip_play">Putar</string>
@@ -18369,7 +18312,6 @@ index 0000000..0233439
 +    <string name="tabs_title">Tab</string>
 +    <string name="tab_close">Tutup tab</string>
 +    <string name="tabs_close_all">Tutup semua tab</string>
-+    <string name="tabs_close_all_confirm">Tutup semua %1$d tab?</string>
 +    <string name="tabs_private">Tab pribadi</string>
 +    <string name="history_search">Telusuri histori</string>
 +    <string name="tabs_close_others">Tutup tab lain</string>
@@ -18397,10 +18339,10 @@ index f65ae02..71abe65 100644
      <string name="pref_clear_text_traffic_summary_off">Membersihkan teks lalu lintas (seperti http) tidak diizinkan</string>
 diff --git a/app/src/main/res/values-is/onfirelos_strings.xml b/app/src/main/res/values-is/onfirelos_strings.xml
 new file mode 100644
-index 0000000..ac39675
+index 0000000..950e7b9
 --- /dev/null
 +++ b/app/src/main/res/values-is/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS vafri</string>
@@ -18408,7 +18350,6 @@ index 0000000..ac39675
 +    <string name="location_prompt_block">Útiloka</string>
 +    <string name="location_prompt_message">%1$s vill nota staðsetninguna þína.</string>
 +    <string name="location_prompt_title">Deila staðsetningu?</string>
-+    <string name="menu_block_on_site">Útiloka auglýsingar á þessu vefsvæði</string>
 +    <string name="menu_dark_pages">Dökkar síður</string>
 +    <string name="pip_pause">Hlé</string>
 +    <string name="pip_play">Spila</string>
@@ -18478,7 +18419,6 @@ index 0000000..ac39675
 +    <string name="tabs_title">Flipar</string>
 +    <string name="tab_close">Loka flipa</string>
 +    <string name="tabs_close_all">Loka öllum flipum</string>
-+    <string name="tabs_close_all_confirm">Loka öllum %1$d flipum?</string>
 +    <string name="tabs_private">Einkaflipi</string>
 +    <string name="history_search">Leita í ferli</string>
 +    <string name="tabs_close_others">Loka öðrum flipum</string>
@@ -18493,10 +18433,10 @@ index 0000000..ac39675
 +</resources>
 diff --git a/app/src/main/res/values-it/onfirelos_strings.xml b/app/src/main/res/values-it/onfirelos_strings.xml
 new file mode 100644
-index 0000000..da70d2b
+index 0000000..2de5b91
 --- /dev/null
 +++ b/app/src/main/res/values-it/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Browser ON-FireLOS</string>
@@ -18504,7 +18444,6 @@ index 0000000..da70d2b
 +    <string name="location_prompt_block">Blocca</string>
 +    <string name="location_prompt_message">%1$s vuole usare la tua posizione.</string>
 +    <string name="location_prompt_title">Condividere la posizione?</string>
-+    <string name="menu_block_on_site">Blocca annunci su questo sito</string>
 +    <string name="menu_dark_pages">Pagine scure</string>
 +    <string name="pip_pause">Pausa</string>
 +    <string name="pip_play">Riproduci</string>
@@ -18574,7 +18513,6 @@ index 0000000..da70d2b
 +    <string name="tabs_title">Schede</string>
 +    <string name="tab_close">Chiudi scheda</string>
 +    <string name="tabs_close_all">Chiudi tutte le schede</string>
-+    <string name="tabs_close_all_confirm">Chiudere tutte le %1$d schede?</string>
 +    <string name="tabs_private">Scheda privata</string>
 +    <string name="history_search">Cerca nella cronologia</string>
 +    <string name="tabs_close_others">Chiudi le altre schede</string>
@@ -18602,10 +18540,10 @@ index 2b07cb2..9f016e4 100644
      <string name="pref_clear_text_traffic_summary_off">Solo il traffico criptato (es. https) è consentito</string>
 diff --git a/app/src/main/res/values-iw/onfirelos_strings.xml b/app/src/main/res/values-iw/onfirelos_strings.xml
 new file mode 100644
-index 0000000..c15dcba
+index 0000000..6c15785
 --- /dev/null
 +++ b/app/src/main/res/values-iw/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">דפדפן ON-FireLOS</string>
@@ -18613,7 +18551,6 @@ index 0000000..c15dcba
 +    <string name="location_prompt_block">חסימה</string>
 +    <string name="location_prompt_message">האתר %1$s מבקש להשתמש במיקום שלך.</string>
 +    <string name="location_prompt_title">לשתף את המיקום?</string>
-+    <string name="menu_block_on_site">חסימת מודעות באתר הזה</string>
 +    <string name="menu_dark_pages">דפים כהים</string>
 +    <string name="pip_pause">השהיה</string>
 +    <string name="pip_play">הפעלה</string>
@@ -18683,7 +18620,6 @@ index 0000000..c15dcba
 +    <string name="tabs_title">כרטיסיות</string>
 +    <string name="tab_close">סגירת הכרטיסייה</string>
 +    <string name="tabs_close_all">סגירת כל הכרטיסיות</string>
-+    <string name="tabs_close_all_confirm">לסגור את כל %1$d הכרטיסיות?</string>
 +    <string name="tabs_private">כרטיסייה פרטית</string>
 +    <string name="history_search">חיפוש בהיסטוריה</string>
 +    <string name="tabs_close_others">סגירת כרטיסיות אחרות</string>
@@ -18711,10 +18647,10 @@ index 85708d8..b78d65e 100644
      <string name="pref_clear_text_traffic_summary_off">תעבורת נתונים שקופה (כגון http) אינה מאופשרת</string>
 diff --git a/app/src/main/res/values-ja/onfirelos_strings.xml b/app/src/main/res/values-ja/onfirelos_strings.xml
 new file mode 100644
-index 0000000..0d4a0bd
+index 0000000..c8f72bc
 --- /dev/null
 +++ b/app/src/main/res/values-ja/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS ブラウザ</string>
@@ -18722,7 +18658,6 @@ index 0000000..0d4a0bd
 +    <string name="location_prompt_block">ブロック</string>
 +    <string name="location_prompt_message">%1$s が現在地の使用を求めています。</string>
 +    <string name="location_prompt_title">現在地を共有しますか？</string>
-+    <string name="menu_block_on_site">このサイトの広告をブロック</string>
 +    <string name="menu_dark_pages">ダークページ</string>
 +    <string name="pip_pause">一時停止</string>
 +    <string name="pip_play">再生</string>
@@ -18792,7 +18727,6 @@ index 0000000..0d4a0bd
 +    <string name="tabs_title">タブ</string>
 +    <string name="tab_close">タブを閉じる</string>
 +    <string name="tabs_close_all">すべてのタブを閉じる</string>
-+    <string name="tabs_close_all_confirm">%1$d 個のタブをすべて閉じますか？</string>
 +    <string name="tabs_private">プライベートタブ</string>
 +    <string name="history_search">履歴を検索</string>
 +    <string name="tabs_close_others">他のタブを閉じる</string>
@@ -18820,10 +18754,10 @@ index 3a30bc0..ffe3130 100644
      <string name="pref_clear_text_traffic_summary_off">暗号化されていない通信 (httpなど) は許可されていません</string>
 diff --git a/app/src/main/res/values-ka/onfirelos_strings.xml b/app/src/main/res/values-ka/onfirelos_strings.xml
 new file mode 100644
-index 0000000..e6ddd99
+index 0000000..036c387
 --- /dev/null
 +++ b/app/src/main/res/values-ka/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS ბრაუზერი</string>
@@ -18831,7 +18765,6 @@ index 0000000..e6ddd99
 +    <string name="location_prompt_block">დაბლოკვა</string>
 +    <string name="location_prompt_message">საიტს %1$s სურს თქვენი მდებარეობის გამოყენება.</string>
 +    <string name="location_prompt_title">გსურთ მდებარეობის გაზიარება?</string>
-+    <string name="menu_block_on_site">რეკლამის დაბლოკვა ამ საიტზე</string>
 +    <string name="menu_dark_pages">მუქი გვერდები</string>
 +    <string name="pip_pause">პაუზა</string>
 +    <string name="pip_play">დაკვრა</string>
@@ -18901,7 +18834,6 @@ index 0000000..e6ddd99
 +    <string name="tabs_title">ჩანართები</string>
 +    <string name="tab_close">ჩანართის დახურვა</string>
 +    <string name="tabs_close_all">ყველა ჩანართის დახურვა</string>
-+    <string name="tabs_close_all_confirm">დაიხუროს ყველა %1$d ჩანართი?</string>
 +    <string name="tabs_private">პირადი ჩანართი</string>
 +    <string name="history_search">ისტორიაში ძიება</string>
 +    <string name="tabs_close_others">სხვა ჩანართების დახურვა</string>
@@ -18916,10 +18848,10 @@ index 0000000..e6ddd99
 +</resources>
 diff --git a/app/src/main/res/values-kk/onfirelos_strings.xml b/app/src/main/res/values-kk/onfirelos_strings.xml
 new file mode 100644
-index 0000000..bf17b2c
+index 0000000..c861603
 --- /dev/null
 +++ b/app/src/main/res/values-kk/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS браузері</string>
@@ -18927,7 +18859,6 @@ index 0000000..bf17b2c
 +    <string name="location_prompt_block">Бөгеу</string>
 +    <string name="location_prompt_message">%1$s сіздің орналасқан жеріңізді пайдаланғысы келеді.</string>
 +    <string name="location_prompt_title">Орналасқан жерді бөлісу керек пе?</string>
-+    <string name="menu_block_on_site">Осы сайттағы жарнаманы бөгеу</string>
 +    <string name="menu_dark_pages">Қараңғы беттер</string>
 +    <string name="pip_pause">Кідірту</string>
 +    <string name="pip_play">Ойнату</string>
@@ -18997,7 +18928,6 @@ index 0000000..bf17b2c
 +    <string name="tabs_title">Қойындылар</string>
 +    <string name="tab_close">Қойындыны жабу</string>
 +    <string name="tabs_close_all">Барлық қойындыны жабу</string>
-+    <string name="tabs_close_all_confirm">Барлық %1$d қойынды жабылсын ба?</string>
 +    <string name="tabs_private">Жеке қойынды</string>
 +    <string name="history_search">Тарихтан іздеу</string>
 +    <string name="tabs_close_others">Басқа қойындыларды жабу</string>
@@ -19012,10 +18942,10 @@ index 0000000..bf17b2c
 +</resources>
 diff --git a/app/src/main/res/values-km/onfirelos_strings.xml b/app/src/main/res/values-km/onfirelos_strings.xml
 new file mode 100644
-index 0000000..3185ec6
+index 0000000..13d7e49
 --- /dev/null
 +++ b/app/src/main/res/values-km/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">កម្មវិធីរុករក ON-FireLOS</string>
@@ -19023,7 +18953,6 @@ index 0000000..3185ec6
 +    <string name="location_prompt_block">ទប់ស្កាត់</string>
 +    <string name="location_prompt_message">%1$s ចង់ប្រើទីតាំងរបស់អ្នក។</string>
 +    <string name="location_prompt_title">ចែករំលែកទីតាំង?</string>
-+    <string name="menu_block_on_site">ទប់ស្កាត់ការផ្សាយពាណិជ្ជកម្មនៅលើគេហទំព័រនេះ</string>
 +    <string name="menu_dark_pages">ទំព័រងងឹត</string>
 +    <string name="pip_pause">ផ្អាក</string>
 +    <string name="pip_play">ចាក់</string>
@@ -19093,7 +19022,6 @@ index 0000000..3185ec6
 +    <string name="tabs_title">ផ្ទាំង</string>
 +    <string name="tab_close">បិទផ្ទាំង</string>
 +    <string name="tabs_close_all">បិទផ្ទាំងទាំងអស់</string>
-+    <string name="tabs_close_all_confirm">បិទផ្ទាំងទាំង %1$d ឬ?</string>
 +    <string name="tabs_private">ផ្ទាំងឯកជន</string>
 +    <string name="history_search">ស្វែងរកក្នុងប្រវត្តិ</string>
 +    <string name="tabs_close_others">បិទផ្ទាំងផ្សេងទៀត</string>
@@ -19108,10 +19036,10 @@ index 0000000..3185ec6
 +</resources>
 diff --git a/app/src/main/res/values-kn/onfirelos_strings.xml b/app/src/main/res/values-kn/onfirelos_strings.xml
 new file mode 100644
-index 0000000..8032573
+index 0000000..53a63f1
 --- /dev/null
 +++ b/app/src/main/res/values-kn/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS ಬ್ರೌಸರ್</string>
@@ -19119,7 +19047,6 @@ index 0000000..8032573
 +    <string name="location_prompt_block">ನಿರ್ಬಂಧಿಸಿ</string>
 +    <string name="location_prompt_message">%1$s ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಬಳಸಲು ಬಯಸುತ್ತದೆ.</string>
 +    <string name="location_prompt_title">ಸ್ಥಳವನ್ನು ಹಂಚಿಕೊಳ್ಳಬೇಕೇ?</string>
-+    <string name="menu_block_on_site">ಈ ಸೈಟ್‌ನಲ್ಲಿ ಜಾಹೀರಾತುಗಳನ್ನು ನಿರ್ಬಂಧಿಸಿ</string>
 +    <string name="menu_dark_pages">ಗಾಢ ಪುಟಗಳು</string>
 +    <string name="pip_pause">ವಿರಾಮಗೊಳಿಸಿ</string>
 +    <string name="pip_play">ಪ್ಲೇ ಮಾಡಿ</string>
@@ -19189,7 +19116,6 @@ index 0000000..8032573
 +    <string name="tabs_title">ಟ್ಯಾಬ್‌ಗಳು</string>
 +    <string name="tab_close">ಟ್ಯಾಬ್ ಮುಚ್ಚಿ</string>
 +    <string name="tabs_close_all">ಎಲ್ಲಾ ಟ್ಯಾಬ್‌ಗಳನ್ನು ಮುಚ್ಚಿ</string>
-+    <string name="tabs_close_all_confirm">ಎಲ್ಲಾ %1$d ಟ್ಯಾಬ್‌ಗಳನ್ನು ಮುಚ್ಚಬೇಕೆ?</string>
 +    <string name="tabs_private">ಖಾಸಗಿ ಟ್ಯಾಬ್</string>
 +    <string name="history_search">ಇತಿಹಾಸದಲ್ಲಿ ಹುಡುಕಿ</string>
 +    <string name="tabs_close_others">ಇತರ ಟ್ಯಾಬ್‌ಗಳನ್ನು ಮುಚ್ಚಿ</string>
@@ -19217,10 +19143,10 @@ index b1bd4e5..da1c896 100644
      <string name="pref_clear_text_traffic_summary_off">ಪಾರದರ್ಶಕ ಪಠ್ಯ ಸಂಚಾರ (HTTP ಮಾದರಿ) ಅನಂಗೀಕೃತ</string>
 diff --git a/app/src/main/res/values-ko/onfirelos_strings.xml b/app/src/main/res/values-ko/onfirelos_strings.xml
 new file mode 100644
-index 0000000..9b87b57
+index 0000000..a20cedf
 --- /dev/null
 +++ b/app/src/main/res/values-ko/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS 브라우저</string>
@@ -19228,7 +19154,6 @@ index 0000000..9b87b57
 +    <string name="location_prompt_block">차단</string>
 +    <string name="location_prompt_message">%1$s에서 내 위치를 사용하려고 합니다.</string>
 +    <string name="location_prompt_title">위치를 공유하시겠습니까?</string>
-+    <string name="menu_block_on_site">이 사이트에서 광고 차단</string>
 +    <string name="menu_dark_pages">어두운 페이지</string>
 +    <string name="pip_pause">일시중지</string>
 +    <string name="pip_play">재생</string>
@@ -19298,7 +19223,6 @@ index 0000000..9b87b57
 +    <string name="tabs_title">탭</string>
 +    <string name="tab_close">탭 닫기</string>
 +    <string name="tabs_close_all">모든 탭 닫기</string>
-+    <string name="tabs_close_all_confirm">탭 %1$d개를 모두 닫으시겠습니까?</string>
 +    <string name="tabs_private">비공개 탭</string>
 +    <string name="history_search">방문 기록 검색</string>
 +    <string name="tabs_close_others">다른 탭 닫기</string>
@@ -19326,10 +19250,10 @@ index 3d6a759..0648726 100644
      <string name="pref_clear_text_traffic_summary_off">텍스트 트래픽이 허용되지 않습니다 (http 등)</string>
 diff --git a/app/src/main/res/values-ky/onfirelos_strings.xml b/app/src/main/res/values-ky/onfirelos_strings.xml
 new file mode 100644
-index 0000000..497cfce
+index 0000000..8ee5ab6
 --- /dev/null
 +++ b/app/src/main/res/values-ky/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS серепчиси</string>
@@ -19337,7 +19261,6 @@ index 0000000..497cfce
 +    <string name="location_prompt_block">Бөгөттөө</string>
 +    <string name="location_prompt_message">%1$s жайгашкан жериңизди колдонгусу келет.</string>
 +    <string name="location_prompt_title">Жайгашкан жерди бөлүшөсүзбү?</string>
-+    <string name="menu_block_on_site">Бул сайттагы жарнамаларды бөгөттөө</string>
 +    <string name="menu_dark_pages">Караңгы барактар</string>
 +    <string name="pip_pause">Тындыруу</string>
 +    <string name="pip_play">Ойнотуу</string>
@@ -19407,7 +19330,6 @@ index 0000000..497cfce
 +    <string name="tabs_title">Өтмөктөр</string>
 +    <string name="tab_close">Өтмөктү жабуу</string>
 +    <string name="tabs_close_all">Бардык өтмөктөрдү жабуу</string>
-+    <string name="tabs_close_all_confirm">Бардык %1$d өтмөк жабылсынбы?</string>
 +    <string name="tabs_private">Жеке өтмөк</string>
 +    <string name="history_search">Таржымалдан издөө</string>
 +    <string name="tabs_close_others">Башка өтмөктөрдү жабуу</string>
@@ -19433,10 +19355,10 @@ index 4f3c433..48ba66a 100644
 \ No newline at end of file
 diff --git a/app/src/main/res/values-lo/onfirelos_strings.xml b/app/src/main/res/values-lo/onfirelos_strings.xml
 new file mode 100644
-index 0000000..83f0281
+index 0000000..f52ac38
 --- /dev/null
 +++ b/app/src/main/res/values-lo/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ໂປຣແກຣມທ່ອງເວັບ ON-FireLOS</string>
@@ -19444,7 +19366,6 @@ index 0000000..83f0281
 +    <string name="location_prompt_block">ບລັອກ</string>
 +    <string name="location_prompt_message">%1$s ຕ້ອງການໃຊ້ສະຖານທີ່ຂອງທ່ານ.</string>
 +    <string name="location_prompt_title">ແບ່ງປັນສະຖານທີ່ບໍ?</string>
-+    <string name="menu_block_on_site">ບລັອກໂຄສະນາໃນເວັບໄຊນີ້</string>
 +    <string name="menu_dark_pages">ໜ້າເວັບແບບມືດ</string>
 +    <string name="pip_pause">ຢຸດຊົ່ວຄາວ</string>
 +    <string name="pip_play">ຫຼິ້ນ</string>
@@ -19514,7 +19435,6 @@ index 0000000..83f0281
 +    <string name="tabs_title">ແຖບ</string>
 +    <string name="tab_close">ປິດແຖບ</string>
 +    <string name="tabs_close_all">ປິດທຸກແຖບ</string>
-+    <string name="tabs_close_all_confirm">ປິດທັງໝົດ %1$d ແຖບບໍ?</string>
 +    <string name="tabs_private">ແຖບສ່ວນຕົວ</string>
 +    <string name="history_search">ຊອກຫາໃນປະຫວັດ</string>
 +    <string name="tabs_close_others">ປິດແຖບອື່ນ</string>
@@ -19529,10 +19449,10 @@ index 0000000..83f0281
 +</resources>
 diff --git a/app/src/main/res/values-lt/onfirelos_strings.xml b/app/src/main/res/values-lt/onfirelos_strings.xml
 new file mode 100644
-index 0000000..6388775
+index 0000000..38f4209
 --- /dev/null
 +++ b/app/src/main/res/values-lt/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS naršyklė</string>
@@ -19540,7 +19460,6 @@ index 0000000..6388775
 +    <string name="location_prompt_block">Blokuoti</string>
 +    <string name="location_prompt_message">%1$s nori naudoti jūsų vietovę.</string>
 +    <string name="location_prompt_title">Bendrinti vietovę?</string>
-+    <string name="menu_block_on_site">Blokuoti skelbimus šioje svetainėje</string>
 +    <string name="menu_dark_pages">Tamsūs puslapiai</string>
 +    <string name="pip_pause">Pristabdyti</string>
 +    <string name="pip_play">Leisti</string>
@@ -19610,7 +19529,6 @@ index 0000000..6388775
 +    <string name="tabs_title">Skirtukai</string>
 +    <string name="tab_close">Uždaryti skirtuką</string>
 +    <string name="tabs_close_all">Uždaryti visus skirtukus</string>
-+    <string name="tabs_close_all_confirm">Uždaryti visus skirtukus (%1$d)?</string>
 +    <string name="tabs_private">Privatus skirtukas</string>
 +    <string name="history_search">Ieškoti istorijoje</string>
 +    <string name="tabs_close_others">Uždaryti kitus skirtukus</string>
@@ -19625,10 +19543,10 @@ index 0000000..6388775
 +</resources>
 diff --git a/app/src/main/res/values-lv/onfirelos_strings.xml b/app/src/main/res/values-lv/onfirelos_strings.xml
 new file mode 100644
-index 0000000..a334a33
+index 0000000..400b9e7
 --- /dev/null
 +++ b/app/src/main/res/values-lv/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS pārlūks</string>
@@ -19636,7 +19554,6 @@ index 0000000..a334a33
 +    <string name="location_prompt_block">Bloķēt</string>
 +    <string name="location_prompt_message">%1$s vēlas izmantot jūsu atrašanās vietu.</string>
 +    <string name="location_prompt_title">Vai kopīgot atrašanās vietu?</string>
-+    <string name="menu_block_on_site">Bloķēt reklāmas šajā vietnē</string>
 +    <string name="menu_dark_pages">Tumšas lapas</string>
 +    <string name="pip_pause">Pauzēt</string>
 +    <string name="pip_play">Atskaņot</string>
@@ -19706,7 +19623,6 @@ index 0000000..a334a33
 +    <string name="tabs_title">Cilnes</string>
 +    <string name="tab_close">Aizvērt cilni</string>
 +    <string name="tabs_close_all">Aizvērt visas cilnes</string>
-+    <string name="tabs_close_all_confirm">Vai aizvērt visas cilnes (%1$d)?</string>
 +    <string name="tabs_private">Privāta cilne</string>
 +    <string name="history_search">Meklēt vēsturē</string>
 +    <string name="tabs_close_others">Aizvērt citas cilnes</string>
@@ -19721,10 +19637,10 @@ index 0000000..a334a33
 +</resources>
 diff --git a/app/src/main/res/values-mk/onfirelos_strings.xml b/app/src/main/res/values-mk/onfirelos_strings.xml
 new file mode 100644
-index 0000000..1ddf535
+index 0000000..423aa69
 --- /dev/null
 +++ b/app/src/main/res/values-mk/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Прелистувач ON-FireLOS</string>
@@ -19732,7 +19648,6 @@ index 0000000..1ddf535
 +    <string name="location_prompt_block">Блокирај</string>
 +    <string name="location_prompt_message">%1$s сака да ја користи вашата локација.</string>
 +    <string name="location_prompt_title">Да се сподели локацијата?</string>
-+    <string name="menu_block_on_site">Блокирај реклами на сајтов</string>
 +    <string name="menu_dark_pages">Темни страници</string>
 +    <string name="pip_pause">Пауза</string>
 +    <string name="pip_play">Пушти</string>
@@ -19802,7 +19717,6 @@ index 0000000..1ddf535
 +    <string name="tabs_title">Картички</string>
 +    <string name="tab_close">Затвори ја картичката</string>
 +    <string name="tabs_close_all">Затвори ги сите картички</string>
-+    <string name="tabs_close_all_confirm">Да се затворат ли сите %1$d картички?</string>
 +    <string name="tabs_private">Приватна картичка</string>
 +    <string name="history_search">Пребарај историја</string>
 +    <string name="tabs_close_others">Затвори ги другите картички</string>
@@ -19817,10 +19731,10 @@ index 0000000..1ddf535
 +</resources>
 diff --git a/app/src/main/res/values-ml/onfirelos_strings.xml b/app/src/main/res/values-ml/onfirelos_strings.xml
 new file mode 100644
-index 0000000..0b84204
+index 0000000..2eb80fe
 --- /dev/null
 +++ b/app/src/main/res/values-ml/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS ബ്രൗസർ</string>
@@ -19828,7 +19742,6 @@ index 0000000..0b84204
 +    <string name="location_prompt_block">ബ്ലോക്ക് ചെയ്യുക</string>
 +    <string name="location_prompt_message">%1$s നിങ്ങളുടെ ലൊക്കേഷൻ ഉപയോഗിക്കാൻ ആഗ്രഹിക്കുന്നു.</string>
 +    <string name="location_prompt_title">ലൊക്കേഷൻ പങ്കിടണോ?</string>
-+    <string name="menu_block_on_site">ഈ സൈറ്റിലെ പരസ്യങ്ങൾ ബ്ലോക്ക് ചെയ്യുക</string>
 +    <string name="menu_dark_pages">ഇരുണ്ട പേജുകൾ</string>
 +    <string name="pip_pause">താൽക്കാലികമായി നിർത്തുക</string>
 +    <string name="pip_play">പ്ലേ ചെയ്യുക</string>
@@ -19898,7 +19811,6 @@ index 0000000..0b84204
 +    <string name="tabs_title">ടാബുകൾ</string>
 +    <string name="tab_close">ടാബ് അടയ്ക്കുക</string>
 +    <string name="tabs_close_all">എല്ലാ ടാബുകളും അടയ്ക്കുക</string>
-+    <string name="tabs_close_all_confirm">എല്ലാ %1$d ടാബുകളും അടയ്ക്കണോ?</string>
 +    <string name="tabs_private">സ്വകാര്യ ടാബ്</string>
 +    <string name="history_search">ചരിത്രത്തിൽ തിരയുക</string>
 +    <string name="tabs_close_others">മറ്റ് ടാബുകൾ അടയ്ക്കുക</string>
@@ -19913,10 +19825,10 @@ index 0000000..0b84204
 +</resources>
 diff --git a/app/src/main/res/values-mn/onfirelos_strings.xml b/app/src/main/res/values-mn/onfirelos_strings.xml
 new file mode 100644
-index 0000000..5879721
+index 0000000..6cd85ed
 --- /dev/null
 +++ b/app/src/main/res/values-mn/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS хөтөч</string>
@@ -19924,7 +19836,6 @@ index 0000000..5879721
 +    <string name="location_prompt_block">Блоклох</string>
 +    <string name="location_prompt_message">%1$s таны байршлыг ашиглахыг хүсэж байна.</string>
 +    <string name="location_prompt_title">Байршлыг хуваалцах уу?</string>
-+    <string name="menu_block_on_site">Энэ сайтад зар блоклох</string>
 +    <string name="menu_dark_pages">Бараан хуудас</string>
 +    <string name="pip_pause">Түр зогсоох</string>
 +    <string name="pip_play">Тоглуулах</string>
@@ -19994,7 +19905,6 @@ index 0000000..5879721
 +    <string name="tabs_title">Табууд</string>
 +    <string name="tab_close">Табыг хаах</string>
 +    <string name="tabs_close_all">Бүх табыг хаах</string>
-+    <string name="tabs_close_all_confirm">Бүх %1$d табыг хаах уу?</string>
 +    <string name="tabs_private">Хувийн таб</string>
 +    <string name="history_search">Түүхээс хайх</string>
 +    <string name="tabs_close_others">Бусад табыг хаах</string>
@@ -20009,10 +19919,10 @@ index 0000000..5879721
 +</resources>
 diff --git a/app/src/main/res/values-mr/onfirelos_strings.xml b/app/src/main/res/values-mr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..617e19f
+index 0000000..33a60db
 --- /dev/null
 +++ b/app/src/main/res/values-mr/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS ब्राउझर</string>
@@ -20020,7 +19930,6 @@ index 0000000..617e19f
 +    <string name="location_prompt_block">ब्लॉक करा</string>
 +    <string name="location_prompt_message">%1$s ला तुमचे स्थान वापरायचे आहे.</string>
 +    <string name="location_prompt_title">स्थान शेअर करायचे?</string>
-+    <string name="menu_block_on_site">या साइटवरील जाहिराती ब्लॉक करा</string>
 +    <string name="menu_dark_pages">गडद पेज</string>
 +    <string name="pip_pause">पॉझ करा</string>
 +    <string name="pip_play">प्ले करा</string>
@@ -20090,7 +19999,6 @@ index 0000000..617e19f
 +    <string name="tabs_title">टॅब</string>
 +    <string name="tab_close">टॅब बंद करा</string>
 +    <string name="tabs_close_all">सर्व टॅब बंद करा</string>
-+    <string name="tabs_close_all_confirm">सर्व %1$d टॅब बंद करायचे?</string>
 +    <string name="tabs_private">खाजगी टॅब</string>
 +    <string name="history_search">इतिहासात शोधा</string>
 +    <string name="tabs_close_others">इतर टॅब बंद करा</string>
@@ -20105,10 +20013,10 @@ index 0000000..617e19f
 +</resources>
 diff --git a/app/src/main/res/values-ms/onfirelos_strings.xml b/app/src/main/res/values-ms/onfirelos_strings.xml
 new file mode 100644
-index 0000000..f9ffe21
+index 0000000..2f08ca6
 --- /dev/null
 +++ b/app/src/main/res/values-ms/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Penyemak Imbas ON-FireLOS</string>
@@ -20116,7 +20024,6 @@ index 0000000..f9ffe21
 +    <string name="location_prompt_block">Sekat</string>
 +    <string name="location_prompt_message">%1$s mahu menggunakan lokasi anda.</string>
 +    <string name="location_prompt_title">Kongsi lokasi?</string>
-+    <string name="menu_block_on_site">Sekat iklan di tapak ini</string>
 +    <string name="menu_dark_pages">Halaman gelap</string>
 +    <string name="pip_pause">Jeda</string>
 +    <string name="pip_play">Main</string>
@@ -20186,7 +20093,6 @@ index 0000000..f9ffe21
 +    <string name="tabs_title">Tab</string>
 +    <string name="tab_close">Tutup tab</string>
 +    <string name="tabs_close_all">Tutup semua tab</string>
-+    <string name="tabs_close_all_confirm">Tutup kesemua %1$d tab?</string>
 +    <string name="tabs_private">Tab peribadi</string>
 +    <string name="history_search">Cari sejarah</string>
 +    <string name="tabs_close_others">Tutup tab lain</string>
@@ -20201,10 +20107,10 @@ index 0000000..f9ffe21
 +</resources>
 diff --git a/app/src/main/res/values-my/onfirelos_strings.xml b/app/src/main/res/values-my/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d2eacf1
+index 0000000..8a90de5
 --- /dev/null
 +++ b/app/src/main/res/values-my/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS ဘရောင်ဇာ</string>
@@ -20212,7 +20118,6 @@ index 0000000..d2eacf1
 +    <string name="location_prompt_block">ပိတ်ရန်</string>
 +    <string name="location_prompt_message">%1$s က သင့်တည်နေရာကို သုံးလိုသည်။</string>
 +    <string name="location_prompt_title">တည်နေရာ မျှဝေမလား။</string>
-+    <string name="menu_block_on_site">ဤဝဘ်ဆိုက်ရှိ ကြော်ငြာများကို ပိတ်ရန်</string>
 +    <string name="menu_dark_pages">အမှောင် စာမျက်နှာများ</string>
 +    <string name="pip_pause">ခဏရပ်ရန်</string>
 +    <string name="pip_play">ဖွင့်ရန်</string>
@@ -20282,7 +20187,6 @@ index 0000000..d2eacf1
 +    <string name="tabs_title">တဘ်များ</string>
 +    <string name="tab_close">တဘ်ကို ပိတ်ရန်</string>
 +    <string name="tabs_close_all">တဘ်အားလုံး ပိတ်ရန်</string>
-+    <string name="tabs_close_all_confirm">တဘ် %1$d ခုလုံး ပိတ်မလား။</string>
 +    <string name="tabs_private">သီးသန့်တဘ်</string>
 +    <string name="history_search">မှတ်တမ်းတွင် ရှာရန်</string>
 +    <string name="tabs_close_others">အခြားတဘ်များကို ပိတ်ရန်</string>
@@ -20297,10 +20201,10 @@ index 0000000..d2eacf1
 +</resources>
 diff --git a/app/src/main/res/values-nb/onfirelos_strings.xml b/app/src/main/res/values-nb/onfirelos_strings.xml
 new file mode 100644
-index 0000000..9ccf62e
+index 0000000..28f7d48
 --- /dev/null
 +++ b/app/src/main/res/values-nb/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS Nettleser</string>
@@ -20308,7 +20212,6 @@ index 0000000..9ccf62e
 +    <string name="location_prompt_block">Blokkér</string>
 +    <string name="location_prompt_message">%1$s vil bruke posisjonen din.</string>
 +    <string name="location_prompt_title">Vil du dele posisjonen?</string>
-+    <string name="menu_block_on_site">Blokkér annonser på dette nettstedet</string>
 +    <string name="menu_dark_pages">Mørke sider</string>
 +    <string name="pip_pause">Sett på pause</string>
 +    <string name="pip_play">Spill av</string>
@@ -20378,7 +20281,6 @@ index 0000000..9ccf62e
 +    <string name="tabs_title">Faner</string>
 +    <string name="tab_close">Lukk fanen</string>
 +    <string name="tabs_close_all">Lukk alle faner</string>
-+    <string name="tabs_close_all_confirm">Vil du lukke alle %1$d fanene?</string>
 +    <string name="tabs_private">Privat fane</string>
 +    <string name="history_search">Søk i loggen</string>
 +    <string name="tabs_close_others">Lukk andre faner</string>
@@ -20393,10 +20295,10 @@ index 0000000..9ccf62e
 +</resources>
 diff --git a/app/src/main/res/values-ne/onfirelos_strings.xml b/app/src/main/res/values-ne/onfirelos_strings.xml
 new file mode 100644
-index 0000000..6e9c8cb
+index 0000000..702413a
 --- /dev/null
 +++ b/app/src/main/res/values-ne/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS ब्राउजर</string>
@@ -20404,7 +20306,6 @@ index 0000000..6e9c8cb
 +    <string name="location_prompt_block">रोक लगाउनुहोस्</string>
 +    <string name="location_prompt_message">%1$s तपाईंको स्थान प्रयोग गर्न चाहन्छ।</string>
 +    <string name="location_prompt_title">स्थान सेयर गर्ने हो?</string>
-+    <string name="menu_block_on_site">यो साइटमा विज्ञापनहरूमाथि रोक लगाउनुहोस्</string>
 +    <string name="menu_dark_pages">अँध्यारा पृष्ठहरू</string>
 +    <string name="pip_pause">पज गर्नुहोस्</string>
 +    <string name="pip_play">प्ले गर्नुहोस्</string>
@@ -20474,7 +20375,6 @@ index 0000000..6e9c8cb
 +    <string name="tabs_title">ट्याबहरू</string>
 +    <string name="tab_close">ट्याब बन्द गर्नुहोस्</string>
 +    <string name="tabs_close_all">सबै ट्याब बन्द गर्नुहोस्</string>
-+    <string name="tabs_close_all_confirm">सबै %1$d ट्याब बन्द गर्ने हो?</string>
 +    <string name="tabs_private">निजी ट्याब</string>
 +    <string name="history_search">इतिहासमा खोज्नुहोस्</string>
 +    <string name="tabs_close_others">अन्य ट्याबहरू बन्द गर्नुहोस्</string>
@@ -20489,10 +20389,10 @@ index 0000000..6e9c8cb
 +</resources>
 diff --git a/app/src/main/res/values-nl/onfirelos_strings.xml b/app/src/main/res/values-nl/onfirelos_strings.xml
 new file mode 100644
-index 0000000..da9e740
+index 0000000..b36f585
 --- /dev/null
 +++ b/app/src/main/res/values-nl/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-Fire Browser</string>
@@ -20500,7 +20400,6 @@ index 0000000..da9e740
 +    <string name="location_prompt_block">Blokkeren</string>
 +    <string name="location_prompt_message">%1$s wil je locatie gebruiken.</string>
 +    <string name="location_prompt_title">Locatie delen?</string>
-+    <string name="menu_block_on_site">Advertenties op deze site blokkeren</string>
 +    <string name="menu_dark_pages">Donkere pagina\'s</string>
 +    <string name="pip_pause">Onderbreken</string>
 +    <string name="pip_play">Afspelen</string>
@@ -20570,7 +20469,6 @@ index 0000000..da9e740
 +    <string name="tabs_title">Tabbladen</string>
 +    <string name="tab_close">Tabblad sluiten</string>
 +    <string name="tabs_close_all">Alle tabbladen sluiten</string>
-+    <string name="tabs_close_all_confirm">Alle %1$d tabbladen sluiten?</string>
 +    <string name="tabs_private">Privétabblad</string>
 +    <string name="history_search">Geschiedenis doorzoeken</string>
 +    <string name="tabs_close_others">Andere tabbladen sluiten</string>
@@ -20598,10 +20496,10 @@ index 158b14e..9f4b641 100644
      <string name="pref_clear_text_traffic_summary_off">Gewoon tekst verkeer (zoals http) is niet toegestaan</string>
 diff --git a/app/src/main/res/values-or/onfirelos_strings.xml b/app/src/main/res/values-or/onfirelos_strings.xml
 new file mode 100644
-index 0000000..dac86d7
+index 0000000..29ac030
 --- /dev/null
 +++ b/app/src/main/res/values-or/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS ବ୍ରାଉଜର୍</string>
@@ -20609,7 +20507,6 @@ index 0000000..dac86d7
 +    <string name="location_prompt_block">ବ୍ଲକ୍ କରନ୍ତୁ</string>
 +    <string name="location_prompt_message">%1$s ଆପଣଙ୍କ ଲୋକେସନ୍ ବ୍ୟବହାର କରିବାକୁ ଚାହେଁ।</string>
 +    <string name="location_prompt_title">ଲୋକେସନ୍ ସେୟାର୍ କରିବେ?</string>
-+    <string name="menu_block_on_site">ଏହି ସାଇଟରେ ବିଜ୍ଞାପନଗୁଡ଼ିକୁ ବ୍ଲକ୍ କରନ୍ତୁ</string>
 +    <string name="menu_dark_pages">ଗାଢ଼ ପୃଷ୍ଠା</string>
 +    <string name="pip_pause">ବିରତ କରନ୍ତୁ</string>
 +    <string name="pip_play">ଚଲାନ୍ତୁ</string>
@@ -20679,7 +20576,6 @@ index 0000000..dac86d7
 +    <string name="tabs_title">ଟାବ</string>
 +    <string name="tab_close">ଟାବ ବନ୍ଦ କରନ୍ତୁ</string>
 +    <string name="tabs_close_all">ସମସ୍ତ ଟାବ ବନ୍ଦ କରନ୍ତୁ</string>
-+    <string name="tabs_close_all_confirm">ସମସ୍ତ %1$d ଟାବ ବନ୍ଦ କରିବେ?</string>
 +    <string name="tabs_private">ପ୍ରାଇଭେଟ ଟାବ</string>
 +    <string name="history_search">ଇତିହାସରେ ସନ୍ଧାନ କରନ୍ତୁ</string>
 +    <string name="tabs_close_others">ଅନ୍ୟ ଟାବ୍ ବନ୍ଦ କରନ୍ତୁ</string>
@@ -20694,10 +20590,10 @@ index 0000000..dac86d7
 +</resources>
 diff --git a/app/src/main/res/values-pa/onfirelos_strings.xml b/app/src/main/res/values-pa/onfirelos_strings.xml
 new file mode 100644
-index 0000000..3081d8c
+index 0000000..81d3298
 --- /dev/null
 +++ b/app/src/main/res/values-pa/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS ਬ੍ਰਾਊਜ਼ਰ</string>
@@ -20705,7 +20601,6 @@ index 0000000..3081d8c
 +    <string name="location_prompt_block">ਬਲਾਕ ਕਰੋ</string>
 +    <string name="location_prompt_message">%1$s ਤੁਹਾਡੇ ਟਿਕਾਣੇ ਦੀ ਵਰਤੋਂ ਕਰਨਾ ਚਾਹੁੰਦੀ ਹੈ।</string>
 +    <string name="location_prompt_title">ਕੀ ਟਿਕਾਣਾ ਸਾਂਝਾ ਕਰਨਾ ਹੈ?</string>
-+    <string name="menu_block_on_site">ਇਸ ਸਾਈਟ \'ਤੇ ਵਿਗਿਆਪਨ ਬਲਾਕ ਕਰੋ</string>
 +    <string name="menu_dark_pages">ਗੂੜ੍ਹੇ ਪੰਨੇ</string>
 +    <string name="pip_pause">ਰੋਕੋ</string>
 +    <string name="pip_play">ਚਲਾਓ</string>
@@ -20775,7 +20670,6 @@ index 0000000..3081d8c
 +    <string name="tabs_title">ਟੈਬਾਂ</string>
 +    <string name="tab_close">ਟੈਬ ਬੰਦ ਕਰੋ</string>
 +    <string name="tabs_close_all">ਸਾਰੀਆਂ ਟੈਬਾਂ ਬੰਦ ਕਰੋ</string>
-+    <string name="tabs_close_all_confirm">ਕੀ ਸਾਰੀਆਂ %1$d ਟੈਬਾਂ ਬੰਦ ਕਰਨੀਆਂ ਹਨ?</string>
 +    <string name="tabs_private">ਨਿੱਜੀ ਟੈਬ</string>
 +    <string name="history_search">ਇਤਿਹਾਸ ਵਿੱਚ ਖੋਜੋ</string>
 +    <string name="tabs_close_others">ਹੋਰ ਟੈਬਾਂ ਬੰਦ ਕਰੋ</string>
@@ -20790,10 +20684,10 @@ index 0000000..3081d8c
 +</resources>
 diff --git a/app/src/main/res/values-pl/onfirelos_strings.xml b/app/src/main/res/values-pl/onfirelos_strings.xml
 new file mode 100644
-index 0000000..2d2ec21
+index 0000000..eb1fb9f
 --- /dev/null
 +++ b/app/src/main/res/values-pl/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Przeglądarka ON-FireLOS</string>
@@ -20801,7 +20695,6 @@ index 0000000..2d2ec21
 +    <string name="location_prompt_block">Zablokuj</string>
 +    <string name="location_prompt_message">%1$s chce używać Twojej lokalizacji.</string>
 +    <string name="location_prompt_title">Udostępnić lokalizację?</string>
-+    <string name="menu_block_on_site">Blokuj reklamy na tej stronie</string>
 +    <string name="menu_dark_pages">Ciemne strony</string>
 +    <string name="pip_pause">Wstrzymaj</string>
 +    <string name="pip_play">Odtwórz</string>
@@ -20871,7 +20764,6 @@ index 0000000..2d2ec21
 +    <string name="tabs_title">Karty</string>
 +    <string name="tab_close">Zamknij kartę</string>
 +    <string name="tabs_close_all">Zamknij wszystkie karty</string>
-+    <string name="tabs_close_all_confirm">Zamknąć wszystkie karty (%1$d)?</string>
 +    <string name="tabs_private">Karta prywatna</string>
 +    <string name="history_search">Szukaj w historii</string>
 +    <string name="tabs_close_others">Zamknij pozostałe karty</string>
@@ -20899,10 +20791,10 @@ index c5cb260..9d14722 100644
      <string name="pref_clear_text_traffic_summary_off">Transfer otwartego tekstu (np. http) jest niedozwolony</string>
 diff --git a/app/src/main/res/values-pt-rBR/onfirelos_strings.xml b/app/src/main/res/values-pt-rBR/onfirelos_strings.xml
 new file mode 100644
-index 0000000..ffd1d0a
+index 0000000..1421417
 --- /dev/null
 +++ b/app/src/main/res/values-pt-rBR/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Navegador ON-FireLOS</string>
@@ -20910,7 +20802,6 @@ index 0000000..ffd1d0a
 +    <string name="location_prompt_block">Bloquear</string>
 +    <string name="location_prompt_message">%1$s quer usar sua localização.</string>
 +    <string name="location_prompt_title">Compartilhar localização?</string>
-+    <string name="menu_block_on_site">Bloquear anúncios neste site</string>
 +    <string name="menu_dark_pages">Páginas escuras</string>
 +    <string name="pip_pause">Pausar</string>
 +    <string name="pip_play">Reproduzir</string>
@@ -20980,7 +20871,6 @@ index 0000000..ffd1d0a
 +    <string name="tabs_title">Guias</string>
 +    <string name="tab_close">Fechar guia</string>
 +    <string name="tabs_close_all">Fechar todas as guias</string>
-+    <string name="tabs_close_all_confirm">Fechar todas as %1$d guias?</string>
 +    <string name="tabs_private">Guia privada</string>
 +    <string name="history_search">Pesquisar no histórico</string>
 +    <string name="tabs_close_others">Fechar outras guias</string>
@@ -21008,10 +20898,10 @@ index fa9424a..4ec1df7 100644
      <string name="pref_clear_text_traffic_summary_off">Não é permitido o tráfego de texto simples (como HTTP)</string>
 diff --git a/app/src/main/res/values-pt-rPT/onfirelos_strings.xml b/app/src/main/res/values-pt-rPT/onfirelos_strings.xml
 new file mode 100644
-index 0000000..1b4b9cb
+index 0000000..de12905
 --- /dev/null
 +++ b/app/src/main/res/values-pt-rPT/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Navegador ON-FireLOS</string>
@@ -21019,7 +20909,6 @@ index 0000000..1b4b9cb
 +    <string name="location_prompt_block">Bloquear</string>
 +    <string name="location_prompt_message">%1$s pretende utilizar a sua localização.</string>
 +    <string name="location_prompt_title">Partilhar a localização?</string>
-+    <string name="menu_block_on_site">Bloquear anúncios neste site</string>
 +    <string name="menu_dark_pages">Páginas escuras</string>
 +    <string name="pip_pause">Pausar</string>
 +    <string name="pip_play">Reproduzir</string>
@@ -21089,7 +20978,6 @@ index 0000000..1b4b9cb
 +    <string name="tabs_title">Separadores</string>
 +    <string name="tab_close">Fechar separador</string>
 +    <string name="tabs_close_all">Fechar todos os separadores</string>
-+    <string name="tabs_close_all_confirm">Fechar todos os %1$d separadores?</string>
 +    <string name="tabs_private">Separador privado</string>
 +    <string name="history_search">Pesquisar no histórico</string>
 +    <string name="tabs_close_others">Fechar outros separadores</string>
@@ -21117,10 +21005,10 @@ index 2397119..a2bc720 100644
      <string name="pref_clear_text_traffic_summary_off">Não é permitido o tráfego de texto não criptografado (como http)</string>
 diff --git a/app/src/main/res/values-pt/onfirelos_strings.xml b/app/src/main/res/values-pt/onfirelos_strings.xml
 new file mode 100644
-index 0000000..ffd1d0a
+index 0000000..1421417
 --- /dev/null
 +++ b/app/src/main/res/values-pt/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Navegador ON-FireLOS</string>
@@ -21128,7 +21016,6 @@ index 0000000..ffd1d0a
 +    <string name="location_prompt_block">Bloquear</string>
 +    <string name="location_prompt_message">%1$s quer usar sua localização.</string>
 +    <string name="location_prompt_title">Compartilhar localização?</string>
-+    <string name="menu_block_on_site">Bloquear anúncios neste site</string>
 +    <string name="menu_dark_pages">Páginas escuras</string>
 +    <string name="pip_pause">Pausar</string>
 +    <string name="pip_play">Reproduzir</string>
@@ -21198,7 +21085,6 @@ index 0000000..ffd1d0a
 +    <string name="tabs_title">Guias</string>
 +    <string name="tab_close">Fechar guia</string>
 +    <string name="tabs_close_all">Fechar todas as guias</string>
-+    <string name="tabs_close_all_confirm">Fechar todas as %1$d guias?</string>
 +    <string name="tabs_private">Guia privada</string>
 +    <string name="history_search">Pesquisar no histórico</string>
 +    <string name="tabs_close_others">Fechar outras guias</string>
@@ -21213,10 +21099,10 @@ index 0000000..ffd1d0a
 +</resources>
 diff --git a/app/src/main/res/values-ro/onfirelos_strings.xml b/app/src/main/res/values-ro/onfirelos_strings.xml
 new file mode 100644
-index 0000000..53f8bd2
+index 0000000..60ce117
 --- /dev/null
 +++ b/app/src/main/res/values-ro/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Browser ON-FireLOS</string>
@@ -21224,7 +21110,6 @@ index 0000000..53f8bd2
 +    <string name="location_prompt_block">Blocați</string>
 +    <string name="location_prompt_message">%1$s vrea să vă folosească locația.</string>
 +    <string name="location_prompt_title">Permiteți accesul la locație?</string>
-+    <string name="menu_block_on_site">Blocați anunțurile pe acest site</string>
 +    <string name="menu_dark_pages">Pagini întunecate</string>
 +    <string name="pip_pause">Întrerupeți</string>
 +    <string name="pip_play">Redați</string>
@@ -21294,7 +21179,6 @@ index 0000000..53f8bd2
 +    <string name="tabs_title">File</string>
 +    <string name="tab_close">Închide fila</string>
 +    <string name="tabs_close_all">Închide toate filele</string>
-+    <string name="tabs_close_all_confirm">Închizi toate cele %1$d file?</string>
 +    <string name="tabs_private">Filă privată</string>
 +    <string name="history_search">Caută în istoric</string>
 +    <string name="tabs_close_others">Închide celelalte file</string>
@@ -21322,10 +21206,10 @@ index e2f16b6..09145a6 100644
      <string name="pref_clear_text_traffic_summary_off">Traficul de text curat (cum este http) nu este permis</string>
 diff --git a/app/src/main/res/values-ru/onfirelos_strings.xml b/app/src/main/res/values-ru/onfirelos_strings.xml
 new file mode 100644
-index 0000000..6232e6e
+index 0000000..0853756
 --- /dev/null
 +++ b/app/src/main/res/values-ru/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Браузер ON-FireLOS</string>
@@ -21333,7 +21217,6 @@ index 0000000..6232e6e
 +    <string name="location_prompt_block">Блокировать</string>
 +    <string name="location_prompt_message">%1$s запрашивает доступ к вашему местоположению.</string>
 +    <string name="location_prompt_title">Поделиться местоположением?</string>
-+    <string name="menu_block_on_site">Блокировать рекламу на этом сайте</string>
 +    <string name="menu_dark_pages">Темные страницы</string>
 +    <string name="pip_pause">Пауза</string>
 +    <string name="pip_play">Воспроизвести</string>
@@ -21403,7 +21286,6 @@ index 0000000..6232e6e
 +    <string name="tabs_title">Вкладки</string>
 +    <string name="tab_close">Закрыть вкладку</string>
 +    <string name="tabs_close_all">Закрыть все вкладки</string>
-+    <string name="tabs_close_all_confirm">Закрыть все вкладки (%1$d)?</string>
 +    <string name="tabs_private">Приватная вкладка</string>
 +    <string name="history_search">Поиск в истории</string>
 +    <string name="tabs_close_others">Закрыть другие вкладки</string>
@@ -21431,10 +21313,10 @@ index 136a917..d3bb3b7 100644
      <string name="pref_clear_text_traffic_summary_off">Незащищенный трафик (например, http) не разрешен</string>
 diff --git a/app/src/main/res/values-si/onfirelos_strings.xml b/app/src/main/res/values-si/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d8bcfe2
+index 0000000..69498de
 --- /dev/null
 +++ b/app/src/main/res/values-si/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS බ්‍රවුසරය</string>
@@ -21442,7 +21324,6 @@ index 0000000..d8bcfe2
 +    <string name="location_prompt_block">අවහිර කරන්න</string>
 +    <string name="location_prompt_message">%1$s හට ඔබගේ ස්ථානය භාවිත කිරීමට අවශ්‍යයි.</string>
 +    <string name="location_prompt_title">ස්ථානය බෙදා ගන්නද?</string>
-+    <string name="menu_block_on_site">මෙම අඩවියේ දැන්වීම් අවහිර කරන්න</string>
 +    <string name="menu_dark_pages">අඳුරු පිටු</string>
 +    <string name="pip_pause">විරාම කරන්න</string>
 +    <string name="pip_play">වාදනය කරන්න</string>
@@ -21512,7 +21393,6 @@ index 0000000..d8bcfe2
 +    <string name="tabs_title">පටිති</string>
 +    <string name="tab_close">පටිත්ත වසන්න</string>
 +    <string name="tabs_close_all">සියලු පටිති වසන්න</string>
-+    <string name="tabs_close_all_confirm">පටිති %1$d ම වසන්නද?</string>
 +    <string name="tabs_private">පුද්ගලික පටිත්ත</string>
 +    <string name="history_search">ඉතිහාසය සොයන්න</string>
 +    <string name="tabs_close_others">අනෙක් ටැබ වසන්න</string>
@@ -21527,10 +21407,10 @@ index 0000000..d8bcfe2
 +</resources>
 diff --git a/app/src/main/res/values-sk/onfirelos_strings.xml b/app/src/main/res/values-sk/onfirelos_strings.xml
 new file mode 100644
-index 0000000..4dc29a7
+index 0000000..5ecb8db
 --- /dev/null
 +++ b/app/src/main/res/values-sk/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Prehliadač ON-FireLOS</string>
@@ -21538,7 +21418,6 @@ index 0000000..4dc29a7
 +    <string name="location_prompt_block">Blokovať</string>
 +    <string name="location_prompt_message">%1$s chce použiť vašu polohu.</string>
 +    <string name="location_prompt_title">Zdieľať polohu?</string>
-+    <string name="menu_block_on_site">Blokovať reklamy na tomto webe</string>
 +    <string name="menu_dark_pages">Tmavé stránky</string>
 +    <string name="pip_pause">Pozastaviť</string>
 +    <string name="pip_play">Prehrať</string>
@@ -21608,7 +21487,6 @@ index 0000000..4dc29a7
 +    <string name="tabs_title">Karty</string>
 +    <string name="tab_close">Zavrieť kartu</string>
 +    <string name="tabs_close_all">Zavrieť všetky karty</string>
-+    <string name="tabs_close_all_confirm">Zavrieť všetky karty (%1$d)?</string>
 +    <string name="tabs_private">Súkromná karta</string>
 +    <string name="history_search">Hľadať v histórii</string>
 +    <string name="tabs_close_others">Zavrieť ostatné karty</string>
@@ -21636,10 +21514,10 @@ index 0633064..6c60912 100644
      <string name="pref_clear_text_traffic_summary_off">Nešifrovaná textová prevádzka (napríklad http) nie je povolená</string>
 diff --git a/app/src/main/res/values-sl/onfirelos_strings.xml b/app/src/main/res/values-sl/onfirelos_strings.xml
 new file mode 100644
-index 0000000..74403b8
+index 0000000..d100318
 --- /dev/null
 +++ b/app/src/main/res/values-sl/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Brskalnik ON-FireLOS</string>
@@ -21647,7 +21525,6 @@ index 0000000..74403b8
 +    <string name="location_prompt_block">Blokiraj</string>
 +    <string name="location_prompt_message">%1$s želi uporabiti vašo lokacijo.</string>
 +    <string name="location_prompt_title">Želite deliti lokacijo?</string>
-+    <string name="menu_block_on_site">Blokiraj oglase na tem spletnem mestu</string>
 +    <string name="menu_dark_pages">Temne strani</string>
 +    <string name="pip_pause">Začasno ustavi</string>
 +    <string name="pip_play">Predvajaj</string>
@@ -21717,7 +21594,6 @@ index 0000000..74403b8
 +    <string name="tabs_title">Zavihki</string>
 +    <string name="tab_close">Zapri zavihek</string>
 +    <string name="tabs_close_all">Zapri vse zavihke</string>
-+    <string name="tabs_close_all_confirm">Želite zapreti vse zavihke (%1$d)?</string>
 +    <string name="tabs_private">Zasebni zavihek</string>
 +    <string name="history_search">Iskanje po zgodovini</string>
 +    <string name="tabs_close_others">Zapri druge zavihke</string>
@@ -21745,10 +21621,10 @@ index df4bdbb..877cc6b 100644
      <string name="pref_clear_text_traffic_summary_off">Promet čistega besedila (kot je http) ni dovoljen</string>
 diff --git a/app/src/main/res/values-sq/onfirelos_strings.xml b/app/src/main/res/values-sq/onfirelos_strings.xml
 new file mode 100644
-index 0000000..9e28ac3
+index 0000000..fb9c7ab
 --- /dev/null
 +++ b/app/src/main/res/values-sq/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Shfletuesi ON-FireLOS</string>
@@ -21756,7 +21632,6 @@ index 0000000..9e28ac3
 +    <string name="location_prompt_block">Blloko</string>
 +    <string name="location_prompt_message">%1$s dëshiron të përdorë vendndodhjen tënde.</string>
 +    <string name="location_prompt_title">Të ndahet vendndodhja?</string>
-+    <string name="menu_block_on_site">Blloko reklamat në këtë sajt</string>
 +    <string name="menu_dark_pages">Faqe të errëta</string>
 +    <string name="pip_pause">Pauzë</string>
 +    <string name="pip_play">Luaj</string>
@@ -21826,7 +21701,6 @@ index 0000000..9e28ac3
 +    <string name="tabs_title">Skedat</string>
 +    <string name="tab_close">Mbyll skedën</string>
 +    <string name="tabs_close_all">Mbyll të gjitha skedat</string>
-+    <string name="tabs_close_all_confirm">Të mbyllen të %1$d skedat?</string>
 +    <string name="tabs_private">Skedë private</string>
 +    <string name="history_search">Kërko në historik</string>
 +    <string name="tabs_close_others">Mbyll skedat e tjera</string>
@@ -21854,10 +21728,10 @@ index 7e655c5..03cf193 100644
      <string name="pref_clear_text_traffic_summary_off">Trafiku tekst (siç është http) nuk është i lejuar</string>
 diff --git a/app/src/main/res/values-sr/onfirelos_strings.xml b/app/src/main/res/values-sr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..830a7ac
+index 0000000..1515dac
 --- /dev/null
 +++ b/app/src/main/res/values-sr/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS прегледач</string>
@@ -21865,7 +21739,6 @@ index 0000000..830a7ac
 +    <string name="location_prompt_block">Блокирај</string>
 +    <string name="location_prompt_message">%1$s жели да користи вашу локацију.</string>
 +    <string name="location_prompt_title">Желите да делите локацију?</string>
-+    <string name="menu_block_on_site">Блокирај огласе на овом сајту</string>
 +    <string name="menu_dark_pages">Тамне странице</string>
 +    <string name="pip_pause">Паузирај</string>
 +    <string name="pip_play">Пусти</string>
@@ -21935,7 +21808,6 @@ index 0000000..830a7ac
 +    <string name="tabs_title">Картице</string>
 +    <string name="tab_close">Затвори картицу</string>
 +    <string name="tabs_close_all">Затвори све картице</string>
-+    <string name="tabs_close_all_confirm">Желите ли да затворите све картице (%1$d)?</string>
 +    <string name="tabs_private">Приватна картица</string>
 +    <string name="history_search">Претражи историју</string>
 +    <string name="tabs_close_others">Затвори остале картице</string>
@@ -21963,10 +21835,10 @@ index b582281..03a27f0 100644
      <string name="pref_clear_text_traffic_summary_off">Није дозвољен чист текстуални саобраћај (као што је http)</string>
 diff --git a/app/src/main/res/values-sv/onfirelos_strings.xml b/app/src/main/res/values-sv/onfirelos_strings.xml
 new file mode 100644
-index 0000000..9ab27d0
+index 0000000..f10de73
 --- /dev/null
 +++ b/app/src/main/res/values-sv/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS webbläsare</string>
@@ -21974,7 +21846,6 @@ index 0000000..9ab27d0
 +    <string name="location_prompt_block">Blockera</string>
 +    <string name="location_prompt_message">%1$s vill använda din plats.</string>
 +    <string name="location_prompt_title">Vill du dela din plats?</string>
-+    <string name="menu_block_on_site">Blockera annonser på den här webbplatsen</string>
 +    <string name="menu_dark_pages">Mörka sidor</string>
 +    <string name="pip_pause">Pausa</string>
 +    <string name="pip_play">Spela upp</string>
@@ -22044,7 +21915,6 @@ index 0000000..9ab27d0
 +    <string name="tabs_title">Flikar</string>
 +    <string name="tab_close">Stäng flik</string>
 +    <string name="tabs_close_all">Stäng alla flikar</string>
-+    <string name="tabs_close_all_confirm">Vill du stänga alla %1$d flikar?</string>
 +    <string name="tabs_private">Privat flik</string>
 +    <string name="history_search">Sök i historiken</string>
 +    <string name="tabs_close_others">Stäng andra flikar</string>
@@ -22071,10 +21941,10 @@ index ceb0d24..c1f77fe 100644
      <string name="history_delete_title">Rensa historik</string>
 diff --git a/app/src/main/res/values-sw/onfirelos_strings.xml b/app/src/main/res/values-sw/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d9fa133
+index 0000000..b3261e5
 --- /dev/null
 +++ b/app/src/main/res/values-sw/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Kivinjari cha ON-FireLOS</string>
@@ -22082,7 +21952,6 @@ index 0000000..d9fa133
 +    <string name="location_prompt_block">Zuia</string>
 +    <string name="location_prompt_message">%1$s inataka kutumia mahali ulipo.</string>
 +    <string name="location_prompt_title">Ungependa kushiriki mahali ulipo?</string>
-+    <string name="menu_block_on_site">Zuia matangazo kwenye tovuti hii</string>
 +    <string name="menu_dark_pages">Kurasa zenye rangi nyeusi</string>
 +    <string name="pip_pause">Sitisha</string>
 +    <string name="pip_play">Cheza</string>
@@ -22152,7 +22021,6 @@ index 0000000..d9fa133
 +    <string name="tabs_title">Vichupo</string>
 +    <string name="tab_close">Funga kichupo</string>
 +    <string name="tabs_close_all">Funga vichupo vyote</string>
-+    <string name="tabs_close_all_confirm">Ungependa kufunga vichupo vyote %1$d?</string>
 +    <string name="tabs_private">Kichupo cha faragha</string>
 +    <string name="history_search">Tafuta kwenye historia</string>
 +    <string name="tabs_close_others">Funga vichupo vingine</string>
@@ -22167,10 +22035,10 @@ index 0000000..d9fa133
 +</resources>
 diff --git a/app/src/main/res/values-ta/onfirelos_strings.xml b/app/src/main/res/values-ta/onfirelos_strings.xml
 new file mode 100644
-index 0000000..3d6c88a
+index 0000000..db62cf8
 --- /dev/null
 +++ b/app/src/main/res/values-ta/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS உலாவி</string>
@@ -22178,7 +22046,6 @@ index 0000000..3d6c88a
 +    <string name="location_prompt_block">தடு</string>
 +    <string name="location_prompt_message">%1$s உங்கள் இருப்பிடத்தைப் பயன்படுத்த விரும்புகிறது.</string>
 +    <string name="location_prompt_title">இருப்பிடத்தைப் பகிரவா?</string>
-+    <string name="menu_block_on_site">இந்தத் தளத்தில் விளம்பரங்களைத் தடு</string>
 +    <string name="menu_dark_pages">இருண்ட பக்கங்கள்</string>
 +    <string name="pip_pause">இடைநிறுத்து</string>
 +    <string name="pip_play">இயக்கு</string>
@@ -22248,7 +22115,6 @@ index 0000000..3d6c88a
 +    <string name="tabs_title">தாவல்கள்</string>
 +    <string name="tab_close">தாவலை மூடு</string>
 +    <string name="tabs_close_all">எல்லாத் தாவல்களையும் மூடு</string>
-+    <string name="tabs_close_all_confirm">எல்லா %1$d தாவல்களையும் மூடவா?</string>
 +    <string name="tabs_private">தனிப்பட்ட தாவல்</string>
 +    <string name="history_search">வரலாற்றில் தேடு</string>
 +    <string name="tabs_close_others">பிற தாவல்களை மூடு</string>
@@ -22263,10 +22129,10 @@ index 0000000..3d6c88a
 +</resources>
 diff --git a/app/src/main/res/values-te/onfirelos_strings.xml b/app/src/main/res/values-te/onfirelos_strings.xml
 new file mode 100644
-index 0000000..0d181e3
+index 0000000..13591b3
 --- /dev/null
 +++ b/app/src/main/res/values-te/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS బ్రౌజర్</string>
@@ -22274,7 +22140,6 @@ index 0000000..0d181e3
 +    <string name="location_prompt_block">బ్లాక్ చేయి</string>
 +    <string name="location_prompt_message">%1$s మీ లొకేషన్‌ను ఉపయోగించాలనుకుంటోంది.</string>
 +    <string name="location_prompt_title">లొకేషన్‌ను షేర్ చేయాలా?</string>
-+    <string name="menu_block_on_site">ఈ సైట్‌లో యాడ్‌లను బ్లాక్ చేయి</string>
 +    <string name="menu_dark_pages">ముదురు రంగు పేజీలు</string>
 +    <string name="pip_pause">పాజ్ చేయి</string>
 +    <string name="pip_play">ప్లే చేయి</string>
@@ -22344,7 +22209,6 @@ index 0000000..0d181e3
 +    <string name="tabs_title">ట్యాబ్‌లు</string>
 +    <string name="tab_close">ట్యాబ్‌ను మూసివేయండి</string>
 +    <string name="tabs_close_all">అన్ని ట్యాబ్‌లను మూసివేయండి</string>
-+    <string name="tabs_close_all_confirm">మొత్తం %1$d ట్యాబ్‌లను మూసివేయాలా?</string>
 +    <string name="tabs_private">ప్రైవేట్ ట్యాబ్</string>
 +    <string name="history_search">చరిత్రలో వెతకండి</string>
 +    <string name="tabs_close_others">ఇతర ట్యాబ్‌లను మూసివేయండి</string>
@@ -22359,10 +22223,10 @@ index 0000000..0d181e3
 +</resources>
 diff --git a/app/src/main/res/values-th/onfirelos_strings.xml b/app/src/main/res/values-th/onfirelos_strings.xml
 new file mode 100644
-index 0000000..97dd6ee
+index 0000000..bffa4cb
 --- /dev/null
 +++ b/app/src/main/res/values-th/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">เบราว์เซอร์ ON-FireLOS</string>
@@ -22370,7 +22234,6 @@ index 0000000..97dd6ee
 +    <string name="location_prompt_block">บล็อก</string>
 +    <string name="location_prompt_message">%1$s ต้องการใช้ตำแหน่งของคุณ</string>
 +    <string name="location_prompt_title">แชร์ตำแหน่งไหม</string>
-+    <string name="menu_block_on_site">บล็อกโฆษณาในเว็บไซต์นี้</string>
 +    <string name="menu_dark_pages">หน้าเว็บสีเข้ม</string>
 +    <string name="pip_pause">หยุดชั่วคราว</string>
 +    <string name="pip_play">เล่น</string>
@@ -22440,7 +22303,6 @@ index 0000000..97dd6ee
 +    <string name="tabs_title">แท็บ</string>
 +    <string name="tab_close">ปิดแท็บ</string>
 +    <string name="tabs_close_all">ปิดแท็บทั้งหมด</string>
-+    <string name="tabs_close_all_confirm">ปิดแท็บทั้ง %1$d แท็บไหม</string>
 +    <string name="tabs_private">แท็บส่วนตัว</string>
 +    <string name="history_search">ค้นหาประวัติ</string>
 +    <string name="tabs_close_others">ปิดแท็บอื่นๆ</string>
@@ -22468,10 +22330,10 @@ index 4b43d7e..f63c8b8 100644
      <string name="pref_clear_text_traffic_summary_off">ไม่อนุญาตลบข้อความทราฟฟิก (เช่น http)</string>
 diff --git a/app/src/main/res/values-tl/onfirelos_strings.xml b/app/src/main/res/values-tl/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d751fff
+index 0000000..b18c507
 --- /dev/null
 +++ b/app/src/main/res/values-tl/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-Fire Browser</string>
@@ -22479,7 +22341,6 @@ index 0000000..d751fff
 +    <string name="location_prompt_block">I-block</string>
 +    <string name="location_prompt_message">Gustong gamitin ng %1$s ang iyong lokasyon.</string>
 +    <string name="location_prompt_title">Ibahagi ang lokasyon?</string>
-+    <string name="menu_block_on_site">I-block ang mga ad sa site na ito</string>
 +    <string name="menu_dark_pages">Madidilim na page</string>
 +    <string name="pip_pause">I-pause</string>
 +    <string name="pip_play">I-play</string>
@@ -22549,7 +22410,6 @@ index 0000000..d751fff
 +    <string name="tabs_title">Mga tab</string>
 +    <string name="tab_close">Isara ang tab</string>
 +    <string name="tabs_close_all">Isara ang lahat ng tab</string>
-+    <string name="tabs_close_all_confirm">Isara ang lahat ng %1$d tab?</string>
 +    <string name="tabs_private">Pribadong tab</string>
 +    <string name="history_search">Hanapin sa history</string>
 +    <string name="tabs_close_others">Isara ang ibang tab</string>
@@ -22564,10 +22424,10 @@ index 0000000..d751fff
 +</resources>
 diff --git a/app/src/main/res/values-tr/onfirelos_strings.xml b/app/src/main/res/values-tr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..538e243
+index 0000000..06940ab
 --- /dev/null
 +++ b/app/src/main/res/values-tr/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS Tarayıcı</string>
@@ -22575,7 +22435,6 @@ index 0000000..538e243
 +    <string name="location_prompt_block">Engelle</string>
 +    <string name="location_prompt_message">%1$s konumunuzu kullanmak istiyor.</string>
 +    <string name="location_prompt_title">Konum paylaşılsın mı?</string>
-+    <string name="menu_block_on_site">Bu sitede reklamları engelle</string>
 +    <string name="menu_dark_pages">Koyu sayfalar</string>
 +    <string name="pip_pause">Duraklat</string>
 +    <string name="pip_play">Oynat</string>
@@ -22645,7 +22504,6 @@ index 0000000..538e243
 +    <string name="tabs_title">Sekmeler</string>
 +    <string name="tab_close">Sekmeyi kapat</string>
 +    <string name="tabs_close_all">Tüm sekmeleri kapat</string>
-+    <string name="tabs_close_all_confirm">%1$d sekmenin tümü kapatılsın mı?</string>
 +    <string name="tabs_private">Gizli sekme</string>
 +    <string name="history_search">Geçmişte ara</string>
 +    <string name="tabs_close_others">Diğer sekmeleri kapat</string>
@@ -22673,10 +22531,10 @@ index de85071..be43a2c 100644
      <string name="pref_clear_text_traffic_summary_off">Metin trafiğini temizlemeye (http gibi) izin verilmiyor</string>
 diff --git a/app/src/main/res/values-uk/onfirelos_strings.xml b/app/src/main/res/values-uk/onfirelos_strings.xml
 new file mode 100644
-index 0000000..1da5745
+index 0000000..a4cccaf
 --- /dev/null
 +++ b/app/src/main/res/values-uk/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Браузер ON-FireLOS</string>
@@ -22684,7 +22542,6 @@ index 0000000..1da5745
 +    <string name="location_prompt_block">Блокувати</string>
 +    <string name="location_prompt_message">%1$s хоче використовувати ваше місцезнаходження.</string>
 +    <string name="location_prompt_title">Поділитися місцезнаходженням?</string>
-+    <string name="menu_block_on_site">Блокувати рекламу на цьому сайті</string>
 +    <string name="menu_dark_pages">Темні сторінки</string>
 +    <string name="pip_pause">Призупинити</string>
 +    <string name="pip_play">Відтворити</string>
@@ -22754,7 +22611,6 @@ index 0000000..1da5745
 +    <string name="tabs_title">Вкладки</string>
 +    <string name="tab_close">Закрити вкладку</string>
 +    <string name="tabs_close_all">Закрити всі вкладки</string>
-+    <string name="tabs_close_all_confirm">Закрити всі вкладки (%1$d)?</string>
 +    <string name="tabs_private">Приватна вкладка</string>
 +    <string name="history_search">Пошук в історії</string>
 +    <string name="tabs_close_others">Закрити інші вкладки</string>
@@ -22769,10 +22625,10 @@ index 0000000..1da5745
 +</resources>
 diff --git a/app/src/main/res/values-ur/onfirelos_strings.xml b/app/src/main/res/values-ur/onfirelos_strings.xml
 new file mode 100644
-index 0000000..899cfed
+index 0000000..785edc0
 --- /dev/null
 +++ b/app/src/main/res/values-ur/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS براؤزر</string>
@@ -22780,7 +22636,6 @@ index 0000000..899cfed
 +    <string name="location_prompt_block">مسدود کریں</string>
 +    <string name="location_prompt_message">%1$s آپ کا مقام استعمال کرنا چاہتا ہے۔</string>
 +    <string name="location_prompt_title">مقام کا اشتراک کریں؟</string>
-+    <string name="menu_block_on_site">اس سائٹ پر اشتہارات مسدود کریں</string>
 +    <string name="menu_dark_pages">گہرے صفحات</string>
 +    <string name="pip_pause">موقوف کریں</string>
 +    <string name="pip_play">چلائیں</string>
@@ -22850,7 +22705,6 @@ index 0000000..899cfed
 +    <string name="tabs_title">ٹیبز</string>
 +    <string name="tab_close">ٹیب بند کریں</string>
 +    <string name="tabs_close_all">سبھی ٹیبز بند کریں</string>
-+    <string name="tabs_close_all_confirm">سبھی %1$d ٹیبز بند کریں؟</string>
 +    <string name="tabs_private">نجی ٹیب</string>
 +    <string name="history_search">سرگزشت میں تلاش کریں</string>
 +    <string name="tabs_close_others">دیگر ٹیبز بند کریں</string>
@@ -22865,10 +22719,10 @@ index 0000000..899cfed
 +</resources>
 diff --git a/app/src/main/res/values-uz/onfirelos_strings.xml b/app/src/main/res/values-uz/onfirelos_strings.xml
 new file mode 100644
-index 0000000..0ed6514
+index 0000000..1d4750d
 --- /dev/null
 +++ b/app/src/main/res/values-uz/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS brauzeri</string>
@@ -22876,7 +22730,6 @@ index 0000000..0ed6514
 +    <string name="location_prompt_block">Bloklash</string>
 +    <string name="location_prompt_message">%1$s joylashuvingizdan foydalanmoqchi.</string>
 +    <string name="location_prompt_title">Joylashuv ulashilsinmi?</string>
-+    <string name="menu_block_on_site">Bu saytda reklamalarni bloklash</string>
 +    <string name="menu_dark_pages">Qorong‘i sahifalar</string>
 +    <string name="pip_pause">Pauza</string>
 +    <string name="pip_play">Ijro etish</string>
@@ -22946,7 +22799,6 @@ index 0000000..0ed6514
 +    <string name="tabs_title">Varaqlar</string>
 +    <string name="tab_close">Varaqni yopish</string>
 +    <string name="tabs_close_all">Barcha varaqlarni yopish</string>
-+    <string name="tabs_close_all_confirm">Barcha %1$d ta varaq yopilsinmi?</string>
 +    <string name="tabs_private">Maxfiy varaq</string>
 +    <string name="history_search">Tarixdan qidirish</string>
 +    <string name="tabs_close_others">Boshqa varaqlarni yopish</string>
@@ -22961,10 +22813,10 @@ index 0000000..0ed6514
 +</resources>
 diff --git a/app/src/main/res/values-vi/onfirelos_strings.xml b/app/src/main/res/values-vi/onfirelos_strings.xml
 new file mode 100644
-index 0000000..cf1d0a0
+index 0000000..4850d69
 --- /dev/null
 +++ b/app/src/main/res/values-vi/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Trình duyệt ON-FireLOS</string>
@@ -22972,7 +22824,6 @@ index 0000000..cf1d0a0
 +    <string name="location_prompt_block">Chặn</string>
 +    <string name="location_prompt_message">%1$s muốn sử dụng vị trí của bạn.</string>
 +    <string name="location_prompt_title">Chia sẻ vị trí?</string>
-+    <string name="menu_block_on_site">Chặn quảng cáo trên trang web này</string>
 +    <string name="menu_dark_pages">Trang tối</string>
 +    <string name="pip_pause">Tạm dừng</string>
 +    <string name="pip_play">Phát</string>
@@ -23042,7 +22893,6 @@ index 0000000..cf1d0a0
 +    <string name="tabs_title">Thẻ</string>
 +    <string name="tab_close">Đóng thẻ</string>
 +    <string name="tabs_close_all">Đóng tất cả các thẻ</string>
-+    <string name="tabs_close_all_confirm">Đóng tất cả %1$d thẻ?</string>
 +    <string name="tabs_private">Thẻ riêng tư</string>
 +    <string name="history_search">Tìm trong lịch sử</string>
 +    <string name="tabs_close_others">Đóng các thẻ khác</string>
@@ -23070,10 +22920,10 @@ index 5a2e44d..7c7d4be 100644
      <string name="pref_clear_text_traffic_summary_off">Xóa lưu lượng dữ liệu văn bản (như http) không được cho phép</string>
 diff --git a/app/src/main/res/values-zh-rCN/onfirelos_strings.xml b/app/src/main/res/values-zh-rCN/onfirelos_strings.xml
 new file mode 100644
-index 0000000..dd1d9ce
+index 0000000..5239c52
 --- /dev/null
 +++ b/app/src/main/res/values-zh-rCN/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS 浏览器</string>
@@ -23081,7 +22931,6 @@ index 0000000..dd1d9ce
 +    <string name="location_prompt_block">屏蔽</string>
 +    <string name="location_prompt_message">%1$s 想要使用您的位置信息。</string>
 +    <string name="location_prompt_title">要分享位置信息吗？</string>
-+    <string name="menu_block_on_site">屏蔽此网站上的广告</string>
 +    <string name="menu_dark_pages">深色网页</string>
 +    <string name="pip_pause">暂停</string>
 +    <string name="pip_play">播放</string>
@@ -23151,7 +23000,6 @@ index 0000000..dd1d9ce
 +    <string name="tabs_title">标签页</string>
 +    <string name="tab_close">关闭标签页</string>
 +    <string name="tabs_close_all">关闭所有标签页</string>
-+    <string name="tabs_close_all_confirm">要关闭全部 %1$d 个标签页吗？</string>
 +    <string name="tabs_private">无痕标签页</string>
 +    <string name="history_search">搜索历史记录</string>
 +    <string name="tabs_close_others">关闭其他标签页</string>
@@ -23179,10 +23027,10 @@ index 1d65f3e..9c706a8 100644
      <string name="pref_clear_text_traffic_summary_off">不允许明文流量（如 http）</string>
 diff --git a/app/src/main/res/values-zh-rHK/onfirelos_strings.xml b/app/src/main/res/values-zh-rHK/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d68a825
+index 0000000..9b2d844
 --- /dev/null
 +++ b/app/src/main/res/values-zh-rHK/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS 瀏覽器</string>
@@ -23190,7 +23038,6 @@ index 0000000..d68a825
 +    <string name="location_prompt_block">封鎖</string>
 +    <string name="location_prompt_message">%1$s 想使用你的位置。</string>
 +    <string name="location_prompt_title">要分享位置嗎？</string>
-+    <string name="menu_block_on_site">封鎖此網站上的廣告</string>
 +    <string name="menu_dark_pages">深色網頁</string>
 +    <string name="pip_pause">暫停</string>
 +    <string name="pip_play">播放</string>
@@ -23260,7 +23107,6 @@ index 0000000..d68a825
 +    <string name="tabs_title">分頁</string>
 +    <string name="tab_close">關閉分頁</string>
 +    <string name="tabs_close_all">關閉所有分頁</string>
-+    <string name="tabs_close_all_confirm">要關閉全部 %1$d 個分頁嗎？</string>
 +    <string name="tabs_private">私密分頁</string>
 +    <string name="history_search">搜尋記錄</string>
 +    <string name="tabs_close_others">關閉其他分頁</string>
@@ -23275,10 +23121,10 @@ index 0000000..d68a825
 +</resources>
 diff --git a/app/src/main/res/values-zh-rTW/onfirelos_strings.xml b/app/src/main/res/values-zh-rTW/onfirelos_strings.xml
 new file mode 100644
-index 0000000..0668704
+index 0000000..588806b
 --- /dev/null
 +++ b/app/src/main/res/values-zh-rTW/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">ON-FireLOS 瀏覽器</string>
@@ -23286,7 +23132,6 @@ index 0000000..0668704
 +    <string name="location_prompt_block">封鎖</string>
 +    <string name="location_prompt_message">%1$s 想要使用你的位置資訊。</string>
 +    <string name="location_prompt_title">要分享位置資訊嗎？</string>
-+    <string name="menu_block_on_site">封鎖這個網站上的廣告</string>
 +    <string name="menu_dark_pages">深色網頁</string>
 +    <string name="pip_pause">暫停</string>
 +    <string name="pip_play">播放</string>
@@ -23356,7 +23201,6 @@ index 0000000..0668704
 +    <string name="tabs_title">分頁</string>
 +    <string name="tab_close">關閉分頁</string>
 +    <string name="tabs_close_all">關閉所有分頁</string>
-+    <string name="tabs_close_all_confirm">要關閉全部 %1$d 個分頁嗎？</string>
 +    <string name="tabs_private">私密分頁</string>
 +    <string name="history_search">搜尋歷史記錄</string>
 +    <string name="tabs_close_others">關閉其他分頁</string>
@@ -23384,10 +23228,10 @@ index 7cab257..34e8bb6 100644
      <string name="pref_clear_text_traffic_summary_off">不允許使用明文流量 (例如 http)</string>
 diff --git a/app/src/main/res/values-zu/onfirelos_strings.xml b/app/src/main/res/values-zu/onfirelos_strings.xml
 new file mode 100644
-index 0000000..88f40e0
+index 0000000..50e7a3f
 --- /dev/null
 +++ b/app/src/main/res/values-zu/onfirelos_strings.xml
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,88 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="app_name_full">Isiphequluli se-ON-FireLOS</string>
@@ -23395,7 +23239,6 @@ index 0000000..88f40e0
 +    <string name="location_prompt_block">Vimba</string>
 +    <string name="location_prompt_message">I-%1$s ifuna ukusebenzisa indawo yakho.</string>
 +    <string name="location_prompt_title">Yabelana ngendawo?</string>
-+    <string name="menu_block_on_site">Vimba izikhangiso kule sayithi</string>
 +    <string name="menu_dark_pages">Amakhasi amnyama</string>
 +    <string name="pip_pause">Misa isikhashana</string>
 +    <string name="pip_play">Dlala</string>
@@ -23465,7 +23308,6 @@ index 0000000..88f40e0
 +    <string name="tabs_title">Amathebhu</string>
 +    <string name="tab_close">Vala ithebhu</string>
 +    <string name="tabs_close_all">Vala wonke amathebhu</string>
-+    <string name="tabs_close_all_confirm">Vala wonke amathebhu angu-%1$d?</string>
 +    <string name="tabs_private">Ithebhu eyimfihlo</string>
 +    <string name="history_search">Sesha umlando</string>
 +    <string name="tabs_close_others">Vala amanye amathebhu</string>
@@ -23531,7 +23373,7 @@ index 41077ef..0ef41d0 100644
      </string-array>
  </resources>
 diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
-index 6f30738..4c67e44 100644
+index 6f30738..5df2352 100644
 --- a/app/src/main/res/values/strings.xml
 +++ b/app/src/main/res/values/strings.xml
 @@ -15,6 +15,9 @@
@@ -23555,7 +23397,7 @@ index 6f30738..4c67e44 100644
      <!-- Settings: clear traffic title -->
      <string name="pref_clear_text_traffic_title">Allow unsecure websites</string>
      <!-- Settings: clear traffic summary on -->
-@@ -199,4 +198,98 @@
+@@ -199,4 +198,96 @@
      <string name="ssl_cert_dialog_issued_on">Issued On</string>
      <string name="ssl_cert_dialog_expires_on">Expires On</string>
      <string name="ssl_cert_dialog_dismiss">Dismiss</string>
@@ -23595,7 +23437,6 @@ index 6f30738..4c67e44 100644
 +    <string name="webapp_action_open_browser">Open in browser</string>
 +
 +    <!-- Content blocker (ON-FireLOS) -->
-+    <string name="menu_block_on_site">Block ads on this site</string>
 +    <string name="pref_content_blocker_title">Block ads and trackers</string>
 +    <string name="pref_content_blocker_summary">Pages load faster and use less memory. The list is updated weekly.</string>
 +    <string name="media_prompt_title">Allow access?</string>
@@ -23641,7 +23482,6 @@ index 6f30738..4c67e44 100644
 +    <string name="tabs_title">Tabs</string>
 +    <string name="tab_close">Close tab</string>
 +    <string name="tabs_close_all">Close all tabs</string>
-+    <string name="tabs_close_all_confirm">Close all %1$d tabs?</string>
 +    <string name="tabs_private">Private tab</string>
 +    <string name="history_search">Search history</string>
 +    <string name="tabs_close_others">Close other tabs</string>

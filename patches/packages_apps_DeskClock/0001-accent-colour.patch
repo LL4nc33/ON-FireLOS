@@ -5917,10 +5917,10 @@ index 7f322ad..2bcb308 100644
          }
 diff --git a/src/com/android/alarmclock/GlanceAppWidgetProvider.java b/src/com/android/alarmclock/GlanceAppWidgetProvider.java
 new file mode 100644
-index 0000000..481dde3
+index 0000000..9b19039
 --- /dev/null
 +++ b/src/com/android/alarmclock/GlanceAppWidgetProvider.java
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,273 @@
 +/*
 + * Copyright (C) 2026 The ON-FireLOS Project
 + *
@@ -6009,7 +6009,6 @@ index 0000000..481dde3
 +
 +    // Measures of the layout, in dp (onfirelos_glance_widget.xml).
 +    private static final float CARD_PADDING = 6;
-+    private static final float COLUMN_MARGINS = 16 + 10;
 +    private static final float TILE_MIN = 88;
 +    private static final float TILE_PADDING = 14;
 +    private static final float ICON = 26 + 8;

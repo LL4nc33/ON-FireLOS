@@ -16,19 +16,20 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.net.Uri;
 import android.util.Log;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
+import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -51,7 +52,6 @@ import java.util.regex.Pattern;
  */
 final class WebSearch {
 
-    private static final String TAG = "ONFireAI";
     private static final String AGENT = "Mozilla/5.0 (Linux; Android 9; KFSUWI) AppleWebKit/537.36"
             + " (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36";
     private static final int PAGES = 4;
@@ -177,19 +177,25 @@ final class WebSearch {
 
     /** Results from a SearXNG of one's own (JSON). */
     static List<Hit> searx(String base, String query) throws Exception {
-        String b = base.contains("://") ? base : "https://" + base;
-        while (b.endsWith("/")) {
-            b = b.substring(0, b.length() - 1);
-        }
-        final JSONArray results = new JSONObject(get(b + "/search?format=json&q="
-                + URLEncoder.encode(query, "UTF-8") + "&language="
-                + Locale.getDefault().getLanguage(), 2_000_000)).optJSONArray("results");
+        final JSONArray results = searxResults(base, query, "", a -> get(a, 2_000_000));
         final List<Hit> hits = new ArrayList<>();
         for (int i = 0; results != null && i < results.length() && hits.size() < 10; i++) {
             final JSONObject r = results.getJSONObject(i);
             hits.add(new Hit(r.optString("title"), r.optString("url"), r.optString("content")));
         }
         return hits;
+    }
+
+    /**
+     * The results of a SearXNG (its address as set, the scheme may be left out) for the words,
+     * in the categories given ("" for all), fetched the caller's way; null when it has none.
+     */
+    static JSONArray searxResults(String base, String query, String categories, Net.Fetch fetch)
+            throws IOException, JSONException {
+        return new JSONObject(fetch.get(Net.base(base, "https") + "/search?format=json&q="
+                + URLEncoder.encode(query, "UTF-8")
+                + (categories.isEmpty() ? "" : "&categories=" + categories)
+                + "&language=" + Locale.getDefault().getLanguage())).optJSONArray("results");
     }
 
     /**
@@ -532,25 +538,15 @@ final class WebSearch {
         return h == null ? url : h.startsWith("www.") ? h.substring(4) : h;
     }
 
-    private static String get(String address, int max) throws Exception {
-        final HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(5000);
-        c.setReadTimeout(6000);
-        c.setInstanceFollowRedirects(true);
-        c.setRequestProperty("User-Agent", AGENT);
+    /** A page's first {@code max} bytes or so, as a phone's browser asks for it. */
+    private static String get(String address, int max) throws IOException {
+        final HttpURLConnection c = Net.open(address, 5000, 6000, AGENT);
         c.setRequestProperty("Accept-Language", Locale.getDefault().toLanguageTag() + ",en;q=0.5");
         try {
             if (c.getResponseCode() / 100 != 2) {
-                throw new java.io.IOException("HTTP " + c.getResponseCode());
+                throw new IOException("HTTP " + c.getResponseCode());
             }
-            final InputStream in = c.getInputStream();
-            final ByteArrayOutputStream out = new ByteArrayOutputStream();
-            final byte[] buf = new byte[16384];
-            int n;
-            while ((n = in.read(buf)) > 0 && out.size() < max) {
-                out.write(buf, 0, n);
-            }
-            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+            return Net.readString(c.getInputStream(), max);
         } finally {
             c.disconnect();
         }

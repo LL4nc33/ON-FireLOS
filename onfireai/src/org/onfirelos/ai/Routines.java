@@ -26,7 +26,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.Calendar;
-import java.util.Locale;
 
 /**
  * Routines: a phrase ("good morning") and what to do then, said as one does to a person
@@ -43,25 +42,16 @@ final class Routines {
     }
 
     static JSONArray all(Context context) {
-        try {
-            return new JSONArray(Prefs.get(context).getString(KEY, "[]"));
-        } catch (JSONException e) {
-            return new JSONArray();
-        }
+        return Prefs.jsonArray(context, KEY);
     }
 
     private static void save(Context context, JSONArray routines) {
-        Prefs.get(context).edit().putString(KEY, routines.toString()).apply();
-    }
-
-    private static String plain(String s) {
-        return s == null ? "" : s.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N} ]", " ")
-                .replaceAll("\\s+", " ").trim();
+        Prefs.put(context, KEY, routines);
     }
 
     /** The instruction of the routine that the words say, or null. */
     static String match(Context context, String said) {
-        final String s = plain(said);
+        final String s = Router.plain(said);
         if (s.isEmpty()) {
             return null;
         }
@@ -70,7 +60,7 @@ final class Routines {
             final JSONObject r = routines.optJSONObject(i);
             final JSONArray phrases = r == null ? null : r.optJSONArray("phrases");
             for (int k = 0; phrases != null && k < phrases.length(); k++) {
-                if (s.equals(plain(phrases.optString(k)))) {
+                if (s.equals(Router.plain(phrases.optString(k)))) {
                     return framed(r);
                 }
             }

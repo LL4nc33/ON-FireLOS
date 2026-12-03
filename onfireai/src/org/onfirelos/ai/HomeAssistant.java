@@ -25,7 +25,6 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -112,20 +111,13 @@ final class HomeAssistant {
     }
 
     private static String base(Context context) {
-        String b = Prefs.string(context, Prefs.HA_URL).trim();
-        while (b.endsWith("/")) {
-            b = b.substring(0, b.length() - 1);
-        }
-        return b;
+        return Net.base(Prefs.string(context, Prefs.HA_URL), null);
     }
 
     private static String request(Context context, String method, String path, String body)
             throws IOException {
-        final HttpURLConnection c = (HttpURLConnection) new URL(base(context) + path)
-                .openConnection();
+        final HttpURLConnection c = Net.open(base(context) + path, 5000, 15000, null);
         try {
-            c.setConnectTimeout(5000);
-            c.setReadTimeout(15000);
             c.setRequestMethod(method);
             c.setRequestProperty("Authorization", "Bearer "
                     + Prefs.string(context, Prefs.HA_TOKEN));
@@ -140,7 +132,7 @@ final class HomeAssistant {
             if (code / 100 != 2) {
                 throw new LlmClient.ServerException(String.valueOf(code));
             }
-            return LlmClient.readAll(c.getInputStream());
+            return Net.readAll(c.getInputStream());
         } finally {
             c.disconnect();
         }

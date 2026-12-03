@@ -290,15 +290,19 @@ listening.
 - It listens only while the tablet charges, unless that is turned off, and needs
   about 100MB of memory. Its two listeners cost 39% of one of the four cores - with
   nothing to hear as well, so a quiet gate stands in front of them: they only get
-  the sound while something is 6dB over the room's floor (the quietest moment,
-  following a steady noise such as a fan up by 0.2dB a second) or over 42dB (speech
-  at a normal level from across the room arrives at 43-46dB on this microphone,
-  a quiet room at 30-38). They stay on 1.5s after; reopened, they first hear the
-  half second before, so the start of a word is not lost. With music playing,
-  while ON-FireAI speaks and with a test recording the gate stays open. Measured
-  on my device in a quiet room at night: 0% instead of 39% of a core. Offline,
-  "Alexa" spoken into a recorded room was heard from 0.5s before the gate opened
-  exactly as often as with the whole recording (3 of 4 both ways).
+  the sound while something is 6dB over the room's floor or over 42dB (speech at a
+  normal level from across the room arrives at 43-46dB on this microphone, a quiet
+  room at 20-38). The floor is the low fifth of the last 10s, not their quietest
+  moment: a quiet room swings 3dB either way, and its minimum plus 6dB kept the
+  gate open 99% of the time on 3 room recordings (1.24's version; measured at
+  night it had shown 0%, in the daytime it was open 77%). The microphone's first
+  chunks after a start come 10-15dB too low and are left out of the floor.
+  They stay on 1.5s after; reopened, they first hear the half second before, so
+  the start of a word is not lost. With music playing, while ON-FireAI speaks and
+  with a test recording the gate stays open. Measured on my device in the daytime
+  with someone in the room: open 15% of the time, the wake word's thread at 10% of
+  a core instead of 37-75%. "Alexa" mixed into a recorded room opens the gate at
+  the same chunk as before and is heard as often (3 of 4).
 - It pauses only while ON-FireAI itself listens. Said while ON-FireAI speaks, it
   cuts the answer short and ON-FireAI listens (to the answer of its own question,
   if one is open).

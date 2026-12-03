@@ -1,5 +1,5 @@
 diff --git a/BoardConfig.mk b/BoardConfig.mk
-index 0134616..bed29fd 100644
+index 0134616..592774b 100644
 --- a/BoardConfig.mk
 +++ b/BoardConfig.mk
 @@ -1,4 +1,26 @@
@@ -140,7 +140,7 @@ index 0134616..bed29fd 100644
 +# ON-FireLOS: the bundled apps this ROM reworks carry it in their version
 +# name, after their own number (app-versions.py): "ON-FireLOS 1.01 (20261108)".
 +# ONFIRELOS_VERSION is the release number, counted up per release.
-+ONFIRELOS_VERSION := 1.24
++ONFIRELOS_VERSION := 1.25
 +ONFIRELOS_APP_VERSION := ON-FireLOS $(ONFIRELOS_VERSION) ($(shell date +%Y%m%d))
 diff --git a/bluetooth/libbt-vendor/mtk.c b/bluetooth/libbt-vendor/mtk.c
 index eaf233b..f60137e 100644
@@ -1783,13 +1783,17 @@ literal 0
 HcmV?d00001
 
 diff --git a/device.mk b/device.mk
-index 85bcaab..b9cd145 100644
+index 85bcaab..6c55b27 100644
 --- a/device.mk
 +++ b/device.mk
-@@ -4,6 +4,13 @@ VENDOR := vendor/amazon/suez
+@@ -4,6 +4,17 @@ VENDOR := vendor/amazon/suez
  # Device overlay
  DEVICE_PACKAGE_OVERLAYS += $(DEVICE)/overlay
  
++# Network location (beaconDB, the IP address as the fallback): the tablet has no GPS
++PRODUCT_PACKAGES += \
++    ONFireLocation
++
 +# Accent and dark mode for the prebuilt Google apps (static runtime
 +# resource overlays in rro/, installed to /vendor/overlay)
 +PRODUCT_PACKAGES += \
@@ -1800,7 +1804,7 @@ index 85bcaab..b9cd145 100644
  $(call inherit-product, $(SRC_TARGET_DIR)/product/languages_full.mk)
  
  # Device uses high-density artwork where available
-@@ -104,7 +111,9 @@ PRODUCT_COPY_FILES += \
+@@ -104,7 +115,9 @@ PRODUCT_COPY_FILES += \
      $(DEVICE)/media/media_codecs_performance.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance.xml \
      $(DEVICE)/media/media_codecs_mediatek_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_mediatek_audio.xml \
      $(DEVICE)/media/media_codecs_mediatek_video.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_mediatek_video.xml \
@@ -1811,7 +1815,7 @@ index 85bcaab..b9cd145 100644
      $(DEVICE)/media/mtk_omx_core.cfg:system/etc/mtk_omx_core.cfg
  
  PRODUCT_COPY_FILES += \
-@@ -170,10 +179,75 @@ PRODUCT_COPY_FILES += \
+@@ -170,10 +183,75 @@ PRODUCT_COPY_FILES += \
      $(DEVICE)/seccomp/mediaextractor-seccomp.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/mediaextractor.policy
  
  # call dalvik heap config
@@ -9534,6 +9538,472 @@ index 0000000..ea0ebf6
 + *
 + * This was one of the six defects that kept the camera from working.
 + */
+diff --git a/location/Android.mk b/location/Android.mk
+new file mode 100644
+index 0000000..7c7a832
+--- /dev/null
++++ b/location/Android.mk
+@@ -0,0 +1,22 @@
++# ON-FireLOS: network location provider (beaconDB, IP as the fallback).
++LOCAL_PATH := $(call my-dir)
++include $(CLEAR_VARS)
++LOCAL_PACKAGE_NAME := ONFireLocation
++LOCAL_MODULE_TAGS := optional
++LOCAL_SRC_FILES := $(call all-java-files-under, src)
++LOCAL_RESOURCE_DIR := $(LOCAL_PATH)/res
++LOCAL_JAVA_LIBRARIES := com.android.location.provider
++# Platform key: the framework binds providers signed like com.android.location.fused,
++# and NETWORK_SETTINGS (scan results) is a signature permission.
++LOCAL_CERTIFICATE := platform
++LOCAL_PRIVATE_PLATFORM_APIS := true
++LOCAL_PROGUARD_ENABLED := disabled
++LOCAL_REQUIRED_MODULES := onfirelos-location.xml
++include $(BUILD_PACKAGE)
++
++include $(CLEAR_VARS)
++LOCAL_MODULE := onfirelos-location.xml
++LOCAL_MODULE_CLASS := ETC
++LOCAL_MODULE_PATH := $(TARGET_OUT_ETC)/sysconfig
++LOCAL_SRC_FILES := onfirelos-location.xml
++include $(BUILD_PREBUILT)
+diff --git a/location/AndroidManifest.xml b/location/AndroidManifest.xml
+new file mode 100644
+index 0000000..861f96a
+--- /dev/null
++++ b/location/AndroidManifest.xml
+@@ -0,0 +1,25 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- ON-FireLOS: the network location provider (beaconDB, IP as the fallback). -->
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    package="org.onfirelos.location">
++
++    <uses-permission android:name="android.permission.INTERNET" />
++    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
++    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
++    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
++    <!-- Scan results without being a location app itself (signature: platform key). -->
++    <uses-permission android:name="android.permission.NETWORK_SETTINGS" />
++
++    <application android:label="@string/app_name" android:persistent="false"
++        android:allowBackup="false">
++        <uses-library android:name="com.android.location.provider" />
++        <service android:name=".NetworkLocationService" android:exported="true"
++            android:permission="android.permission.WRITE_SECURE_SETTINGS">
++            <intent-filter>
++                <action android:name="com.android.location.service.v3.NetworkLocationProvider" />
++            </intent-filter>
++            <meta-data android:name="serviceVersion" android:value="1" />
++            <meta-data android:name="serviceIsMultiuser" android:value="false" />
++        </service>
++    </application>
++</manifest>
+diff --git a/location/onfirelos-location.xml b/location/onfirelos-location.xml
+new file mode 100644
+index 0000000..d0b259c
+--- /dev/null
++++ b/location/onfirelos-location.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- ON-FireLOS: the network location provider is never opened by hand, so app standby put
++     it in the "never" bucket and cut its network; positions came only from the cache. -->
++<config>
++    <allow-in-power-save package="org.onfirelos.location" />
++</config>
+diff --git a/location/res/values-de/strings.xml b/location/res/values-de/strings.xml
+new file mode 100644
+index 0000000..8838bf7
+--- /dev/null
++++ b/location/res/values-de/strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="app_name">Netzwerk-Standort</string>
++</resources>
+diff --git a/location/res/values/strings.xml b/location/res/values/strings.xml
+new file mode 100644
+index 0000000..982f03d
+--- /dev/null
++++ b/location/res/values/strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="app_name">Network location</string>
++</resources>
+diff --git a/location/src/org/onfirelos/location/NetworkLocationService.java b/location/src/org/onfirelos/location/NetworkLocationService.java
+new file mode 100644
+index 0000000..5f603ff
+--- /dev/null
++++ b/location/src/org/onfirelos/location/NetworkLocationService.java
+@@ -0,0 +1,369 @@
++/*
++ * Copyright (C) 2026 ON-FireLOS
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.onfirelos.location;
++
++import android.app.Service;
++import android.content.BroadcastReceiver;
++import android.content.Context;
++import android.content.Intent;
++import android.content.IntentFilter;
++import android.location.Criteria;
++import android.location.Location;
++import android.location.LocationManager;
++import android.net.ConnectivityManager;
++import android.net.NetworkInfo;
++import android.net.wifi.ScanResult;
++import android.net.wifi.WifiManager;
++import android.os.Bundle;
++import android.os.Handler;
++import android.os.HandlerThread;
++import android.os.IBinder;
++import android.os.SystemClock;
++import android.os.SystemProperties;
++import android.os.WorkSource;
++import android.util.Log;
++
++import com.android.location.provider.LocationProviderBase;
++import com.android.location.provider.ProviderPropertiesUnbundled;
++import com.android.location.provider.ProviderRequestUnbundled;
++
++import org.json.JSONArray;
++import org.json.JSONException;
++import org.json.JSONObject;
++
++import java.io.ByteArrayOutputStream;
++import java.io.IOException;
++import java.io.InputStream;
++import java.io.OutputStream;
++import java.net.HttpURLConnection;
++import java.net.URL;
++import java.nio.charset.StandardCharsets;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++
++/**
++ * The tablet has no GPS and no SIM: its only way to a position is the Wi-Fi around it.
++ * This is Android's "network" location provider, asked only while an app wants a position:
++ * the Wi-Fi networks in reach go to beaconDB (an open, MLS-compatible database); where
++ * it knows none of them, it answers from the IP address (city level, about 25 km). One
++ * request, nothing stored there (beaconDB's privacy page: queries are not recorded).
++ */
++public class NetworkLocationService extends Service {
++    private static final String TAG = "ONFireLocation";
++    private static final String URL = "https://api.beacondb.net/v1/geolocate";
++    /** No app gets fresher positions than this: a tablet does not move fast. */
++    private static final long MIN_INTERVAL = 60 * 1000;
++    /** The same networks in reach: the last answer still holds this long. */
++    private static final long SAME_PLACE = 10 * 60 * 1000;
++    /** Scan results older than this are refreshed first, waited for at most SCAN_WAIT. */
++    private static final long SCAN_AGE = 60 * 1000;
++    private static final long SCAN_WAIT = 8000;
++    /** The strongest networks sent; Ichnaea needs at least 2 to use any of them. */
++    private static final int MAX_APS = 15;
++    /** Without an answer (no network yet, at boot): again after 30 s, doubling, until the
++     *  app's own interval; the system's daily request would otherwise wait a day. */
++    private static final long RETRY_FIRST = 30 * 1000;
++
++    private HandlerThread mThread;
++    private Handler mHandler;
++    private Provider mProvider;
++
++    @Override
++    public void onCreate() {
++        mThread = new HandlerThread(TAG);
++        mThread.start();
++        mHandler = new Handler(mThread.getLooper());
++        mProvider = new Provider();
++    }
++
++    @Override
++    public IBinder onBind(Intent intent) {
++        return mProvider.getBinder();
++    }
++
++    @Override
++    public void onDestroy() {
++        mHandler.removeCallbacksAndMessages(null);
++        mThread.quitSafely();
++    }
++
++    private final class Provider extends LocationProviderBase {
++        private boolean mEnabled;
++        private long mInterval = -1;   // -1: nobody asks
++        private Location mLast;
++        private String mLastKey = "";
++        private long mLastAt;
++        private long mRetry = RETRY_FIRST;
++
++        Provider() {
++            super(TAG, ProviderPropertiesUnbundled.create(true, false, false, false, false,
++                    false, false, Criteria.POWER_LOW, Criteria.ACCURACY_COARSE));
++        }
++
++        @Override
++        public void onEnable() {
++            mHandler.post(() -> {
++                mEnabled = true;
++                schedule();
++            });
++        }
++
++        @Override
++        public void onDisable() {
++            mHandler.post(() -> {
++                mEnabled = false;
++                mHandler.removeCallbacks(mLocate);
++            });
++        }
++
++        @Override
++        public void onSetRequest(ProviderRequestUnbundled request, WorkSource source) {
++            final long interval = request.getReportLocation()
++                    ? Math.max(request.getInterval(), MIN_INTERVAL) : -1;
++            // A new interval takes effect at once: a shorter one must not wait out the
++            // longer one before (the system asks once a day; an app then every minute).
++            // Run at once, the same networks only repeat the last answer.
++            mHandler.post(() -> {
++                if (interval != mInterval) {
++                    mInterval = interval;
++                    schedule();
++                }
++            });
++        }
++
++        @Override
++        public int onGetStatus(Bundle extras) {
++            return android.location.LocationProvider.AVAILABLE;
++        }
++
++        @Override
++        public long onGetStatusUpdateTime() {
++            return 0;
++        }
++
++        /** At once when asked for the first time, then every interval while asked. */
++        private void schedule() {
++            mHandler.removeCallbacks(mLocate);
++            if (mEnabled && mInterval >= 0) {
++                mHandler.post(mLocate);
++            }
++        }
++
++        private final Runnable mLocate = new Runnable() {
++            @Override
++            public void run() {
++                if (!mEnabled || mInterval < 0) {
++                    return;
++                }
++                if (locate()) {
++                    mRetry = RETRY_FIRST;
++                    mHandler.postDelayed(this, mInterval);
++                } else {
++                    mHandler.postDelayed(this, Math.min(mRetry, mInterval));
++                    mRetry = Math.min(mRetry * 2, 30 * 60 * 1000);
++                }
++            }
++        };
++
++        /** True when a position went out. */
++        private boolean locate() {
++            final List<ScanResult> aps = networks();
++            final String key = key(aps);
++            final long now = SystemClock.elapsedRealtime();
++            if (mLast != null && key.equals(mLastKey) && now - mLastAt < SAME_PLACE) {
++                report(new Location(mLast));
++                return true;
++            }
++            if (!online()) {
++                Log.i(TAG, "offline, trying again later");
++                return false;
++            }
++            final Location found = ask(aps);
++            if (found != null) {
++                mLast = found;
++                mLastKey = key;
++                mLastAt = now;
++                report(new Location(found));
++                return true;
++            }
++            return false;
++        }
++
++        private void report(Location l) {
++            l.setTime(System.currentTimeMillis());
++            l.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
++            reportLocation(l);
++        }
++    }
++
++    /** The networks in reach, strongest first, without hidden ones and _nomap opt-outs. */
++    private List<ScanResult> networks() {
++        final WifiManager wifi = getSystemService(WifiManager.class);
++        if (wifi == null || !(wifi.isWifiEnabled() || wifi.isScanAlwaysAvailable())) {
++            return Collections.emptyList();
++        }
++        List<ScanResult> results = wifi.getScanResults();
++        final long newest = newest(results);
++        if (SystemClock.elapsedRealtime() - newest > SCAN_AGE) {
++            results = scan(wifi, results);
++        }
++        final List<ScanResult> aps = new ArrayList<>();
++        for (ScanResult r : results) {
++            if (r.SSID == null || r.SSID.isEmpty() || r.SSID.endsWith("_nomap")) {
++                continue;
++            }
++            aps.add(r);
++        }
++        aps.sort((a, b) -> Integer.compare(b.level, a.level));
++        return aps.size() > MAX_APS ? aps.subList(0, MAX_APS) : aps;
++    }
++
++    private static long newest(List<ScanResult> results) {
++        long newest = 0;
++        for (ScanResult r : results) {
++            newest = Math.max(newest, r.timestamp / 1000);   // microseconds since boot
++        }
++        return newest;
++    }
++
++    /** A fresh scan, waited for on this thread; the old results if none comes. */
++    private List<ScanResult> scan(WifiManager wifi, List<ScanResult> old) {
++        final Object done = new Object();
++        final boolean[] got = { false };
++        final BroadcastReceiver receiver = new BroadcastReceiver() {
++            @Override
++            public void onReceive(Context c, Intent i) {
++                synchronized (done) {
++                    got[0] = true;
++                    done.notifyAll();
++                }
++            }
++        };
++        registerReceiver(receiver, new IntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION),
++                null, new Handler(android.os.Looper.getMainLooper()));
++        try {
++            if (wifi.startScan()) {
++                synchronized (done) {
++                    final long until = SystemClock.elapsedRealtime() + SCAN_WAIT;
++                    long left;
++                    while (!got[0] && (left = until - SystemClock.elapsedRealtime()) > 0) {
++                        done.wait(left);
++                    }
++                }
++            }
++        } catch (InterruptedException e) {
++            Thread.currentThread().interrupt();
++        } finally {
++            unregisterReceiver(receiver);
++        }
++        final List<ScanResult> fresh = wifi.getScanResults();
++        return fresh.isEmpty() ? old : fresh;
++    }
++
++    /** The set of networks, to see whether the tablet is still where it was. */
++    private static String key(List<ScanResult> aps) {
++        final List<String> ids = new ArrayList<>();
++        for (int i = 0; i < aps.size() && i < 5; i++) {
++            ids.add(aps.get(i).BSSID);
++        }
++        Collections.sort(ids);
++        return String.join(",", ids);
++    }
++
++    private boolean online() {
++        final ConnectivityManager cm = getSystemService(ConnectivityManager.class);
++        final NetworkInfo info = cm == null ? null : cm.getActiveNetworkInfo();
++        return info != null && info.isConnected();
++    }
++
++    /** One request: the networks, and the IP address as the fallback. */
++    private Location ask(List<ScanResult> aps) {
++        HttpURLConnection c = null;
++        try {
++            final JSONArray list = new JSONArray();
++            if (aps.size() >= 2) {
++                final long now = SystemClock.elapsedRealtime();
++                for (ScanResult r : aps) {
++                    list.put(new JSONObject()
++                            .put("macAddress", r.BSSID)
++                            .put("signalStrength", r.level)
++                            .put("frequency", r.frequency)
++                            .put("age", Math.max(0, now - r.timestamp / 1000)));
++                }
++            }
++            final byte[] body = new JSONObject()
++                    .put("considerIp", true)
++                    .put("wifiAccessPoints", list)
++                    .toString().getBytes(StandardCharsets.UTF_8);
++            c = (HttpURLConnection) new URL(URL).openConnection();
++            c.setConnectTimeout(10000);
++            c.setReadTimeout(10000);
++            c.setDoOutput(true);
++            c.setRequestMethod("POST");
++            c.setRequestProperty("Content-Type", "application/json");
++            c.setRequestProperty("User-Agent", "ON-FireLOS/"
++                    + SystemProperties.get("ro.onfirelos.version", "16.0"));
++            try (OutputStream out = c.getOutputStream()) {
++                out.write(body);
++            }
++            final int code = c.getResponseCode();
++            if (code != 200) {
++                // 404: neither the networks nor the address are known. Not an error.
++                if (code != 404) {
++                    Log.w(TAG, "beaconDB answered " + code);
++                }
++                return null;
++            }
++            final JSONObject answer = new JSONObject(read(c.getInputStream()));
++            final JSONObject at = answer.getJSONObject("location");
++            final Location l = new Location(LocationManager.NETWORK_PROVIDER);
++            l.setLatitude(at.getDouble("lat"));
++            l.setLongitude(at.getDouble("lng"));
++            l.setAccuracy((float) answer.optDouble("accuracy", 25000));
++            final Bundle extras = new Bundle();
++            // "ipf" when it came from the address; apps can tell a city from a room.
++            extras.putString("fallback", answer.optString("fallback", ""));
++            extras.putInt("networks", list.length());
++            l.setExtras(extras);
++            if (Log.isLoggable(TAG, Log.DEBUG)) {
++                Log.d(TAG, list.length() + " networks, accuracy " + l.getAccuracy()
++                        + (answer.has("fallback") ? " (" + answer.optString("fallback") + ")" : ""));
++            }
++            return l;
++        } catch (IOException | JSONException e) {
++            Log.w(TAG, "no position: " + e.getMessage());
++            return null;
++        } finally {
++            if (c != null) {
++                c.disconnect();
++            }
++        }
++    }
++
++    private static String read(InputStream in) throws IOException {
++        try (InputStream i = in) {
++            final ByteArrayOutputStream out = new ByteArrayOutputStream();
++            final byte[] buf = new byte[4096];
++            int n;
++            while ((n = i.read(buf)) > 0 && out.size() < 65536) {
++                out.write(buf, 0, n);
++            }
++            return new String(out.toByteArray(), StandardCharsets.UTF_8);
++        }
++    }
++}
 diff --git a/media/media_codecs_mediatek_video.xml b/media/media_codecs_mediatek_video.xml
 index 9cc3a6f..204bb57 100644
 --- a/media/media_codecs_mediatek_video.xml

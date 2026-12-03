@@ -22,12 +22,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.IOException;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.nio.charset.StandardCharsets;
 
 /**
  * Meaning instead of words for the memory: with an embeddings server set (any OpenAI-compatible
@@ -57,25 +54,17 @@ final class Embeddings {
             return null;
         }
         try {
-            final HttpURLConnection c = (HttpURLConnection) new URL(LlmClient.endpoint(
-                    Prefs.string(context, Prefs.EMBED_URL), "/embeddings")).openConnection();
+            final HttpURLConnection c = Net.open(LlmClient.endpoint(
+                    Prefs.string(context, Prefs.EMBED_URL), "/embeddings"), 4000, 10000, null);
             try {
-                c.setConnectTimeout(4000);
-                c.setReadTimeout(10000);
-                c.setDoOutput(true);
-                c.setRequestMethod("POST");
-                c.setRequestProperty("Content-Type", "application/json");
                 final String model = Prefs.string(context, Prefs.EMBED_MODEL);
                 final JSONObject body = new JSONObject().put("input", text)
                         .put("model", model.isEmpty() ? "default" : model);
-                try (OutputStream out = c.getOutputStream()) {
-                    out.write(body.toString().getBytes(StandardCharsets.UTF_8));
-                }
-                if (c.getResponseCode() != 200) {
-                    sDownUntil = System.currentTimeMillis() + 2 * 60 * 1000;
+                if (Net.postJson(c, body.toString(), null) != 200) {
+                    sDownUntil = System.currentTimeMillis() + Mcp.RETRY;
                     return null;
                 }
-                final JSONArray v = new JSONObject(LlmClient.readAll(c.getInputStream()))
+                final JSONArray v = new JSONObject(Net.readAll(c.getInputStream()))
                         .getJSONArray("data").getJSONObject(0).getJSONArray("embedding");
                 final float[] out = new float[v.length()];
                 for (int i = 0; i < out.length; i++) {
@@ -86,7 +75,7 @@ final class Embeddings {
                 c.disconnect();
             }
         } catch (IOException | org.json.JSONException e) {
-            sDownUntil = System.currentTimeMillis() + 2 * 60 * 1000;
+            sDownUntil = System.currentTimeMillis() + Mcp.RETRY;
             return null;
         }
     }

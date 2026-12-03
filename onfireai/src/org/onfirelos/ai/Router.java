@@ -23,7 +23,6 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -183,15 +182,13 @@ final class Router {
 
     /** Whether the user spoke English (the answer then is English too). */
     static boolean english(String question) {
-        int en = 0;
-        int de = 0;
-        for (Matcher m = ENGLISH.matcher(question); m.find(); ) {
-            en++;
-        }
-        for (Matcher m = GERMAN.matcher(question); m.find(); ) {
-            de++;
-        }
-        return en > de;
+        return Spoken.count(ENGLISH, question) > Spoken.count(GERMAN, question);
+    }
+
+    /** Lower case, words only, single spaces: "Guten Morgen!" as "guten morgen". */
+    static String plain(String s) {
+        return s == null ? "" : s.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N} ]", " ")
+                .replaceAll("\\s+", " ").trim();
     }
 
     private static final Pattern LIST_READ = Pattern.compile("(was steht|was ist auf|zeig|lies"

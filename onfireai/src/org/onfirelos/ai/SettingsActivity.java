@@ -191,7 +191,7 @@ public class SettingsActivity extends Activity {
         mWakeWord = mPage.row(getString(R.string.pref_wake_word), "", true, v -> pickWakeWord());
         mPage.toggle(getString(R.string.pref_wake_charging),
                 getString(R.string.pref_wake_charging_summary),
-                Prefs.get(this).getBoolean(Prefs.WAKE_CHARGING_ONLY, true), (b, on) -> {
+                Prefs.flag(this, Prefs.WAKE_CHARGING_ONLY), (b, on) -> {
                     Prefs.put(this, Prefs.WAKE_CHARGING_ONLY, on);
                 });
 
@@ -201,7 +201,7 @@ public class SettingsActivity extends Activity {
 
         mPage.section(R.string.section_screen);
         mPage.toggle(getString(R.string.pref_screen), getString(R.string.pref_screen_summary),
-                Prefs.get(this).getBoolean(Prefs.SCREEN, false) && ScreenAgent.enabled(this),
+                Prefs.flag(this, Prefs.SCREEN, false) && ScreenAgent.enabled(this),
                 (b, on) -> {
                     Prefs.put(this, Prefs.SCREEN, on);
                     ScreenAgent.setEnabled(this, on);
@@ -210,7 +210,7 @@ public class SettingsActivity extends Activity {
                 v -> pickBlocked());
         mPage.toggle(getString(R.string.pref_notifications),
                 getString(R.string.pref_notifications_summary),
-                Prefs.get(this).getBoolean(Prefs.NOTIFICATIONS, false)
+                Prefs.flag(this, Prefs.NOTIFICATIONS, false)
                         && NotificationWatcher.enabled(this),
                 (b, on) -> {
                     Prefs.put(this, Prefs.NOTIFICATIONS, on);
@@ -378,8 +378,7 @@ public class SettingsActivity extends Activity {
     private void checkStatus() {
         final int check = ++mCheck;
         final String wake = WakeWord.wanted(this) && WakeWord.available()
-                ? getString(R.string.status_wake, Prefs.get(this).getString(Prefs.WAKE_WORD,
-                        WakeWord.PRESETS[0][0]))
+                ? getString(R.string.status_wake, WakeWord.word(this))
                 : getString(R.string.status_no_wake);
         final boolean configured = Prefs.configured(this);
         // Not set up: the card offers the guided start instead of trying.
@@ -449,8 +448,7 @@ public class SettingsActivity extends Activity {
         if (!HomeAssistant.configured(this)) {
             Page.setSummary(mHaTest, getString(R.string.ha_not_set));
         }
-        final boolean eleven = "elevenlabs".equals(Prefs.get(this).getString(Prefs.TTS_PROVIDER,
-                "openai"));
+        final boolean eleven = Prefs.elevenLabs(this);
         Page.setSummary(mVoiceProvider, getString(eleven ? R.string.voice_elevenlabs
                 : R.string.voice_openai));
         mVoiceUrl.setVisibility(eleven ? android.view.View.GONE : android.view.View.VISIBLE);
@@ -467,7 +465,7 @@ public class SettingsActivity extends Activity {
         Page.setSummary(mVoiceModel, voiceModel.isEmpty()
                 ? getString(R.string.voice_model_default) : voiceModel);
         Page.setQuietly(mVoiceSystem, isSystemVoice(this));
-        final String mode = Prefs.get(this).getString(Prefs.STT_MODE, "auto");
+        final String mode = Prefs.sttMode(this);
         Page.setSummary(mStt, getString("server".equals(mode) ? R.string.stt_server
                 : "google".equals(mode) ? R.string.stt_google
                 : "tablet".equals(mode) ? R.string.stt_tablet
@@ -478,8 +476,7 @@ public class SettingsActivity extends Activity {
         final String sttModel = Prefs.string(this, Prefs.STT_MODEL);
         Page.setSummary(mSttModel, sttModel.isEmpty() ? getString(R.string.stt_model_default)
                 : sttModel);
-        Page.setSummary(mWakeWord, Prefs.get(this).getString(Prefs.WAKE_WORD,
-                WakeWord.PRESETS[0][0]));
+        Page.setSummary(mWakeWord, WakeWord.word(this));
         final String embed = Prefs.string(this, Prefs.EMBED_URL);
         Page.setSummary(mEmbed, embed.isEmpty() ? getString(R.string.pref_embed_empty) : embed);
         final int blocked = Tools.blocked(this).size();
@@ -641,7 +638,7 @@ public class SettingsActivity extends Activity {
                         getString(R.string.stt_server), getString(R.string.stt_google) }
                 : new String[] { getString(R.string.stt_auto), getString(R.string.stt_google),
                         getString(R.string.stt_server) };
-        final String current = Prefs.get(this).getString(Prefs.STT_MODE, "auto");
+        final String current = Prefs.sttMode(this);
         int checked = 0;
         for (int i = 0; i < modes.length; i++) {
             if (modes[i].equals(current)) {
@@ -687,8 +684,7 @@ public class SettingsActivity extends Activity {
         final String[] ids = { "openai", "elevenlabs" };
         final String[] names = { getString(R.string.voice_openai),
                 getString(R.string.voice_elevenlabs) };
-        final int checked = "elevenlabs".equals(Prefs.get(this).getString(Prefs.TTS_PROVIDER,
-                "openai")) ? 1 : 0;
+        final int checked = Prefs.elevenLabs(this) ? 1 : 0;
         new AlertDialog.Builder(this)
                 .setTitle(R.string.pref_voice_provider)
                 .setSingleChoiceItems(names, checked, (d, which) -> {

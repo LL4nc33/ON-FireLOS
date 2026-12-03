@@ -181,14 +181,17 @@ final class Clock {
         return s.toString();
     }
 
-    /** 125000 ms as "2:05", an hour and more as "1:02:05"; a timer that rang is below 0. */
+    /** As {@link #mmss}, but a timer that rang is below 0: "-0:12 (ringing)". */
     private static String clock(long ms) {
-        final boolean over = ms < 0;
-        final long s = Math.abs(ms) / 1000;
-        final String t = s >= 3600
+        return ms < 0 ? "-" + mmss(Math.abs(ms)) + " (ringing)" : mmss(ms);
+    }
+
+    /** 125000 ms as "2:05", an hour and more as "1:02:05"; below 0 as "0:00". */
+    static String mmss(long ms) {
+        final long s = Math.max(0, ms) / 1000;
+        return s >= 3600
                 ? String.format(Locale.ROOT, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
                 : String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60);
-        return over ? "-" + t + " (ringing)" : t;
     }
 
     // ---------------------------------------------------------------- alarms

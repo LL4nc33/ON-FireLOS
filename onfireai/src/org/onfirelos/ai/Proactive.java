@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.Manifest;
 import android.app.AlarmManager;
 import android.app.NotificationManager;
@@ -51,7 +53,6 @@ import java.util.Set;
  */
 final class Proactive {
 
-    private static final String TAG = "ONFireAI";
     private static final long EVERY = 15 * 60 * 1000L;
     /**
      * An appointment is said when it begins within this time: longer than the 15 minutes
@@ -107,10 +108,10 @@ final class Proactive {
             for (String[] w : Warnings.spoken(context, lat, lon)) {
                 Log.i(TAG, "trial warning " + w[0] + ": " + w[1]);
             }
-            final long told = Prefs.get(context).getLong("told_rain", 0);
-            Prefs.get(context).edit().remove("told_rain").commit();
+            final long told = Prefs.get(context).getLong(Prefs.TOLD_RAIN, 0);
+            Prefs.get(context).edit().remove(Prefs.TOLD_RAIN).commit();
             Log.i(TAG, "trial rain: " + rain(context, new double[] {lat, lon}));
-            Prefs.get(context).edit().putLong("told_rain", told).apply();
+            Prefs.get(context).edit().putLong(Prefs.TOLD_RAIN, told).apply();
         }, "ONFireAI-trial").start();
     }
 
@@ -157,7 +158,7 @@ final class Proactive {
         final Uri.Builder uri = CalendarContract.Instances.CONTENT_URI.buildUpon();
         ContentUris.appendId(uri, now);
         ContentUris.appendId(uri, now + ahead);
-        final Set<String> told = told(context, "told_events");
+        final Set<String> told = told(context, Prefs.TOLD_EVENTS);
         try (Cursor c = context.getContentResolver().query(uri.build(), new String[] {
                 CalendarContract.Instances.EVENT_ID, CalendarContract.Instances.TITLE,
                 CalendarContract.Instances.BEGIN, CalendarContract.Instances.ALL_DAY},
@@ -181,7 +182,7 @@ final class Proactive {
             Log.w(TAG, "speaking up: calendar " + e);
         }
         if (keep) {
-            keep(context, "told_events", told);
+            keep(context, Prefs.TOLD_EVENTS, told);
         }
         return say;
     }
@@ -190,11 +191,10 @@ final class Proactive {
 
     /** The home's coordinates: the place set, else the time zone's city. */
     private static double[] home(Context context) {
-        final String home = Prefs.string(context, Prefs.HOME_PLACE);
         final double[] point = new double[2];
         try {
-            return Weather.locate(context, home.isEmpty() ? Tools.zoneCity() : home, point)
-                    == null ? null : point;
+            return Weather.locate(context, Weather.homePlace(context), point) == null ? null
+                    : point;
         } catch (Exception e) {
             return null;
         }
@@ -202,26 +202,25 @@ final class Proactive {
 
     private static List<String> warnings(Context context, double[] point) {
         final List<String> say = new ArrayList<>();
-        final Set<String> told = told(context, "told_warnings");
+        final Set<String> told = told(context, Prefs.TOLD_WARNINGS);
         for (String[] w : Warnings.spoken(context, point[0], point[1])) {
             if (told.add(w[0])) {
                 say.add(w[1]);
             }
         }
-        keep(context, "told_warnings", told);
+        keep(context, Prefs.TOLD_WARNINGS, told);
         return say;
     }
 
     /** "In about 30 minutes it starts to rain", when it is dry now; null otherwise. */
     private static String rain(Context context, double[] point) {
         final SharedPreferences p = Prefs.get(context);
-        if (System.currentTimeMillis() - p.getLong("told_rain", 0) < RAIN_AGAIN) {
+        if (System.currentTimeMillis() - p.getLong(Prefs.TOLD_RAIN, 0) < RAIN_AGAIN) {
             return null;
         }
         try {
             final JSONObject json = new JSONObject(Weather.get(String.format(Locale.ROOT,
-                    "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
-                            + "&minutely_15=precipitation&forecast_minutely_15=4"
+                    Weather.FORECAST + "&minutely_15=precipitation&forecast_minutely_15=4"
                             + "&timezone=auto", point[0], point[1])));
             final JSONArray rain = json.getJSONObject("minutely_15").getJSONArray("precipitation");
             // Each value is the rain of the quarter hour before its time, the first one ending
@@ -231,7 +230,7 @@ final class Proactive {
             }
             for (int i = 1; i < rain.length(); i++) {
                 if (rain.optDouble(i) >= 0.2) {
-                    p.edit().putLong("told_rain", System.currentTimeMillis()).apply();
+                    p.edit().putLong(Prefs.TOLD_RAIN, System.currentTimeMillis()).apply();
                     return context.getString(R.string.tell_rain, (i - 1) * 15 + 10);
                 }
             }

@@ -124,8 +124,7 @@ public class ScreenAgent extends AccessibilityService {
     private final Runnable mHidePill = this::hidePill;
 
     private int dp(int v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
-                getResources().getDisplayMetrics()));
+        return Page.dp(this, v);
     }
 
     /**

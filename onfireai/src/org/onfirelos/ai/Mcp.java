@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.content.Context;
 import android.util.Log;
 
@@ -26,9 +28,7 @@ import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -42,11 +42,11 @@ import java.util.Map;
  */
 final class Mcp {
 
-    private static final String TAG = "ONFireAI";
     private static final String PROTOCOL = "2025-03-26";
     private static final long CACHE = 10 * 60 * 1000;
     /** A server that did not answer is left alone this long, so it does not slow each turn. */
-    private static final long RETRY = 2 * 60 * 1000;
+    /** A server that did not answer is left alone this long (the embeddings' too). */
+    static final long RETRY = 2 * 60 * 1000;
 
     static final class Server {
         String url;
@@ -96,7 +96,7 @@ final class Mcp {
     static List<Server> servers(Context context) {
         final List<Server> list = new ArrayList<>();
         try {
-            final JSONArray a = new JSONArray(Prefs.get(context).getString("mcp_servers", "[]"));
+            final JSONArray a = Prefs.jsonArray(context, Prefs.MCP_SERVERS);
             for (int i = 0; i < a.length(); i++) {
                 final JSONObject o = a.getJSONObject(i);
                 final Server s = new Server();
@@ -121,16 +121,10 @@ final class Mcp {
             }
         } catch (JSONException ignored) {
         }
-        Prefs.get(context).edit().putString("mcp_servers", a.toString()).apply();
+        Prefs.put(context, Prefs.MCP_SERVERS, a);
         synchronized (sTools) {
             sTools.clear();
             sFetched.clear();
-        }
-    }
-
-    static String lastError(Server server) {
-        synchronized (sTools) {
-            return sErrors.get(server.url);
         }
     }
 
@@ -296,25 +290,14 @@ final class Mcp {
     /** One POST; the answer comes as JSON or as an event stream with the answer in it. */
     private static JSONObject request(Server server, JSONObject message, String[] sessionOut,
             String session) throws IOException, JSONException {
-        final HttpURLConnection c = (HttpURLConnection) new URL(server.url).openConnection();
+        final HttpURLConnection c = Net.open(server.url, 8000, 60000, null);
         try {
-            c.setConnectTimeout(8000);
-            c.setReadTimeout(60000);
-            c.setDoOutput(true);
-            c.setRequestMethod("POST");
-            c.setRequestProperty("Content-Type", "application/json");
             c.setRequestProperty("Accept", "application/json, text/event-stream");
             c.setRequestProperty("MCP-Protocol-Version", PROTOCOL);
             if (session != null) {
                 c.setRequestProperty("Mcp-Session-Id", session);
             }
-            if (server.key != null && !server.key.isEmpty()) {
-                c.setRequestProperty("Authorization", "Bearer " + server.key);
-            }
-            try (OutputStream out = c.getOutputStream()) {
-                out.write(message.toString().getBytes(StandardCharsets.UTF_8));
-            }
-            final int code = c.getResponseCode();
+            final int code = Net.postJson(c, message.toString(), server.key);
             if (sessionOut != null) {
                 sessionOut[0] = c.getHeaderField("Mcp-Session-Id");
             }
@@ -349,7 +332,7 @@ final class Mcp {
                 }
                 return data.length() > 0 ? new JSONObject(data.toString()) : null;
             }
-            final String body = LlmClient.readAll(c.getInputStream()).trim();
+            final String body = Net.readAll(c.getInputStream()).trim();
             return body.isEmpty() ? null : new JSONObject(body);
         } finally {
             c.disconnect();

@@ -17,8 +17,6 @@
 package org.onfirelos.ai;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.os.Bundle;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -31,12 +29,7 @@ import java.util.List;
  */
 public class ManageActivity extends Activity {
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        build();
-    }
-
+    // Built in onResume only: it comes after onCreate as well.
     @Override
     protected void onResume() {
         super.onResume();
@@ -49,9 +42,7 @@ public class ManageActivity extends Activity {
 
         page.section(R.string.manage_reminders);
         final List<Store.Reminder> reminders = Store.get(this).reminders(true);
-        if (reminders.isEmpty()) {
-            page.row(getString(R.string.manage_none), "", false, null);
-        }
+        page.emptyRow(reminders.isEmpty(), R.string.manage_none);
         for (Store.Reminder r : reminders) {
             page.row(r.text, Reminders.shortTime(this, r.at, now), false, v -> confirm(r.text,
                     () -> Reminders.cancel(this, r.id)));
@@ -59,9 +50,7 @@ public class ManageActivity extends Activity {
 
         page.section(R.string.manage_wakeups);
         final JSONArray wakeups = Wakeup.all(this);
-        if (wakeups.length() == 0) {
-            page.row(getString(R.string.manage_none), "", false, null);
-        }
+        page.emptyRow(wakeups.length() == 0, R.string.manage_none);
         for (int i = 0; i < wakeups.length(); i++) {
             final JSONObject w = wakeups.optJSONObject(i);
             if (w == null) {
@@ -78,9 +67,7 @@ public class ManageActivity extends Activity {
 
         page.section(R.string.manage_routines);
         final JSONArray routines = Routines.all(this);
-        if (routines.length() == 0) {
-            page.row(getString(R.string.manage_none), "", false, null);
-        }
+        page.emptyRow(routines.length() == 0, R.string.manage_none);
         for (int i = 0; i < routines.length(); i++) {
             final JSONObject r = routines.optJSONObject(i);
             if (r == null) {
@@ -94,13 +81,9 @@ public class ManageActivity extends Activity {
 
     /** Shown in full, deleted only after a yes. */
     private void confirm(String what, Runnable delete) {
-        new AlertDialog.Builder(this)
-                .setMessage(what)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.delete, (d, w) -> {
-                    delete.run();
-                    build();
-                })
-                .show();
+        Page.confirmDelete(this, what, () -> {
+            delete.run();
+            build();
+        });
     }
 }

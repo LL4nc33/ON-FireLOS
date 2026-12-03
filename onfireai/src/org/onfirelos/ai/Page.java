@@ -17,6 +17,8 @@
 package org.onfirelos.ai;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
 import android.graphics.Typeface;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -83,15 +85,25 @@ final class Page {
     }
 
     int dp(int v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
-                mActivity.getResources().getDisplayMetrics()));
+        return dp(mActivity, v);
     }
 
     TextView text(CharSequence s, int sp, int color) {
-        final TextView t = new TextView(mActivity);
+        return text(mActivity, s, sp, color);
+    }
+
+    /** Density-independent pixels as pixels on this screen, rounded. */
+    static int dp(Context context, float v) {
+        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
+                context.getResources().getDisplayMetrics()));
+    }
+
+    /** A text in sp, in a colour resource. */
+    static TextView text(Context context, CharSequence s, float sp, int color) {
+        final TextView t = new TextView(context);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setTextColor(mActivity.getColor(color));
+        t.setTextColor(context.getColor(color));
         return t;
     }
 
@@ -209,6 +221,22 @@ final class Page {
         second.setVisibility(TextUtils.isEmpty(summary) ? View.GONE : View.VISIBLE);
         texts.addView(second);
         return second;
+    }
+
+    /** In a section with nothing in it, a row that says so. */
+    void emptyRow(boolean empty, int text) {
+        if (empty) {
+            row(mActivity.getString(text), "", false, null);
+        }
+    }
+
+    /** Deletes only after a yes, the thing shown in full; then {@code delete} runs. */
+    static void confirmDelete(Activity activity, CharSequence what, Runnable delete) {
+        new AlertDialog.Builder(activity)
+                .setMessage(what)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.delete, (d, w) -> delete.run())
+                .show();
     }
 
     static void setSummary(TextView second, CharSequence summary) {

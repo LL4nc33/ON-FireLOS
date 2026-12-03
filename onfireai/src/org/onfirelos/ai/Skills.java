@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -48,7 +50,6 @@ import java.util.Map;
  */
 final class Skills {
 
-    private static final String TAG = "ONFireAI";
     private static final String ASSETS = "skills";
     private static final String FILE = "SKILL.md";
     /** What one skill may bring into the conversation, instructions or a file. */

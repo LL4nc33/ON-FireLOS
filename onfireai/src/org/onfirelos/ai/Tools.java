@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.app.SearchManager;
 import android.bluetooth.BluetoothAdapter;
 import android.content.ActivityNotFoundException;
@@ -43,8 +45,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLEncoder;
 import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
@@ -55,8 +55,6 @@ import java.util.TimeZone;
  * model and their effect. Each run gives the model a short result and the sheet a chip.
  */
 final class Tools {
-
-    private static final String TAG = "ONFireAI";
 
     static final class Result {
         final String content;
@@ -385,7 +383,7 @@ final class Tools {
                     props().put("query", string("What to look for")), "query"));
             tools.put(tool("forget", "Delete a note.",
                     props().put("id", integer("Note id from recall")), "id"));
-            if (Prefs.get(context).getBoolean(Prefs.NOTIFICATIONS, false)
+            if (Prefs.flag(context, Prefs.NOTIFICATIONS, false)
                     && NotificationWatcher.get() != null) {
                 tools.put(tool("notifications", "The notifications on the tablet now, newest"
                         + " first. Summarise them in a few words; read out only what is"
@@ -701,17 +699,7 @@ final class Tools {
         } catch (JSONException ignored) {
         }
         return new Result("timer started: " + seconds + " s", s(R.string.chip_timer,
-                duration(seconds)), card);
-    }
-
-    private static String duration(int seconds) {
-        final int h = seconds / 3600;
-        final int m = seconds % 3600 / 60;
-        final int sec = seconds % 60;
-        if (h > 0) {
-            return String.format(Locale.ROOT, "%d:%02d:%02d", h, m, sec);
-        }
-        return String.format(Locale.ROOT, "%d:%02d", m, sec);
+                Clock.mmss(seconds * 1000L)), card);
     }
 
     private Result setAlarm(JSONObject args) {
@@ -745,29 +733,30 @@ final class Tools {
 
     // ---------------------------------------------------------------- media
 
-    private MediaController activeController() {
-        final MediaSessionManager sessions = mContext.getSystemService(MediaSessionManager.class);
-        final List<MediaController> controllers = sessions.getActiveSessions(null);
-        MediaController best = null;
-        for (MediaController c : controllers) {
-            final PlaybackState state = c.getPlaybackState();
-            if (state != null && state.getState() == PlaybackState.STATE_PLAYING) {
-                return c;
+    /** The player to act on: the one playing, else the latest; null for none (or no right). */
+    static MediaController activeController(Context context) {
+        try {
+            final List<MediaController> list = context.getSystemService(
+                    MediaSessionManager.class).getActiveSessions(null);
+            for (MediaController c : list) {
+                final PlaybackState state = c.getPlaybackState();
+                if (state != null && state.getState() == PlaybackState.STATE_PLAYING) {
+                    return c;
+                }
             }
-            if (best == null) {
-                best = c;
-            }
+            return list.isEmpty() ? null : list.get(0);
+        } catch (SecurityException e) {
+            return null;
         }
-        return best;
     }
 
     /** Forward or back by seconds, or from the beginning, in what plays now. */
     private Result seek(String action, int seconds) {
-        final MediaController c = activeController();
+        final MediaController c = activeController(mContext);
         final PlaybackState state = c == null ? null : c.getPlaybackState();
         if (state == null || (state.getActions() & PlaybackState.ACTION_SEEK_TO) == 0) {
             return new Result("error: what plays cannot jump" + (c == null ? " (nothing plays)"
-                    : " (" + appName(c.getPackageName()) + ")") + "; say so", null);
+                    : " (" + appName(mContext, c.getPackageName()) + ")") + "; say so", null);
         }
         // Where it is now: the last known place plus the time since, at its speed.
         final long since = android.os.SystemClock.elapsedRealtime() - state.getLastPositionUpdateTime();
@@ -778,19 +767,13 @@ final class Tools {
         final long to = "restart".equals(action) ? 0 : Math.max(0, at + ("back".equals(action)
                 ? -1000L : 1000L) * Math.max(1, Math.abs(seconds)));
         c.getTransportControls().seekTo(length > 0 ? Math.min(to, length - 1000) : to);
-        return new Result("done: now at " + clock(to) + (length > 0 ? " of " + clock(length) : "")
-                + " (" + appName(c.getPackageName()) + ")", null);
-    }
-
-    /** 83000 ms as "1:23", an hour and more as "1:02:03". */
-    private static String clock(long ms) {
-        final long s = Math.max(0, ms / 1000);
-        return s >= 3600 ? String.format(Locale.ROOT, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
-                : String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60);
+        return new Result("done: now at " + Clock.mmss(to)
+                + (length > 0 ? " of " + Clock.mmss(length) : "")
+                + " (" + appName(mContext, c.getPackageName()) + ")", null);
     }
 
     private Result media(String action) {
-        final MediaController c = activeController();
+        final MediaController c = activeController(mContext);
         final String chip;
         int key;
         switch (action) {
@@ -827,7 +810,7 @@ final class Tools {
                 case KeyEvent.KEYCODE_MEDIA_PREVIOUS: t.skipToPrevious(); break;
                 default: t.play();
             }
-            return new Result("done (" + appName(c.getPackageName()) + ")", chip);
+            return new Result("done (" + appName(mContext, c.getPackageName()) + ")", chip);
         }
         // No session: the last media app still gets the key.
         final AudioManager audio = mContext.getSystemService(AudioManager.class);
@@ -842,7 +825,7 @@ final class Tools {
     }
 
     private Result nowPlaying() {
-        final MediaController c = activeController();
+        final MediaController c = activeController(mContext);
         if (c == null || c.getMetadata() == null) {
             return withMedia(new Result("nothing is playing", null));
         }
@@ -851,17 +834,16 @@ final class Tools {
         final boolean playing = state != null && state.getState() == PlaybackState.STATE_PLAYING;
         final long length = m.getLong(MediaMetadata.METADATA_KEY_DURATION);
         final String where = state == null || length <= 0 ? ""
-                : ", at " + clock(state.getPosition()) + " of " + clock(length);
+                : ", at " + Clock.mmss(state.getPosition()) + " of " + Clock.mmss(length);
         return withMedia(new Result((playing ? "playing" : "paused") + ": "
                 + nonNull(m.getString(MediaMetadata.METADATA_KEY_TITLE)) + " - "
                 + nonNull(m.getString(MediaMetadata.METADATA_KEY_ARTIST))
-                + " (" + appName(c.getPackageName()) + ")" + where, null));
+                + " (" + appName(mContext, c.getPackageName()) + ")" + where, null));
     }
 
     static String describePlaying(Context context) {
         try {
-            final Tools tools = new Tools(context);
-            final MediaController c = tools.activeController();
+            final MediaController c = activeController(context);
             if (c == null || c.getMetadata() == null) {
                 return "";
             }
@@ -872,13 +854,13 @@ final class Tools {
             final MediaMetadata m = c.getMetadata();
             return nonNull(m.getString(MediaMetadata.METADATA_KEY_TITLE)) + " - "
                     + nonNull(m.getString(MediaMetadata.METADATA_KEY_ARTIST))
-                    + " (" + tools.appName(c.getPackageName()) + ")";
+                    + " (" + appName(context, c.getPackageName()) + ")";
         } catch (RuntimeException e) {
             return "";
         }
     }
 
-    private static String nonNull(String s) {
+    static String nonNull(String s) {
         return s == null ? "" : s;
     }
 
@@ -987,9 +969,9 @@ final class Tools {
 
     // ---------------------------------------------------------------- apps and web
 
-    private String appName(String pkg) {
+    static String appName(Context context, String pkg) {
         try {
-            final PackageManager pm = mContext.getPackageManager();
+            final PackageManager pm = context.getPackageManager();
             return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
         } catch (PackageManager.NameNotFoundException e) {
             return pkg;
@@ -1114,41 +1096,20 @@ final class Tools {
 
     /** SearXNG's JSON: the first results as "title - url: snippet". */
     private String searxResults(String query, String categories, int max) throws Exception {
-        String base = searx();
-        if (!base.contains("://")) {
-            base = "https://" + base;
-        }
-        while (base.endsWith("/")) {
-            base = base.substring(0, base.length() - 1);
-        }
-        final String address = base + "/search?format=json&q=" + URLEncoder.encode(query, "UTF-8")
-                + (categories.isEmpty() ? "" : "&categories=" + categories)
-                + "&language=" + Locale.getDefault().getLanguage();
-        final HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(6000);
-        c.setReadTimeout(12000);
-        c.setRequestProperty("User-Agent", "ON-FireAI");
-        try {
-            if (c.getResponseCode() != 200) {
-                throw new java.io.IOException("HTTP " + c.getResponseCode());
+        final JSONArray results = WebSearch.searxResults(searx(), query, categories,
+                a -> Net.get(a, 6000, 12000, Net.AGENT));
+        final StringBuilder out = new StringBuilder();
+        for (int i = 0; results != null && i < results.length() && i < max; i++) {
+            final JSONObject r = results.getJSONObject(i);
+            String content = r.optString("content", "");
+            if (content.length() > 300) {
+                content = content.substring(0, 300) + "…";
             }
-            final JSONArray results = new JSONObject(LlmClient.readAll(c.getInputStream()))
-                    .optJSONArray("results");
-            final StringBuilder out = new StringBuilder();
-            for (int i = 0; results != null && i < results.length() && i < max; i++) {
-                final JSONObject r = results.getJSONObject(i);
-                String content = r.optString("content", "");
-                if (content.length() > 300) {
-                    content = content.substring(0, 300) + "…";
-                }
-                out.append(i + 1).append(". ").append(r.optString("title")).append(" - ")
-                        .append(r.optString("url")).append(content.isEmpty() ? "" : ": " + content)
-                        .append('\n');
-            }
-            return out.length() == 0 ? "no results" : out.toString();
-        } finally {
-            c.disconnect();
+            out.append(i + 1).append(". ").append(r.optString("title")).append(" - ")
+                    .append(r.optString("url")).append(content.isEmpty() ? "" : ": " + content)
+                    .append('\n');
         }
+        return out.length() == 0 ? "no results" : out.toString();
     }
 
     private Result webSearch(String asked) {
@@ -1271,25 +1232,24 @@ final class Tools {
         return null;
     }
 
+    /** A desktop browser: YouTube's desktop page carries its results as plain JSON. */
+    private static final String DESKTOP_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+            + " AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
+
     /**
      * The first videos YouTube lists for the words, each with its title, channel, length,
      * views and picture: read from the JSON its results page carries.
      */
     private static JSONArray youtubeDirect(String query) throws Exception {
-        final java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(
-                "https://www.youtube.com/results?hl=" + Locale.getDefault().getLanguage()
-                        + "&search_query=" + Uri.encode(query)).openConnection();
+        // As the desktop page; the cookie skips the consent page shown in the EU.
+        final HttpURLConnection c = Net.open("https://www.youtube.com/results?hl="
+                + Locale.getDefault().getLanguage() + "&search_query=" + Uri.encode(query),
+                6000, 10000, DESKTOP_AGENT);
         final String page;
         try {
-            c.setConnectTimeout(6000);
-            c.setReadTimeout(10000);
-            // The desktop page carries the results as plain JSON; the cookie skips the
-            // consent page shown in the EU.
-            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
-                    + " AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36");
             c.setRequestProperty("Accept-Language", Locale.getDefault().toLanguageTag());
             c.setRequestProperty("Cookie", "SOCS=CAI; CONSENT=YES+cb");
-            page = LlmClient.readAll(c.getInputStream());
+            page = Net.readAll(c.getInputStream());
         } finally {
             c.disconnect();
         }
@@ -1474,7 +1434,7 @@ final class Tools {
     // ---------------------------------------------------------------- the screen
 
     static boolean screenOn(Context context) {
-        return Prefs.get(context).getBoolean(Prefs.SCREEN, false) && ScreenAgent.get() != null;
+        return Prefs.flag(context, Prefs.SCREEN, false) && ScreenAgent.get() != null;
     }
 
     static java.util.List<String> blocked(Context context) {
@@ -1530,8 +1490,8 @@ final class Tools {
         }
         // Words, not an address: the search the user has, else the browser's own.
         if (!url.contains(".") || url.contains(" ")) {
-            url = (searx().isEmpty() ? "https://duckduckgo.com/?q=" : searx() + "/search?q=")
-                    + Uri.encode(url);
+            url = (searx().isEmpty() ? "https://duckduckgo.com/?q="
+                    : Net.base(searx(), "https") + "/search?q=") + Uri.encode(url);
         } else if (!url.matches("(?i)^[a-z][a-z0-9+.-]*:.*")) {
             url = "https://" + url;
         }

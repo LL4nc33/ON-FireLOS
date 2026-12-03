@@ -16,14 +16,15 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.content.Context;
 import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.net.HttpURLConnection;
-import java.net.URL;
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -38,7 +39,6 @@ import java.util.Locale;
  */
 final class Warnings {
 
-    private static final String TAG = "ONFireAI";
     private static final String[] AT_TYPES = {"", "storm", "rain", "snow", "black ice",
             "thunderstorm", "heat", "cold"};
     private static final String[] AT_LEVELS = {"", "yellow", "orange", "red"};
@@ -49,7 +49,7 @@ final class Warnings {
     /** One line per warning in force or coming, "" for none. */
     static String at(double lat, double lon) {
         try {
-            if (lat > 46.3 && lat < 49.1 && lon > 9.5 && lon < 17.2) {
+            if (austriaBox(lat, lon)) {
                 // The box holds Munich and Passau too: GeoSphere answers 404 there.
                 try {
                     final String at = austria(lat, lon);
@@ -60,7 +60,7 @@ final class Warnings {
                     Log.i(TAG, "weather warnings: not in Austria (" + e.getMessage() + ")");
                 }
             }
-            if (lat > 47.2 && lat < 55.1 && lon > 5.8 && lon < 15.1) {
+            if (germanyBox(lat, lon)) {
                 return germany(lat, lon);
             }
         } catch (Exception e) {
@@ -76,26 +76,15 @@ final class Warnings {
     static List<String[]> spoken(Context context, double lat, double lon) {
         final List<String[]> out = new ArrayList<>();
         try {
-            if (lat > 46.3 && lat < 49.1 && lon > 9.5 && lon < 17.2) {
+            if (austriaBox(lat, lon)) {
                 try {
-                    final JSONObject json = new JSONObject(get(String.format(Locale.ROOT,
-                            "https://warnungen.zamg.at/wsapp/api/getWarningsForCoords"
-                                    + "?lon=%.4f&lat=%.4f&lang=de", lon, lat)));
-                    final JSONObject props = json.optJSONObject("properties");
-                    if (props != null && props.optJSONObject("location") != null) {
-                        final JSONArray list = props.optJSONArray("warnings");
+                    final List<JSONObject> list = geoSphere(lat, lon, "de");
+                    if (list != null) {
                         final String[] types = context.getResources()
                                 .getStringArray(R.array.tell_warning_types);
                         final String[] levels = context.getResources()
                                 .getStringArray(R.array.tell_warning_levels);
-                        for (int i = 0; list != null && i < list.length(); i++) {
-                            final JSONObject w0 = list.optJSONObject(i);
-                            final JSONObject w = w0 == null ? null
-                                    : w0.optJSONObject("properties") != null
-                                    ? w0.optJSONObject("properties") : w0;
-                            if (w == null) {
-                                continue;
-                            }
+                        for (JSONObject w : list) {
                             final int type = w.optInt("warntypid");
                             final int level = w.optInt("warnstufeid");
                             final String what = context.getString(R.string.tell_warning_at,
@@ -112,11 +101,9 @@ final class Warnings {
                     Log.i(TAG, "spoken warnings: not in Austria (" + e.getMessage() + ")");
                 }
             }
-            if (lat > 47.2 && lat < 55.1 && lon > 5.8 && lon < 15.1) {
-                final JSONObject json = new JSONObject(get(String.format(Locale.ROOT,
-                        "https://api.brightsky.dev/alerts?lat=%.4f&lon=%.4f", lat, lon)));
-                final JSONArray list = json.optJSONArray("alerts");
-                final boolean german = "de".equals(Locale.getDefault().getLanguage());
+            if (germanyBox(lat, lon)) {
+                final JSONArray list = brightSky(lat, lon);
+                final boolean german = Spoken.germanLocale();
                 for (int i = 0; list != null && i < list.length(); i++) {
                     final JSONObject a = list.optJSONObject(i);
                     if (a == null) {
@@ -169,23 +156,12 @@ final class Warnings {
 
     /** GeoSphere Austria; null when the point is not in Austria after all. */
     private static String austria(double lat, double lon) throws Exception {
-        final JSONObject json = new JSONObject(get(String.format(Locale.ROOT,
-                "https://warnungen.zamg.at/wsapp/api/getWarningsForCoords?lon=%.4f&lat=%.4f"
-                        + "&lang=%s", lon, lat, Locale.getDefault().getLanguage())));
-        final JSONObject props = json.optJSONObject("properties");
-        if (props == null || props.optJSONObject("location") == null) {
+        final List<JSONObject> list = geoSphere(lat, lon, Locale.getDefault().getLanguage());
+        if (list == null) {
             return null;
         }
-        final JSONArray list = props.optJSONArray("warnings");
         final StringBuilder out = new StringBuilder();
-        for (int i = 0; list != null && i < list.length(); i++) {
-            final JSONObject w0 = list.optJSONObject(i);
-            final JSONObject w = w0 == null ? null
-                    : w0.optJSONObject("properties") != null ? w0.optJSONObject("properties")
-                    : w0;
-            if (w == null) {
-                continue;
-            }
+        for (JSONObject w : list) {
             final int type = w.optInt("warntypid");
             final int level = w.optInt("warnstufeid");
             out.append("- ").append(level > 0 && level < AT_LEVELS.length ? AT_LEVELS[level]
@@ -204,10 +180,8 @@ final class Warnings {
 
     /** The DWD's warnings for the place's district, through api.brightsky.dev. */
     private static String germany(double lat, double lon) throws Exception {
-        final JSONObject json = new JSONObject(get(String.format(Locale.ROOT,
-                "https://api.brightsky.dev/alerts?lat=%.4f&lon=%.4f", lat, lon)));
-        final JSONArray list = json.optJSONArray("alerts");
-        final boolean german = "de".equals(Locale.getDefault().getLanguage());
+        final JSONArray list = brightSky(lat, lon);
+        final boolean german = Spoken.germanLocale();
         final StringBuilder out = new StringBuilder();
         for (int i = 0; list != null && i < list.length(); i++) {
             final JSONObject a = list.optJSONObject(i);
@@ -219,6 +193,49 @@ final class Warnings {
                     .append(when(a.optString("onset"), a.optString("expires"))).append('\n');
         }
         return out.toString();
+    }
+
+    /** Austria, roughly. */
+    private static boolean austriaBox(double lat, double lon) {
+        return lat > 46.3 && lat < 49.1 && lon > 9.5 && lon < 17.2;
+    }
+
+    private static boolean germanyBox(double lat, double lon) {
+        return lat > 47.2 && lat < 55.1 && lon > 5.8 && lon < 15.1;
+    }
+
+    /**
+     * GeoSphere Austria's warnings for the point, each its properties, in the language
+     * given; null when the point is not in Austria after all.
+     */
+    private static List<JSONObject> geoSphere(double lat, double lon, String lang)
+            throws Exception {
+        final JSONObject json = new JSONObject(get(String.format(Locale.ROOT,
+                "https://warnungen.zamg.at/wsapp/api/getWarningsForCoords?lon=%.4f&lat=%.4f"
+                        + "&lang=%s", lon, lat, lang)));
+        final JSONObject props = json.optJSONObject("properties");
+        if (props == null || props.optJSONObject("location") == null) {
+            return null;
+        }
+        final JSONArray list = props.optJSONArray("warnings");
+        final List<JSONObject> out = new ArrayList<>();
+        for (int i = 0; list != null && i < list.length(); i++) {
+            final JSONObject w0 = list.optJSONObject(i);
+            final JSONObject w = w0 == null ? null
+                    : w0.optJSONObject("properties") != null ? w0.optJSONObject("properties")
+                    : w0;
+            if (w != null) {
+                out.add(w);
+            }
+        }
+        return out;
+    }
+
+    /** The DWD's alerts for the point, through api.brightsky.dev; null when it has none. */
+    private static JSONArray brightSky(double lat, double lon) throws Exception {
+        return new JSONObject(get(String.format(Locale.ROOT,
+                "https://api.brightsky.dev/alerts?lat=%.4f&lon=%.4f", lat, lon)))
+                .optJSONArray("alerts");
     }
 
     /** " (from … to …)" in local time, when the times can be read. */
@@ -252,18 +269,7 @@ final class Warnings {
         }
     }
 
-    private static String get(String address) throws Exception {
-        final HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(4000);
-        c.setReadTimeout(5000);
-        c.setRequestProperty("User-Agent", "ON-FireAI");
-        try {
-            if (c.getResponseCode() != 200) {
-                throw new java.io.IOException("HTTP " + c.getResponseCode());
-            }
-            return LlmClient.readAll(c.getInputStream());
-        } finally {
-            c.disconnect();
-        }
+    private static String get(String address) throws IOException {
+        return Net.get(address, 4000, 5000, Net.AGENT);
     }
 }

@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -47,7 +49,6 @@ import java.nio.charset.StandardCharsets;
  */
 public class Radio extends Service {
 
-    private static final String TAG = "ONFireAI";
     private static final String CHANNEL = "radio";
     private static final String EXTRA_URL = "url";
     private static final String EXTRA_NAME = "name";
@@ -67,16 +68,13 @@ public class Radio extends Service {
     /** Worker thread: the station of that name in the directory (its stream in url_resolved). */
     static JSONObject find(String query) throws Exception {
         final String q = URLEncoder.encode(query.trim(), StandardCharsets.UTF_8.name());
-        final java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(
+        final java.net.HttpURLConnection c = Net.open(
                 "https://de1.api.radio-browser.info/json/stations/search?name=" + q
-                        + "&limit=8&order=clickcount&reverse=true&hidebroken=true")
-                .openConnection();
+                        + "&limit=8&order=clickcount&reverse=true&hidebroken=true",
+                5000, 8000, Net.AGENT);
         final JSONArray found;
         try {
-            c.setConnectTimeout(5000);
-            c.setReadTimeout(8000);
-            c.setRequestProperty("User-Agent", "ON-FireAI");
-            found = new JSONArray(LlmClient.readAll(c.getInputStream()));
+            found = new JSONArray(Net.readAll(c.getInputStream()));
         } finally {
             c.disconnect();
         }

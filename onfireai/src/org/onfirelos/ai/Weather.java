@@ -22,8 +22,7 @@ import android.content.SharedPreferences;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.net.HttpURLConnection;
-import java.net.URL;
+import java.io.IOException;
 import java.net.URLEncoder;
 import java.util.Locale;
 
@@ -33,13 +32,21 @@ import java.util.Locale;
  */
 final class Weather {
 
+    /** Open-Meteo's forecast for a point; the variables wanted follow. */
+    static final String FORECAST =
+            "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f";
+
     private Weather() {
     }
 
-    static Tools.Result forTool(Context context, String place, int days) {
+    /** "Here": the place the user set, else the city of the tablet's time zone. */
+    static String homePlace(Context context) {
         final String home = Prefs.string(context, Prefs.HOME_PLACE);
-        final String where = place == null || place.trim().isEmpty()
-                ? (home.isEmpty() ? Tools.zoneCity() : home)
+        return home.isEmpty() ? Tools.zoneCity() : home;
+    }
+
+    static Tools.Result forTool(Context context, String place, int days) {
+        final String where = place == null || place.trim().isEmpty() ? homePlace(context)
                 : place.trim();
         try {
             final double[] point = new double[2];
@@ -51,8 +58,7 @@ final class Weather {
             // The card shows the week whatever the model asked for.
             final int fetch = 7;
             final JSONObject json = new JSONObject(get(String.format(Locale.ROOT,
-                    "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
-                            + "&current=temperature_2m,apparent_temperature,weather_code,"
+                    FORECAST + "&current=temperature_2m,apparent_temperature,weather_code,"
                             + "wind_speed_10m,wind_gusts_10m,wind_direction_10m,"
                             + "relative_humidity_2m,is_day"
                             + "&hourly=temperature_2m,weather_code,precipitation_probability,"
@@ -219,6 +225,12 @@ final class Weather {
         }
     }
 
+    /** Today in a card of forTool's (its max, min and rain); null when it has no days. */
+    static JSONObject today(JSONObject card) {
+        final JSONArray days = card.optJSONArray("days");
+        return days == null ? null : days.optJSONObject(0);
+    }
+
     private static long round(double d) {
         return Math.round(d);
     }
@@ -250,18 +262,8 @@ final class Weather {
         return name;
     }
 
-    static String get(String address) throws Exception {
-        final HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(6000);
-        c.setReadTimeout(10000);
-        try {
-            if (c.getResponseCode() != 200) {
-                throw new java.io.IOException("HTTP " + c.getResponseCode());
-            }
-            return LlmClient.readAll(c.getInputStream());
-        } finally {
-            c.disconnect();
-        }
+    static String get(String address) throws IOException {
+        return Net.get(address, 6000, 10000, null);
     }
 
     /** WMO weather codes in words, for the model to put into its own. */

@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioTrack;
@@ -88,7 +90,7 @@ final class Chime {
             track.play();
             Thread.sleep(pcm.length * 1000L / RATE + 120);
         } catch (RuntimeException | InterruptedException e) {
-            Log.w("ONFireAI", "chime: " + e);
+            Log.w(TAG, "chime: " + e);
         } finally {
             if (track != null) {
                 track.release();

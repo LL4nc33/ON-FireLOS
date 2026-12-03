@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -48,7 +50,7 @@ public class BootReceiver extends BroadcastReceiver {
             try {
                 step.run();
             } catch (RuntimeException e) {
-                android.util.Log.w("ONFireAI", "after start", e);
+                android.util.Log.w(TAG, "after start", e);
             }
         }
         if (Intent.ACTION_TIMEZONE_CHANGED.equals(action)
@@ -63,11 +65,11 @@ public class BootReceiver extends BroadcastReceiver {
         // An update of the app takes the screen agent off Android's list; what the user
         // turned on stays on. Only then: turned off on Android's own page, it stays off.
         if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())
-                && Prefs.get(context).getBoolean(Prefs.SCREEN, false)
+                && Prefs.flag(context, Prefs.SCREEN, false)
                 && !ScreenAgent.enabled(context)) {
             ScreenAgent.setEnabled(context, true);
         }
-        if (Prefs.get(context).getBoolean(Prefs.ASSISTANT_SET, false)) {
+        if (Prefs.flag(context, Prefs.ASSISTANT_SET, false)) {
             return;
         }
         final String assistant = Settings.Secure.getString(context.getContentResolver(),

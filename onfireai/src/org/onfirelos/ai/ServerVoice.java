@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.content.Context;
 import android.media.AudioFormat;
 import android.os.ConditionVariable;
@@ -28,12 +30,8 @@ import android.util.Log;
 
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
@@ -45,7 +43,6 @@ import java.util.Locale;
  */
 public class ServerVoice extends TextToSpeechService {
 
-    private static final String TAG = "ONFireAI";
     private volatile boolean mStopped;
     private volatile HttpURLConnection mConnection;
     private TextToSpeech mFallback;
@@ -60,7 +57,7 @@ public class ServerVoice extends TextToSpeechService {
     private static final int MAX_AUDIO = 32 << 20;
 
     static boolean configured(Context context) {
-        return "elevenlabs".equals(Prefs.get(context).getString(Prefs.TTS_PROVIDER, ""))
+        return Prefs.elevenLabs(context)
                 ? !Prefs.string(context, Prefs.TTS_KEY).isEmpty()
                         && !Prefs.string(context, Prefs.TTS_VOICE).isEmpty()
                 : !Prefs.string(context, Prefs.TTS_URL).isEmpty();
@@ -127,15 +124,15 @@ public class ServerVoice extends TextToSpeechService {
                     && android.os.SystemClock.elapsedRealtime() < sServerDownUntil) {
                 throw new IOException("the voice server did not answer a moment ago");
             }
-            final boolean eleven = "elevenlabs".equals(
-                    Prefs.get(this).getString(Prefs.TTS_PROVIDER, ""));
+            final boolean eleven = Prefs.elevenLabs(this);
             final byte[] audio;
             try {
                 audio = eleven ? elevenLabs(text) : openAi(text);
-            } catch (java.net.SocketTimeoutException | java.net.ConnectException
-                    | java.net.NoRouteToHostException | java.net.UnknownHostException e) {
-                sServerDown = server;
-                sServerDownUntil = android.os.SystemClock.elapsedRealtime() + SERVER_REST;
+            } catch (IOException e) {
+                if (e instanceof java.net.SocketTimeoutException || Net.unreachable(e)) {
+                    sServerDown = server;
+                    sServerDownUntil = android.os.SystemClock.elapsedRealtime() + SERVER_REST;
+                }
                 throw e;
             }
             if (mStopped) {
@@ -165,9 +162,8 @@ public class ServerVoice extends TextToSpeechService {
                     .put("voice", voice.isEmpty() ? "alloy" : voice)
                     .put("input", text)
                     .put("response_format", "wav");
-            final String key = Prefs.string(this, Prefs.TTS_KEY);
             return post(LlmClient.endpoint(Prefs.string(this, Prefs.TTS_URL), "/audio/speech"),
-                    body.toString(), key.isEmpty() ? null : "Bearer " + key, null);
+                    body.toString(), Prefs.string(this, Prefs.TTS_KEY), null);
         } catch (org.json.JSONException e) {
             throw new IOException(e.getMessage());
         }
@@ -187,46 +183,24 @@ public class ServerVoice extends TextToSpeechService {
         }
     }
 
+    /** A POST with a bearer token (unless null or empty) or ElevenLabs' key (unless null). */
     private byte[] post(String address, String body, String bearer, String xiKey)
             throws IOException {
-        final HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
+        final HttpURLConnection c = Net.open(address, 4000, 30000, null);
         mConnection = c;
         try {
-            c.setConnectTimeout(4000);
-            c.setReadTimeout(30000);
-            c.setDoOutput(true);
-            c.setRequestMethod("POST");
-            c.setRequestProperty("Content-Type", "application/json");
-            if (bearer != null) {
-                c.setRequestProperty("Authorization", bearer);
-            }
             if (xiKey != null) {
                 c.setRequestProperty("xi-api-key", xiKey);
             }
-            try (OutputStream out = c.getOutputStream()) {
-                out.write(body.getBytes(StandardCharsets.UTF_8));
-            }
-            if (c.getResponseCode() / 100 != 2) {
+            if (Net.postJson(c, body, bearer) / 100 != 2) {
                 throw new IOException("HTTP " + c.getResponseCode());
             }
-            return readAll(c.getInputStream());
+            return Net.readAllBytes(c.getInputStream(), MAX_AUDIO,
+                    "the answer is too large for speech");
         } finally {
             mConnection = null;
             c.disconnect();
         }
-    }
-
-    private static byte[] readAll(InputStream in) throws IOException {
-        final ByteArrayOutputStream out = new ByteArrayOutputStream(1 << 16);
-        final byte[] buffer = new byte[8192];
-        int n;
-        while ((n = in.read(buffer)) > 0) {
-            out.write(buffer, 0, n);
-            if (out.size() > MAX_AUDIO) {
-                throw new IOException("the answer is too large for speech");
-            }
-        }
-        return out.toByteArray();
     }
 
     /**

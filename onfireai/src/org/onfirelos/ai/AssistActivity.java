@@ -182,7 +182,7 @@ public class AssistActivity extends Activity implements Session.Ui {
     private void listenOnOpen() {
         if (!Prefs.configured(this)) {
             // The very first time: straight into the guided start, unless the tablet is locked.
-            if (!Prefs.get(this).getBoolean(Prefs.SETUP_DONE, false) && !Tools.locked(this)) {
+            if (!Prefs.flag(this, Prefs.SETUP_DONE, false) && !Tools.locked(this)) {
                 Prefs.put(this, Prefs.SETUP_DONE, true);
                 startActivity(new Intent(this, SetupActivity.class));
                 close();
@@ -235,13 +235,11 @@ public class AssistActivity extends Activity implements Session.Ui {
 
     /** At the lock screen the user unlocks first (settings are personal); else at once. */
     private void unlockThen(Runnable then) {
-        final android.app.KeyguardManager keyguard =
-                getSystemService(android.app.KeyguardManager.class);
-        if (keyguard == null || !keyguard.isKeyguardLocked()) {
+        if (!Tools.locked(this)) {
             then.run();
             return;
         }
-        keyguard.requestDismissKeyguard(this,
+        getSystemService(android.app.KeyguardManager.class).requestDismissKeyguard(this,
                 new android.app.KeyguardManager.KeyguardDismissCallback() {
                     @Override
                     public void onDismissSucceeded() {
@@ -262,8 +260,7 @@ public class AssistActivity extends Activity implements Session.Ui {
     }
 
     private int dp(int v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
-                getResources().getDisplayMetrics()));
+        return Page.dp(this, v);
     }
 
     // ---------------------------------------------------------------- showing the session
@@ -440,7 +437,7 @@ public class AssistActivity extends Activity implements Session.Ui {
         }
         final LinearLayout row = new LinearLayout(this);
         final boolean locked = Tools.locked(this);
-        final boolean news = !locked && Prefs.get(this).getBoolean(Prefs.NOTIFICATIONS, false)
+        final boolean news = !locked && Prefs.flag(this, Prefs.NOTIFICATIONS, false)
                 && NotificationWatcher.get() != null;
         // At the lock screen nothing personal is on offer.
         // What one would ask now: the day ahead in the morning, the evening's in the evening.

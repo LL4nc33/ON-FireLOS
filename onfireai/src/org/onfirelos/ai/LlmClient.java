@@ -21,13 +21,11 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.TreeMap;
 
@@ -75,13 +73,7 @@ final class LlmClient {
 
     /** "server:8080", "http://server:8080/" and "http://server:8080/v1" all reach /v1/... */
     static String endpoint(String base, String path) {
-        String b = base.trim();
-        if (!b.contains("://")) {
-            b = "http://" + b;
-        }
-        while (b.endsWith("/")) {
-            b = b.substring(0, b.length() - 1);
-        }
+        String b = Net.base(base, "http");
         if (!b.endsWith("/v1")) {
             b += "/v1";
         }
@@ -102,9 +94,7 @@ final class LlmClient {
 
     /** A failure as the user should read it, not as Java names it. */
     static String describe(android.content.Context context, Throwable e) {
-        if (e instanceof java.net.UnknownHostException
-                || e instanceof java.net.ConnectException
-                || e instanceof java.net.NoRouteToHostException) {
+        if (Net.unreachable(e)) {
             return context.getString(R.string.err_unreachable);
         }
         if (e instanceof java.net.SocketTimeoutException) {
@@ -137,7 +127,7 @@ final class LlmClient {
             try {
                 models = models();
             } catch (IOException e) {
-                if (!unreachable(e) || mCancelled || attempt == 3) {
+                if (!Net.unreachable(e) || mCancelled || attempt == 3) {
                     throw e;
                 }
                 // Wi-Fi waking up, as in send().
@@ -154,7 +144,7 @@ final class LlmClient {
     JSONArray models() throws IOException {
         final HttpURLConnection c = open(endpoint(mBase, "/models"), "GET");
         try {
-            final String body = readAll(check(c));
+            final String body = Net.readAll(check(c));
             final JSONArray data = new JSONObject(body).optJSONArray("data");
             return data == null ? new JSONArray() : data;
         } catch (JSONException e) {
@@ -215,7 +205,7 @@ final class LlmClient {
             final String type = c.getContentType();
             if (type != null && type.contains("application/json")) {
                 // A server that ignores "stream" answers in one piece.
-                read(new JSONObject(readAll(in)), filter, calls, result, false);
+                read(new JSONObject(Net.readAll(in)), filter, calls, result, false);
             } else {
                 final BufferedReader reader = new BufferedReader(
                         new InputStreamReader(in, StandardCharsets.UTF_8));
@@ -329,13 +319,6 @@ final class LlmClient {
         return o.isNull(key) ? "" : o.optString(key, "");
     }
 
-    /** The network was not there (yet). */
-    private static boolean unreachable(IOException e) {
-        return e instanceof java.net.ConnectException
-                || e instanceof java.net.NoRouteToHostException
-                || e instanceof java.net.UnknownHostException;
-    }
-
     /**
      * Opens the request and sends the body. The tablet's Wi-Fi may doze between questions and
      * take a moment to wake (measured on my device: the first request after a pause failed to
@@ -357,7 +340,7 @@ final class LlmClient {
                 return c;
             } catch (IOException e) {
                 c.disconnect();
-                if (!unreachable(e) || mCancelled) {
+                if (!Net.unreachable(e) || mCancelled) {
                     throw e;
                 }
                 last = e;
@@ -373,11 +356,8 @@ final class LlmClient {
         if (mCancelled) {
             throw new IOException("cancelled");
         }
-        final HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
+        final HttpURLConnection c = Net.open(address, CONNECT_TIMEOUT, READ_TIMEOUT, Net.AGENT);
         c.setRequestMethod(method);
-        c.setConnectTimeout(CONNECT_TIMEOUT);
-        c.setReadTimeout(READ_TIMEOUT);
-        c.setRequestProperty("User-Agent", "ON-FireAI");
         if (!mKey.isEmpty()) {
             c.setRequestProperty("Authorization", "Bearer " + mKey);
         }
@@ -390,7 +370,7 @@ final class LlmClient {
             String message = "";
             final InputStream error = c.getErrorStream();
             if (error != null) {
-                message = readAll(error);
+                message = Net.readAll(error);
                 try {
                     final JSONObject json = new JSONObject(message);
                     final JSONObject err = json.optJSONObject("error");
@@ -405,19 +385,6 @@ final class LlmClient {
             throw new ServerException(code + (message.isEmpty() ? "" : " " + message));
         }
         return c.getInputStream();
-    }
-
-    static String readAll(InputStream in) throws IOException {
-        final ByteArrayOutputStream out = new ByteArrayOutputStream();
-        final byte[] buffer = new byte[8192];
-        int n;
-        while ((n = in.read(buffer)) > 0) {
-            out.write(buffer, 0, n);
-            if (out.size() > 4 * 1024 * 1024) {
-                throw new IOException("too large");
-            }
-        }
-        return out.toString("UTF-8");
     }
 
     /** Drops a <think>...</think> block some models write before their answer. */

@@ -16,6 +16,8 @@
 
 package org.onfirelos.ai;
 
+import static org.onfirelos.ai.Prefs.TAG;
+
 import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -44,7 +46,6 @@ import java.util.Random;
  */
 public class Sounds extends Service {
 
-    private static final String TAG = "ONFireAI";
     private static final String CHANNEL = "sounds";
     private static final String EXTRA_KIND = "kind";
     private static final String EXTRA_MINUTES = "minutes";
@@ -52,7 +53,6 @@ public class Sounds extends Service {
     /** The sleep timer's moment: everything that plays fades out and stops. */
     static final String ACTION_SLEEP = "org.onfirelos.ai.sounds.SLEEP";
     private static final int RATE = 22050;
-    static final String[] KINDS = { "rain", "sea", "noise", "hum" };
 
     private volatile boolean mPlaying;
     private volatile long mStopAt;
