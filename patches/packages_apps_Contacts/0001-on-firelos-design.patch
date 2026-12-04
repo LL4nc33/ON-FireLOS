@@ -153,6 +153,17 @@ index 0000000..9654ad1
 +<resources>
 +    <dimen name="onfirelos_large_title_height">96dp</dimen>
 +</resources>
+diff --git a/res/values-night/onfirelos_bars.xml b/res/values-night/onfirelos_bars.xml
+new file mode 100644
+index 0000000..831f749
+--- /dev/null
++++ b/res/values-night/onfirelos_bars.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0. -->
++<resources>
++    <bool name="onfirelos_light_nav_bar">false</bool>
++</resources>
 diff --git a/res/values-night/onfirelos_colors.xml b/res/values-night/onfirelos_colors.xml
 new file mode 100644
 index 0000000..5d2db69
@@ -182,7 +193,7 @@ index 0000000..5d2db69
 +    <color name="onfirelos_on_background">#E4E6DD</color>
 +</resources>
 diff --git a/res/values-v27/styles.xml b/res/values-v27/styles.xml
-index ca71d40..93b8ac7 100644
+index ca71d40..bcda2d2 100644
 --- a/res/values-v27/styles.xml
 +++ b/res/values-v27/styles.xml
 @@ -12,7 +12,11 @@
@@ -198,6 +209,28 @@ index ca71d40..93b8ac7 100644
          <item name="android:alertDialogTheme">@style/ContactsAlertDialogTheme</item>
          <item name="list_item_height">@dimen/contact_browser_list_item_height</item>
          <item name="list_section_header_height">24dip</item>
+@@ -49,8 +53,8 @@
+         <!-- Popup menu -->
+         <item name="android:popupMenuStyle">@style/PopupMenuStyle</item>
+         <item name="android:navigationBarColor">@color/navigation_bar_bg</item>
+-        <item name="android:navigationBarDividerColor">@color/navigation_bar_divider</item>
+-        <item name="android:windowLightNavigationBar">true</item>
++        <item name="android:navigationBarDividerColor">@color/navigation_bar_bg</item>
++        <item name="android:windowLightNavigationBar">@bool/onfirelos_light_nav_bar</item>
+     </style>
+ 
+     <style name="LaunchScreenTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+@@ -59,8 +63,8 @@
+         <!-- TODO(yaolu): Switch to use quantum_grey if in Google3 -->
+         <item name="android:colorPrimaryDark">#9e9e9e</item>
+         <item name="android:navigationBarColor">@color/navigation_bar_bg</item>
+-        <item name="android:navigationBarDividerColor">@color/navigation_bar_divider</item>
+-        <item name="android:windowLightNavigationBar">true</item>
++        <item name="android:navigationBarDividerColor">@color/navigation_bar_bg</item>
++        <item name="android:windowLightNavigationBar">@bool/onfirelos_light_nav_bar</item>
+     </style>
+ 
+     <style name="PeopleThemeAppCompat" parent="Theme.AppCompat.Light.DarkActionBar">
 @@ -83,8 +87,11 @@
          <item name="colorPrimaryDark">@color/primary_color_dark</item>
          <item name="android:colorPrimary">@color/primary_color</item>
@@ -212,6 +245,17 @@ index ca71d40..93b8ac7 100644
          <item name="android:alertDialogTheme">@style/ContactsAlertDialogThemeAppCompat</item>
          <item name="alertDialogTheme">@style/ContactsAlertDialogThemeAppCompat</item>
          <item name="list_item_height">@dimen/contact_browser_list_item_height</item>
+@@ -127,8 +134,8 @@
+         <item name="android:popupMenuStyle">@style/PopupMenuStyleAppCompat</item>
+         <item name="popupMenuStyle">@style/PopupMenuStyleAppCompat</item>
+         <item name="android:navigationBarColor">@color/navigation_bar_bg</item>
+-        <item name="android:navigationBarDividerColor">@color/navigation_bar_divider</item>
+-        <item name="android:windowLightNavigationBar">true</item>
++        <item name="android:navigationBarDividerColor">@color/navigation_bar_bg</item>
++        <item name="android:windowLightNavigationBar">@bool/onfirelos_light_nav_bar</item>
+     </style>
+ 
+ </resources>
 diff --git a/res/values/colors.xml b/res/values/colors.xml
 index aeba877..050ea8a 100644
 --- a/res/values/colors.xml
@@ -275,6 +319,29 @@ index aeba877..050ea8a 100644
      <color name="contact_all_list_background_color">#FFFFFF</color>
  
      <!-- Text color used for character counter when the max limit has been exceeded -->
+diff --git a/res/values/lineage_colors.xml b/res/values/lineage_colors.xml
+index 6aee4d2..b094c8b 100644
+--- a/res/values/lineage_colors.xml
++++ b/res/values/lineage_colors.xml
+@@ -15,6 +15,6 @@
+      limitations under the License.
+ -->
+ <resources>
+-    <color name="navigation_bar_bg">@android:color/white</color>
++    <color name="navigation_bar_bg">@color/onfirelos_background</color>
+     <color name="navigation_bar_divider">#1f000000</color>
+ </resources>
+diff --git a/res/values/onfirelos_bars.xml b/res/values/onfirelos_bars.xml
+new file mode 100644
+index 0000000..eaa663a
+--- /dev/null
++++ b/res/values/onfirelos_bars.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0. -->
++<resources>
++    <bool name="onfirelos_light_nav_bar">true</bool>
++</resources>
 diff --git a/res/values/onfirelos_colors.xml b/res/values/onfirelos_colors.xml
 new file mode 100644
 index 0000000..d6bedd1

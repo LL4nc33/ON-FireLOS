@@ -1,0 +1,12 @@
+diff --git a/config/permissions/privapp-permissions-lineage.xml b/config/permissions/privapp-permissions-lineage.xml
+index a53eb30..47a0e6d 100644
+--- a/config/permissions/privapp-permissions-lineage.xml
++++ b/config/permissions/privapp-permissions-lineage.xml
+@@ -34,6 +34,7 @@
+     <!-- Additional permissions on top of privapp-permissions-platform.xml -->
+     <privapp-permissions package="com.android.launcher3">
+         <permission name="android.permission.MANAGE_ACTIVITY_STACKS"/>
++        <permission name="android.permission.PACKAGE_USAGE_STATS"/>
+         <permission name="android.permission.STATUS_BAR"/>
+     </privapp-permissions>
+ 

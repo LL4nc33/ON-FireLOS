@@ -1,5 +1,5 @@
 diff --git a/BoardConfig.mk b/BoardConfig.mk
-index 0134616..592774b 100644
+index 0134616..b13a92b 100644
 --- a/BoardConfig.mk
 +++ b/BoardConfig.mk
 @@ -1,4 +1,26 @@
@@ -140,7 +140,7 @@ index 0134616..592774b 100644
 +# ON-FireLOS: the bundled apps this ROM reworks carry it in their version
 +# name, after their own number (app-versions.py): "ON-FireLOS 1.01 (20261108)".
 +# ONFIRELOS_VERSION is the release number, counted up per release.
-+ONFIRELOS_VERSION := 1.25
++ONFIRELOS_VERSION := 1.26
 +ONFIRELOS_APP_VERSION := ON-FireLOS $(ONFIRELOS_VERSION) ($(shell date +%Y%m%d))
 diff --git a/bluetooth/libbt-vendor/mtk.c b/bluetooth/libbt-vendor/mtk.c
 index eaf233b..f60137e 100644
@@ -12705,7 +12705,7 @@ index 0000000..71cec84
 +</resources>
 diff --git a/overlay/packages/apps/Contacts/res/values-night/colors.xml b/overlay/packages/apps/Contacts/res/values-night/colors.xml
 new file mode 100644
-index 0000000..366d34d
+index 0000000..324ecbd
 --- /dev/null
 +++ b/overlay/packages/apps/Contacts/res/values-night/colors.xml
 @@ -0,0 +1,71 @@
@@ -12738,8 +12738,8 @@ index 0000000..366d34d
 +    <color name="actionbar_color_grey_solid">#B3FFFFFF</color>
 +    <color name="actionbar_text_color_black">#DEFFFFFF</color>
 +    <color name="actionbar_icon_color_grey">#B3FFFFFF</color>
-+    <color name="navigation_bar_bg">#000000</color>
-+    <color name="navigation_bar_divider">#1FFFFFFF</color>
++    <color name="navigation_bar_bg">@color/onfirelos_background</color>
++    <color name="navigation_bar_divider">@color/onfirelos_background</color>
 +    <!-- search box in the tool bar -->
 +    <color name="searchbox_background_color">@color/onfirelos_surface_variant</color>
 +    <color name="searchbox_text_color">#DEFFFFFF</color>

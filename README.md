@@ -9,6 +9,7 @@ later.
 
 - **Android 9** instead of Fire OS 5
 - **New design:** large titles, cards, light and dark
+- **App list** with your most used apps on top, its own swipe apart from the app switcher
 - **Camera** (photo, video), Bluetooth, 5GHz Wi-Fi
 - **Chromium 138:** ad blocking, web apps, reader, picture in picture
 - **YouTube** smooth up to 1080p, **Widevine L1** for streaming apps

@@ -12,6 +12,19 @@ index 5a94894..d7e688e 100644
  include $(BUILD_PACKAGE)
  
  
+diff --git a/AndroidManifest-common.xml b/AndroidManifest-common.xml
+index 211e1ff..f5436b0 100644
+--- a/AndroidManifest-common.xml
++++ b/AndroidManifest-common.xml
+@@ -43,6 +43,8 @@
+     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
++    <!-- ON-FireLOS: all apps' "Frequently used" row (UsageRow) -->
++    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+ 
+     <application
+         android:backupAgent="com.android.launcher3.LauncherBackupAgent"
 diff --git a/AndroidManifest.xml b/AndroidManifest.xml
 index 9ac632f..727b80b 100644
 --- a/AndroidManifest.xml
@@ -25,6 +38,65 @@ index 9ac632f..727b80b 100644
              android:theme="@android:style/Theme.DeviceDefault.Settings"
              android:autoRemoveFromRecents="true">
              <intent-filter>
+diff --git a/quickstep/src/com/android/launcher3/uioverrides/PortraitStatesTouchController.java b/quickstep/src/com/android/launcher3/uioverrides/PortraitStatesTouchController.java
+index 0eead88..bf38c89 100644
+--- a/quickstep/src/com/android/launcher3/uioverrides/PortraitStatesTouchController.java
++++ b/quickstep/src/com/android/launcher3/uioverrides/PortraitStatesTouchController.java
+@@ -70,6 +70,9 @@ public class PortraitStatesTouchController extends AbstractStateChangeTouchContr
+     // If true, we will finish the current animation instantly on second touch.
+     private boolean mFinishFastOnSecondTouch;
+ 
++    // ON-FireLOS: whether the touch came from the navigation bar (the app switcher's gesture).
++    private boolean mFromNavBar;
++
+ 
+     public PortraitStatesTouchController(Launcher l) {
+         super(l, SwipeDetector.VERTICAL);
+@@ -77,6 +80,9 @@ public class PortraitStatesTouchController extends AbstractStateChangeTouchContr
+ 
+     @Override
+     protected boolean canInterceptTouch(MotionEvent ev) {
++        // ON-FireLOS: a swipe up from the navigation bar opens the app switcher, any other swipe
++        // up on the home screen opens all apps; neither runs on into the other.
++        mFromNavBar = (ev.getEdgeFlags() & TouchInteractionService.EDGE_NAV_BAR) != 0;
+         if (mCurrentAnimation != null) {
+             if (mFinishFastOnSecondTouch) {
+                 // TODO: Animate to finish instead.
+@@ -101,8 +107,9 @@ public class PortraitStatesTouchController extends AbstractStateChangeTouchContr
+             if (!mLauncher.getAppsView().shouldContainerScroll(ev)) {
+                 return false;
+             }
+-        } else {
+-            // For all other states, only listen if the event originated below the hotseat height
++        } else if (!mLauncher.isInState(NORMAL) || mFromNavBar) {
++            // For all other states, only listen if the event originated below the hotseat height;
++            // on the home screen, a swipe up anywhere opens all apps.
+             DeviceProfile dp = mLauncher.getDeviceProfile();
+             int hotseatHeight = dp.hotseatBarSizePx + dp.getInsets().bottom;
+             if (ev.getY() < (mLauncher.getDragLayer().getHeight() - hotseatHeight)) {
+@@ -122,9 +129,9 @@ public class PortraitStatesTouchController extends AbstractStateChangeTouchContr
+             return TouchInteractionService.isConnected() ?
+                     mLauncher.getStateManager().getLastState() : NORMAL;
+         } else if (fromState == OVERVIEW) {
+-            return isDragTowardPositive ? ALL_APPS : NORMAL;
++            return isDragTowardPositive ? OVERVIEW : NORMAL;
+         } else if (fromState == NORMAL && isDragTowardPositive) {
+-            return TouchInteractionService.isConnected() ? OVERVIEW : ALL_APPS;
++            return mFromNavBar && TouchInteractionService.isConnected() ? OVERVIEW : ALL_APPS;
+         }
+         return fromState;
+     }
+@@ -240,7 +247,9 @@ public class PortraitStatesTouchController extends AbstractStateChangeTouchContr
+             mFinishFastOnSecondTouch = true;
+             if (isFling && expectedDuration != 0) {
+                 // Update all apps interpolator to add a bit of overshoot starting from currFraction
+-                final float currFraction = mCurrentAnimation.getProgressFraction();
++                // ON-FireLOS: the swipe stops at the app switcher now and can end past it; the
++                // overshoot then starts just short of it (from past it, it threw).
++                final float currFraction = Math.min(mCurrentAnimation.getProgressFraction(), 0.99f);
+                 mAllAppsInterpolatorWrapper.baseInterpolator = Interpolators.clampToProgress(
+                         Interpolators.overshootInterpolatorForVelocity(velocity), currFraction, 1);
+                 animator.setDuration(Math.min(expectedDuration, ATOMIC_DURATION))
 diff --git a/quickstep/src/com/android/quickstep/views/LauncherRecentsView.java b/quickstep/src/com/android/quickstep/views/LauncherRecentsView.java
 index 7c5828b..f68fa96 100644
 --- a/quickstep/src/com/android/quickstep/views/LauncherRecentsView.java
@@ -220,6 +292,129 @@ index e18708b..1384798 100644
          boolean isEmpty = getChildCount() == 0;
          boolean hasSizeChanged = mLastMeasureSize.x != getWidth()
                  || mLastMeasureSize.y != getHeight();
+diff --git a/quickstep/src/com/android/quickstep/views/ShelfScrimView.java b/quickstep/src/com/android/quickstep/views/ShelfScrimView.java
+index 8b5e832..e6dc8d6 100644
+--- a/quickstep/src/com/android/quickstep/views/ShelfScrimView.java
++++ b/quickstep/src/com/android/quickstep/views/ShelfScrimView.java
+@@ -32,7 +32,6 @@ import android.util.AttributeSet;
+ import com.android.launcher3.DeviceProfile;
+ import com.android.launcher3.R;
+ import com.android.launcher3.Utilities;
+-import com.android.launcher3.anim.Interpolators;
+ import com.android.launcher3.util.Themes;
+ import com.android.launcher3.views.ScrimView;
+ 
+@@ -45,19 +44,20 @@ import com.android.launcher3.views.ScrimView;
+  */
+ public class ShelfScrimView extends ScrimView {
+ 
+-    // If the progress is more than this, shelf follows the finger, otherwise it moves faster to
+-    // cover the whole screen
+-    private static final float SCRIM_CATCHUP_THRESHOLD = 0.2f;
+-
+     // In transposed layout, we simply draw a flat color.
+     private boolean mDrawingFlatColor;
+ 
+     // For shelf mode
+-    private final int mEndAlpha;
+     private final float mRadius;
+     private final int mMaxScrimAlpha;
+     private final Paint mPaint;
+ 
++    // ON-FireLOS: the sheet's handle.
++    private final int mHandleColor;
++    private final float mHandleWidth;
++    private final float mHandleHeight;
++    private final float mHandleTop;
++
+     // Mid point where the alpha changes
+     private int mMidAlpha;
+     private float mMidProgress;
+@@ -67,7 +67,6 @@ public class ShelfScrimView extends ScrimView {
+     private final float mShelfOffset;
+     private float mTopOffset;
+     private float mShelfTop;
+-    private float mShelfTopAtThreshold;
+ 
+     private int mShelfColor;
+     private int mRemainingScreenColor;
+@@ -80,9 +79,12 @@ public class ShelfScrimView extends ScrimView {
+         super(context, attrs);
+         mMaxScrimAlpha = Math.round(OVERVIEW.getWorkspaceScrimAlpha(mLauncher) * 255);
+ 
+-        mEndAlpha = Color.alpha(mEndScrim);
+-        mRadius = mLauncher.getResources().getDimension(R.dimen.shelf_surface_radius);
++        mRadius = mLauncher.getResources().getDimension(R.dimen.onfirelos_drawer_radius);
+         mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        mHandleColor = context.getColor(R.color.onfirelos_drawer_line);
++        mHandleWidth = context.getResources().getDimension(R.dimen.onfirelos_drawer_handle_width);
++        mHandleHeight = context.getResources().getDimension(R.dimen.onfirelos_drawer_handle_height);
++        mHandleTop = context.getResources().getDimension(R.dimen.onfirelos_drawer_handle_top);
+ 
+         mShelfOffset = context.getResources().getDimension(R.dimen.shelf_surface_offset);
+         // Just assume the easiest UI for now, until we have the proper layout information.
+@@ -108,8 +110,8 @@ public class ShelfScrimView extends ScrimView {
+             mMidAlpha = mMidProgress >= 1 ? 0
+                     : Themes.getAttrInteger(getContext(), R.attr.allAppsInterimScrimAlpha);
+ 
+-            mTopOffset = dp.getInsets().top - mShelfOffset;
+-            mShelfTopAtThreshold = mShiftRange * SCRIM_CATCHUP_THRESHOLD + mTopOffset;
++            // ON-FireLOS: the sheet ends under the status bar.
++            mTopOffset = dp.getInsets().top;
+             updateColors();
+         }
+         updateDragHandleAlpha();
+@@ -125,12 +127,8 @@ public class ShelfScrimView extends ScrimView {
+         }
+ 
+         mDragHandleOffset = mShelfOffset - mDragHandleSize;
+-        if (mProgress >= SCRIM_CATCHUP_THRESHOLD) {
+-            mShelfTop = mShiftRange * mProgress + mTopOffset;
+-        } else {
+-            mShelfTop = Utilities.mapRange(mProgress / SCRIM_CATCHUP_THRESHOLD, -mRadius,
+-                    mShelfTopAtThreshold);
+-        }
++        // ON-FireLOS: the sheet's edge goes with the apps on it.
++        mShelfTop = mShiftRange * mProgress + mTopOffset;
+ 
+         if (mProgress >= 1) {
+             mRemainingScreenColor = 0;
+@@ -144,11 +142,8 @@ public class ShelfScrimView extends ScrimView {
+         } else {
+             mDragHandleOffset += mShiftRange * (mMidProgress - mProgress);
+ 
+-            // Note that these ranges and interpolators are inverted because progress goes 1 to 0.
+-            int alpha = Math.round(
+-                    Utilities.mapToRange(mProgress, (float) 0, mMidProgress, (float) mEndAlpha,
+-                            (float) mMidAlpha, Interpolators.clampToProgress(ACCEL, 0.5f, 1f)));
+-            mShelfColor = setAlphaComponent(mEndScrim, alpha);
++            // ON-FireLOS: solid all the way, as a sheet pulled up.
++            mShelfColor = mEndScrim;
+ 
+             int remainingScrimAlpha = Math.round(
+                     Utilities.mapToRange(mProgress, (float) 0, mMidProgress, mMaxScrimAlpha,
+@@ -173,9 +168,6 @@ public class ShelfScrimView extends ScrimView {
+ 
+         if (Color.alpha(mShelfColor) == 0) {
+             return;
+-        } else if (mProgress <= 0) {
+-            canvas.drawColor(mShelfColor);
+-            return;
+         }
+ 
+         int height = getHeight();
+@@ -202,5 +194,11 @@ public class ShelfScrimView extends ScrimView {
+ 
+         mPaint.setColor(mShelfColor);
+         canvas.drawRoundRect(0, mShelfTop, width, height + mRadius, mRadius, mRadius, mPaint);
++
++        // ON-FireLOS: the handle at the sheet's top.
++        mPaint.setColor(setAlphaComponent(mHandleColor, Color.alpha(mShelfColor)));
++        float top = mShelfTop + mHandleTop;
++        canvas.drawRoundRect((width - mHandleWidth) / 2, top, (width + mHandleWidth) / 2,
++                top + mHandleHeight, mHandleHeight / 2, mHandleHeight / 2, mPaint);
+     }
+ }
 diff --git a/res/drawable/ic_options_system_monitor.xml b/res/drawable/ic_options_system_monitor.xml
 new file mode 100644
 index 0000000..28016db
@@ -307,6 +502,19 @@ index 0000000..5e1ac70
 +    <path android:fillColor="#FFFFB74D" android:pathData="M10,27h14v3h-14z" />
 +    <path android:fillColor="#FF8AA366" android:pathData="M10,35h22v3h-22z" />
 +</vector>
+diff --git a/res/drawable/onfirelos_drawer_search.xml b/res/drawable/onfirelos_drawer_search.xml
+new file mode 100644
+index 0000000..cc3ee4a
+--- /dev/null
++++ b/res/drawable/onfirelos_drawer_search.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <corners android:radius="100dp" />
++    <solid android:color="@color/onfirelos_drawer_search" />
++</shape>
 diff --git a/res/drawable/onfirelos_ic_expand.xml b/res/drawable/onfirelos_ic_expand.xml
 new file mode 100644
 index 0000000..2968952
@@ -403,6 +611,68 @@ index 0000000..ca3a37d
 +    <corners android:topLeftRadius="28dp" android:topRightRadius="28dp" />
 +    <solid android:color="@color/onfirelos_widgets_background" />
 +</shape>
+diff --git a/res/layout/all_apps_icon.xml b/res/layout/all_apps_icon.xml
+index 79fb612..2210ac9 100644
+--- a/res/layout/all_apps_icon.xml
++++ b/res/layout/all_apps_icon.xml
+@@ -23,6 +23,11 @@
+     android:stateListAnimator="@animator/all_apps_fastscroll_icon_anim"
+     launcher:iconDisplay="all_apps"
+     launcher:centerVertically="true"
++    android:singleLine="false"
++    android:maxLines="2"
++    android:ellipsize="end"
++    android:hyphenationFrequency="normal"
++    android:textColor="@color/onfirelos_drawer_text"
+     android:paddingLeft="@dimen/dynamic_grid_cell_padding_x"
+     android:paddingRight="@dimen/dynamic_grid_cell_padding_x" />
+ 
+diff --git a/res/layout/onfirelos_drawer_heading.xml b/res/layout/onfirelos_drawer_heading.xml
+new file mode 100644
+index 0000000..0464715
+--- /dev/null
++++ b/res/layout/onfirelos_drawer_heading.xml
+@@ -0,0 +1,14 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<TextView xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:paddingStart="@dimen/onfirelos_drawer_heading_start"
++    android:paddingEnd="@dimen/onfirelos_drawer_heading_start"
++    android:paddingTop="20dp"
++    android:paddingBottom="8dp"
++    android:accessibilityHeading="true"
++    android:focusable="false"
++    android:fontFamily="sans-serif-medium"
++    android:textColor="@color/onfirelos_drawer_accent"
++    android:textSize="14sp" />
+diff --git a/res/layout/search_container_all_apps.xml b/res/layout/search_container_all_apps.xml
+index fd9cb60..f9b1500 100644
+--- a/res/layout/search_container_all_apps.xml
++++ b/res/layout/search_container_all_apps.xml
+@@ -20,8 +20,8 @@
+     android:layout_height="@dimen/all_apps_search_bar_field_height"
+     android:layout_centerHorizontal="true"
+     android:layout_gravity="top|center_horizontal"
+-    android:background="@drawable/bg_all_apps_searchbox"
+-    android:elevation="1dp"
++    android:background="@drawable/onfirelos_drawer_search"
++    android:elevation="0dp"
+     android:focusableInTouchMode="true"
+     android:gravity="center"
+     android:hint="@string/all_apps_search_bar_hint"
+@@ -32,7 +32,7 @@
+     android:saveEnabled="false"
+     android:scrollHorizontally="true"
+     android:singleLine="true"
+-    android:textColor="?android:attr/textColorSecondary"
+-    android:textColorHint="@drawable/all_apps_search_hint"
++    android:textColor="@color/onfirelos_drawer_text"
++    android:textColorHint="@color/onfirelos_drawer_text_quiet"
+     android:textSize="16sp"
+     android:translationY="24dp" />
+\ No newline at end of file
 diff --git a/res/layout/system_monitor_widget.xml b/res/layout/system_monitor_widget.xml
 new file mode 100644
 index 0000000..c5fc87c
@@ -851,6 +1121,19 @@ index 33c981a..0c481ed 100644
          android:showDividers="none"/>
  </HorizontalScrollView>
 \ No newline at end of file
+diff --git a/res/values-af/onfirelos_drawer_strings.xml b/res/values-af/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..c3effb9
+--- /dev/null
++++ b/res/values-af/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Gereeld gebruik</string>
++    <string name="onfirelos_drawer_all">Alle programme</string>
++</resources>
 diff --git a/res/values-af/onfirelos_strings.xml b/res/values-af/onfirelos_strings.xml
 new file mode 100644
 index 0000000..b5fb102
@@ -866,6 +1149,19 @@ index 0000000..b5fb102
 +    <string name="system_monitor_storage">Berging</string>
 +    <string name="webapp_uninstall_message">Die webprogram en sy ikone word verwyder. Wat die werf gestoor het, bly in die blaaier.</string>
 +    <string name="webapp_uninstall_title">Deïnstalleer %1$s?</string>
++</resources>
+diff --git a/res/values-am/onfirelos_drawer_strings.xml b/res/values-am/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..92031d6
+--- /dev/null
++++ b/res/values-am/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">በብዛት ጥቅም ላይ የዋሉ</string>
++    <string name="onfirelos_drawer_all">ሁሉም መተግበሪያዎች</string>
 +</resources>
 diff --git a/res/values-am/onfirelos_strings.xml b/res/values-am/onfirelos_strings.xml
 new file mode 100644
@@ -883,6 +1179,19 @@ index 0000000..76932e0
 +    <string name="webapp_uninstall_message">የድር መተግበሪያው እና አዶዎቹ ይወገዳሉ። ጣቢያው ያስቀመጠው በአሳሹ ውስጥ ይቆያል።</string>
 +    <string name="webapp_uninstall_title">%1$s ይራገፍ?</string>
 +</resources>
+diff --git a/res/values-ar/onfirelos_drawer_strings.xml b/res/values-ar/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..978ce07
+--- /dev/null
++++ b/res/values-ar/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">الأكثر استخدامًا</string>
++    <string name="onfirelos_drawer_all">كل التطبيقات</string>
++</resources>
 diff --git a/res/values-ar/onfirelos_strings.xml b/res/values-ar/onfirelos_strings.xml
 new file mode 100644
 index 0000000..b3d0d2f
@@ -898,6 +1207,19 @@ index 0000000..b3d0d2f
 +    <string name="system_monitor_storage">مساحة التخزين</string>
 +    <string name="webapp_uninstall_message">ستتم إزالة تطبيق الويب ورموزه. تبقى البيانات التي حفظها الموقع في المتصفح.</string>
 +    <string name="webapp_uninstall_title">هل تريد إلغاء تثبيت %1$s؟</string>
++</resources>
+diff --git a/res/values-as/onfirelos_drawer_strings.xml b/res/values-as/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..94a8f86
+--- /dev/null
++++ b/res/values-as/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">সঘনাই ব্যৱহৃত</string>
++    <string name="onfirelos_drawer_all">সকলো এপ্</string>
 +</resources>
 diff --git a/res/values-as/onfirelos_strings.xml b/res/values-as/onfirelos_strings.xml
 new file mode 100644
@@ -915,6 +1237,19 @@ index 0000000..dc0b887
 +    <string name="webapp_uninstall_message">ৱেব এপটো আৰু ইয়াৰ চিহ্নসমূহ আঁতৰোৱা হ’ব। ছাইটটোৱে ছেভ কৰা বস্তুবোৰ ব্ৰাউজাৰত থাকি যাব।</string>
 +    <string name="webapp_uninstall_title">%1$s আনইনষ্টল কৰিবনে?</string>
 +</resources>
+diff --git a/res/values-az/onfirelos_drawer_strings.xml b/res/values-az/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..cd4e6a9
+--- /dev/null
++++ b/res/values-az/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Tez-tez istifadə edilən</string>
++    <string name="onfirelos_drawer_all">Bütün tətbiqlər</string>
++</resources>
 diff --git a/res/values-az/onfirelos_strings.xml b/res/values-az/onfirelos_strings.xml
 new file mode 100644
 index 0000000..b37e424
@@ -930,6 +1265,19 @@ index 0000000..b37e424
 +    <string name="system_monitor_storage">Yaddaş</string>
 +    <string name="webapp_uninstall_message">Veb tətbiq və onun ikonaları silinir. Saytın yadda saxladıqları brauzerdə qalır.</string>
 +    <string name="webapp_uninstall_title">%1$s sistemdən silinsin?</string>
++</resources>
+diff --git a/res/values-be/onfirelos_drawer_strings.xml b/res/values-be/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..dd81bea
+--- /dev/null
++++ b/res/values-be/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Часта выкарыстоўваюцца</string>
++    <string name="onfirelos_drawer_all">Усе праграмы</string>
 +</resources>
 diff --git a/res/values-be/onfirelos_strings.xml b/res/values-be/onfirelos_strings.xml
 new file mode 100644
@@ -947,6 +1295,19 @@ index 0000000..dfbf9a8
 +    <string name="webapp_uninstall_message">Вэб-праграма і яе значкі будуць выдалены. Тое, што захаваў сайт, застанецца ў браўзеры.</string>
 +    <string name="webapp_uninstall_title">Выдаліць праграму «%1$s»?</string>
 +</resources>
+diff --git a/res/values-bg/onfirelos_drawer_strings.xml b/res/values-bg/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..678b2a6
+--- /dev/null
++++ b/res/values-bg/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Често използвани</string>
++    <string name="onfirelos_drawer_all">Всички приложения</string>
++</resources>
 diff --git a/res/values-bg/onfirelos_strings.xml b/res/values-bg/onfirelos_strings.xml
 new file mode 100644
 index 0000000..7f4ad48
@@ -962,6 +1323,19 @@ index 0000000..7f4ad48
 +    <string name="system_monitor_storage">Хранилище</string>
 +    <string name="webapp_uninstall_message">Уеб приложението и иконите му ще бъдат премахнати. Запазеното от сайта остава в браузъра.</string>
 +    <string name="webapp_uninstall_title">Да се деинсталира ли „%1$s“?</string>
++</resources>
+diff --git a/res/values-bn/onfirelos_drawer_strings.xml b/res/values-bn/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..e85dbbf
+--- /dev/null
++++ b/res/values-bn/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">প্রায়ই ব্যবহৃত</string>
++    <string name="onfirelos_drawer_all">সব অ্যাপ</string>
 +</resources>
 diff --git a/res/values-bn/onfirelos_strings.xml b/res/values-bn/onfirelos_strings.xml
 new file mode 100644
@@ -979,6 +1353,19 @@ index 0000000..eed35fa
 +    <string name="webapp_uninstall_message">ওয়েব অ্যাপ ও এর আইকনগুলি সরিয়ে দেওয়া হবে। সাইটটি যা সেভ করেছে তা ব্রাউজারে থেকে যাবে।</string>
 +    <string name="webapp_uninstall_title">%1$s আনইনস্টল করবেন?</string>
 +</resources>
+diff --git a/res/values-bs/onfirelos_drawer_strings.xml b/res/values-bs/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..1b4cdbf
+--- /dev/null
++++ b/res/values-bs/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Često korišteno</string>
++    <string name="onfirelos_drawer_all">Sve aplikacije</string>
++</resources>
 diff --git a/res/values-bs/onfirelos_strings.xml b/res/values-bs/onfirelos_strings.xml
 new file mode 100644
 index 0000000..958e0db
@@ -994,6 +1381,19 @@ index 0000000..958e0db
 +    <string name="system_monitor_storage">Pohrana</string>
 +    <string name="webapp_uninstall_message">Web aplikacija i njene ikone se uklanjaju. Ono što je stranica sačuvala ostaje u pregledniku.</string>
 +    <string name="webapp_uninstall_title">Deinstalirati aplikaciju %1$s?</string>
++</resources>
+diff --git a/res/values-ca/onfirelos_drawer_strings.xml b/res/values-ca/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..b93c6e9
+--- /dev/null
++++ b/res/values-ca/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Utilitzades sovint</string>
++    <string name="onfirelos_drawer_all">Totes les aplicacions</string>
 +</resources>
 diff --git a/res/values-ca/onfirelos_strings.xml b/res/values-ca/onfirelos_strings.xml
 new file mode 100644
@@ -1011,6 +1411,19 @@ index 0000000..b527dc7
 +    <string name="webapp_uninstall_message">Se suprimiran l\'aplicació web i les seves icones. El que hagi desat el lloc es mantindrà al navegador.</string>
 +    <string name="webapp_uninstall_title">Vols desinstal·lar %1$s?</string>
 +</resources>
+diff --git a/res/values-cs/onfirelos_drawer_strings.xml b/res/values-cs/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..1f18051
+--- /dev/null
++++ b/res/values-cs/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Často používané</string>
++    <string name="onfirelos_drawer_all">Všechny aplikace</string>
++</resources>
 diff --git a/res/values-cs/onfirelos_strings.xml b/res/values-cs/onfirelos_strings.xml
 new file mode 100644
 index 0000000..0e06bce
@@ -1027,6 +1440,19 @@ index 0000000..0e06bce
 +    <string name="webapp_uninstall_message">Webová aplikace a její ikony budou odstraněny. Data uložená webem zůstanou v prohlížeči.</string>
 +    <string name="webapp_uninstall_title">Odinstalovat aplikaci %1$s?</string>
 +</resources>
+diff --git a/res/values-da/onfirelos_drawer_strings.xml b/res/values-da/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..3908d89
+--- /dev/null
++++ b/res/values-da/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Bruges ofte</string>
++    <string name="onfirelos_drawer_all">Alle apps</string>
++</resources>
 diff --git a/res/values-da/onfirelos_strings.xml b/res/values-da/onfirelos_strings.xml
 new file mode 100644
 index 0000000..54d91e8
@@ -1042,6 +1468,19 @@ index 0000000..54d91e8
 +    <string name="system_monitor_storage">Lagerplads</string>
 +    <string name="webapp_uninstall_message">Webappen og dens ikoner fjernes. Det, websitet har gemt, forbliver i browseren.</string>
 +    <string name="webapp_uninstall_title">Vil du afinstallere %1$s?</string>
++</resources>
+diff --git a/res/values-de/onfirelos_drawer_strings.xml b/res/values-de/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..1e1de0c
+--- /dev/null
++++ b/res/values-de/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Häufig genutzt</string>
++    <string name="onfirelos_drawer_all">Alle Apps</string>
 +</resources>
 diff --git a/res/values-de/onfirelos_menu_strings.xml b/res/values-de/onfirelos_menu_strings.xml
 new file mode 100644
@@ -1086,6 +1525,19 @@ index 0000000..e986f46
 +    <string name="system_monitor_gpu">GPU</string>
 +    <string name="system_monitor_storage">Speicher</string>
 +</resources>
+diff --git a/res/values-el/onfirelos_drawer_strings.xml b/res/values-el/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..16c4650
+--- /dev/null
++++ b/res/values-el/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Χρησιμοποιούνται συχνά</string>
++    <string name="onfirelos_drawer_all">Όλες οι εφαρμογές</string>
++</resources>
 diff --git a/res/values-el/onfirelos_strings.xml b/res/values-el/onfirelos_strings.xml
 new file mode 100644
 index 0000000..fda52a4
@@ -1101,6 +1553,19 @@ index 0000000..fda52a4
 +    <string name="system_monitor_storage">Αποθηκευτικός χώρος</string>
 +    <string name="webapp_uninstall_message">Η εφαρμογή ιστού και τα εικονίδιά της καταργούνται. Ό,τι αποθήκευσε ο ιστότοπος παραμένει στο πρόγραμμα περιήγησης.</string>
 +    <string name="webapp_uninstall_title">Απεγκατάσταση %1$s;</string>
++</resources>
+diff --git a/res/values-es-rUS/onfirelos_drawer_strings.xml b/res/values-es-rUS/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..eccf678
+--- /dev/null
++++ b/res/values-es-rUS/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Usadas con frecuencia</string>
++    <string name="onfirelos_drawer_all">Todas las apps</string>
 +</resources>
 diff --git a/res/values-es-rUS/onfirelos_strings.xml b/res/values-es-rUS/onfirelos_strings.xml
 new file mode 100644
@@ -1118,6 +1583,19 @@ index 0000000..e184808
 +    <string name="webapp_uninstall_message">Se quitarán la app web y sus íconos. Lo que haya guardado el sitio permanecerá en el navegador.</string>
 +    <string name="webapp_uninstall_title">¿Quieres desinstalar %1$s?</string>
 +</resources>
+diff --git a/res/values-es/onfirelos_drawer_strings.xml b/res/values-es/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..5043c98
+--- /dev/null
++++ b/res/values-es/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Usadas con frecuencia</string>
++    <string name="onfirelos_drawer_all">Todas las aplicaciones</string>
++</resources>
 diff --git a/res/values-es/onfirelos_strings.xml b/res/values-es/onfirelos_strings.xml
 new file mode 100644
 index 0000000..77e7fa4
@@ -1133,6 +1611,19 @@ index 0000000..77e7fa4
 +    <string name="system_monitor_storage">Almacenamiento</string>
 +    <string name="webapp_uninstall_message">Se eliminarán la aplicación web y sus iconos. Lo que haya guardado el sitio se conservará en el navegador.</string>
 +    <string name="webapp_uninstall_title">¿Desinstalar %1$s?</string>
++</resources>
+diff --git a/res/values-et/onfirelos_drawer_strings.xml b/res/values-et/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..4eff281
+--- /dev/null
++++ b/res/values-et/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Sageli kasutatud</string>
++    <string name="onfirelos_drawer_all">Kõik rakendused</string>
 +</resources>
 diff --git a/res/values-et/onfirelos_strings.xml b/res/values-et/onfirelos_strings.xml
 new file mode 100644
@@ -1150,6 +1641,19 @@ index 0000000..b81860a
 +    <string name="webapp_uninstall_message">Veebirakendus ja selle ikoonid eemaldatakse. Saidi salvestatud andmed jäävad brauserisse.</string>
 +    <string name="webapp_uninstall_title">Kas desinstallida %1$s?</string>
 +</resources>
+diff --git a/res/values-eu/onfirelos_drawer_strings.xml b/res/values-eu/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..43285e4
+--- /dev/null
++++ b/res/values-eu/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Maiz erabiliak</string>
++    <string name="onfirelos_drawer_all">Aplikazio guztiak</string>
++</resources>
 diff --git a/res/values-eu/onfirelos_strings.xml b/res/values-eu/onfirelos_strings.xml
 new file mode 100644
 index 0000000..bd84871
@@ -1165,6 +1669,19 @@ index 0000000..bd84871
 +    <string name="system_monitor_storage">Memoria</string>
 +    <string name="webapp_uninstall_message">Web-aplikazioa eta haren ikonoak kendu egingo dira. Webguneak gordetakoa arakatzailean geratuko da.</string>
 +    <string name="webapp_uninstall_title">%1$s desinstalatu nahi duzu?</string>
++</resources>
+diff --git a/res/values-fa/onfirelos_drawer_strings.xml b/res/values-fa/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..5e5626d
+--- /dev/null
++++ b/res/values-fa/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">پرکاربرد</string>
++    <string name="onfirelos_drawer_all">همه برنامه‌ها</string>
 +</resources>
 diff --git a/res/values-fa/onfirelos_strings.xml b/res/values-fa/onfirelos_strings.xml
 new file mode 100644
@@ -1182,6 +1699,19 @@ index 0000000..ea2db84
 +    <string name="webapp_uninstall_message">برنامه وب و نمادهای آن حذف می‌شوند. آنچه سایت ذخیره کرده است در مرورگر باقی می‌ماند.</string>
 +    <string name="webapp_uninstall_title">%1$s حذف نصب شود؟</string>
 +</resources>
+diff --git a/res/values-fi/onfirelos_drawer_strings.xml b/res/values-fi/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..f3156df
+--- /dev/null
++++ b/res/values-fi/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Usein käytetyt</string>
++    <string name="onfirelos_drawer_all">Kaikki sovellukset</string>
++</resources>
 diff --git a/res/values-fi/onfirelos_strings.xml b/res/values-fi/onfirelos_strings.xml
 new file mode 100644
 index 0000000..60d172b
@@ -1197,6 +1727,19 @@ index 0000000..60d172b
 +    <string name="system_monitor_storage">Tallennustila</string>
 +    <string name="webapp_uninstall_message">Verkkosovellus ja sen kuvakkeet poistetaan. Sivuston tallentamat tiedot jäävät selaimeen.</string>
 +    <string name="webapp_uninstall_title">Poistetaanko %1$s?</string>
++</resources>
+diff --git a/res/values-fr-rCA/onfirelos_drawer_strings.xml b/res/values-fr-rCA/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..5e02915
+--- /dev/null
++++ b/res/values-fr-rCA/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Utilisées fréquemment</string>
++    <string name="onfirelos_drawer_all">Toutes les applis</string>
 +</resources>
 diff --git a/res/values-fr-rCA/onfirelos_strings.xml b/res/values-fr-rCA/onfirelos_strings.xml
 new file mode 100644
@@ -1214,6 +1757,19 @@ index 0000000..d51f885
 +    <string name="webapp_uninstall_message">L\'appli Web et ses icônes seront supprimées. Les données enregistrées par le site restent dans le navigateur.</string>
 +    <string name="webapp_uninstall_title">Désinstaller %1$s?</string>
 +</resources>
+diff --git a/res/values-fr/onfirelos_drawer_strings.xml b/res/values-fr/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..865dfcf
+--- /dev/null
++++ b/res/values-fr/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Fréquemment utilisées</string>
++    <string name="onfirelos_drawer_all">Toutes les applis</string>
++</resources>
 diff --git a/res/values-fr/onfirelos_strings.xml b/res/values-fr/onfirelos_strings.xml
 new file mode 100644
 index 0000000..27244b5
@@ -1229,6 +1785,19 @@ index 0000000..27244b5
 +    <string name="system_monitor_storage">Stockage</string>
 +    <string name="webapp_uninstall_message">L\'application Web et ses icônes seront supprimées. Les données enregistrées par le site restent dans le navigateur.</string>
 +    <string name="webapp_uninstall_title">Désinstaller %1$s ?</string>
++</resources>
+diff --git a/res/values-gl/onfirelos_drawer_strings.xml b/res/values-gl/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..1e9489c
+--- /dev/null
++++ b/res/values-gl/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Usadas con frecuencia</string>
++    <string name="onfirelos_drawer_all">Todas as aplicacións</string>
 +</resources>
 diff --git a/res/values-gl/onfirelos_strings.xml b/res/values-gl/onfirelos_strings.xml
 new file mode 100644
@@ -1246,6 +1815,19 @@ index 0000000..83f92ee
 +    <string name="webapp_uninstall_message">Quitaranse a aplicación web e as súas iconas. O que gardou o sitio permanece no navegador.</string>
 +    <string name="webapp_uninstall_title">Queres desinstalar %1$s?</string>
 +</resources>
+diff --git a/res/values-gu/onfirelos_drawer_strings.xml b/res/values-gu/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..e5cc738
+--- /dev/null
++++ b/res/values-gu/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">વારંવાર વપરાતી</string>
++    <string name="onfirelos_drawer_all">બધી ઍપ</string>
++</resources>
 diff --git a/res/values-gu/onfirelos_strings.xml b/res/values-gu/onfirelos_strings.xml
 new file mode 100644
 index 0000000..283ca5d
@@ -1261,6 +1843,19 @@ index 0000000..283ca5d
 +    <string name="system_monitor_storage">સ્ટોરેજ</string>
 +    <string name="webapp_uninstall_message">વેબ ઍપ અને તેના આઇકન કાઢી નાખવામાં આવશે. સાઇટે સાચવેલો ડેટા બ્રાઉઝરમાં રહે છે.</string>
 +    <string name="webapp_uninstall_title">%1$s અનઇન્સ્ટૉલ કરીએ?</string>
++</resources>
+diff --git a/res/values-hi/onfirelos_drawer_strings.xml b/res/values-hi/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..edda4b0
+--- /dev/null
++++ b/res/values-hi/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">अक्सर इस्तेमाल होने वाले</string>
++    <string name="onfirelos_drawer_all">सभी ऐप्लिकेशन</string>
 +</resources>
 diff --git a/res/values-hi/onfirelos_strings.xml b/res/values-hi/onfirelos_strings.xml
 new file mode 100644
@@ -1278,6 +1873,19 @@ index 0000000..997676d
 +    <string name="webapp_uninstall_message">वेब ऐप्लिकेशन और उसके आइकॉन हटा दिए जाएंगे. साइट ने जो डेटा सेव किया है वह ब्राउज़र में रहता है.</string>
 +    <string name="webapp_uninstall_title">%1$s को अनइंस्टॉल करें?</string>
 +</resources>
+diff --git a/res/values-hr/onfirelos_drawer_strings.xml b/res/values-hr/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..1b4cdbf
+--- /dev/null
++++ b/res/values-hr/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Često korišteno</string>
++    <string name="onfirelos_drawer_all">Sve aplikacije</string>
++</resources>
 diff --git a/res/values-hr/onfirelos_strings.xml b/res/values-hr/onfirelos_strings.xml
 new file mode 100644
 index 0000000..7020201
@@ -1293,6 +1901,19 @@ index 0000000..7020201
 +    <string name="system_monitor_storage">Pohrana</string>
 +    <string name="webapp_uninstall_message">Web-aplikacija i njezine ikone uklonit će se. Ono što je web-lokacija spremila ostaje u pregledniku.</string>
 +    <string name="webapp_uninstall_title">Deinstalirati %1$s?</string>
++</resources>
+diff --git a/res/values-hu/onfirelos_drawer_strings.xml b/res/values-hu/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..2a8e563
+--- /dev/null
++++ b/res/values-hu/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Gyakran használt</string>
++    <string name="onfirelos_drawer_all">Összes alkalmazás</string>
 +</resources>
 diff --git a/res/values-hu/onfirelos_strings.xml b/res/values-hu/onfirelos_strings.xml
 new file mode 100644
@@ -1310,6 +1931,19 @@ index 0000000..5c9df16
 +    <string name="webapp_uninstall_message">A webalkalmazás és ikonjai eltávolításra kerülnek. Amit a webhely tárolt, az a böngészőben marad.</string>
 +    <string name="webapp_uninstall_title">Eltávolítja a következőt: %1$s?</string>
 +</resources>
+diff --git a/res/values-hy/onfirelos_drawer_strings.xml b/res/values-hy/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..63bd3dc
+--- /dev/null
++++ b/res/values-hy/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Հաճախ օգտագործվող</string>
++    <string name="onfirelos_drawer_all">Բոլոր հավելվածները</string>
++</resources>
 diff --git a/res/values-hy/onfirelos_strings.xml b/res/values-hy/onfirelos_strings.xml
 new file mode 100644
 index 0000000..5751095
@@ -1325,6 +1959,19 @@ index 0000000..5751095
 +    <string name="system_monitor_storage">Հիշողություն</string>
 +    <string name="webapp_uninstall_message">Վեբ հավելվածը և դրա պատկերակները կհեռացվեն։ Կայքի պահած տվյալները կմնան դիտարկիչում։</string>
 +    <string name="webapp_uninstall_title">Ապատեղադրե՞լ %1$s հավելվածը</string>
++</resources>
+diff --git a/res/values-in/onfirelos_drawer_strings.xml b/res/values-in/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..969dd13
+--- /dev/null
++++ b/res/values-in/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Sering digunakan</string>
++    <string name="onfirelos_drawer_all">Semua aplikasi</string>
 +</resources>
 diff --git a/res/values-in/onfirelos_strings.xml b/res/values-in/onfirelos_strings.xml
 new file mode 100644
@@ -1342,6 +1989,19 @@ index 0000000..40a81be
 +    <string name="webapp_uninstall_message">Aplikasi web dan ikonnya akan dihapus. Data yang disimpan situs tetap ada di browser.</string>
 +    <string name="webapp_uninstall_title">Uninstal %1$s?</string>
 +</resources>
+diff --git a/res/values-is/onfirelos_drawer_strings.xml b/res/values-is/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..c8a4cf9
+--- /dev/null
++++ b/res/values-is/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Oft notað</string>
++    <string name="onfirelos_drawer_all">Öll forrit</string>
++</resources>
 diff --git a/res/values-is/onfirelos_strings.xml b/res/values-is/onfirelos_strings.xml
 new file mode 100644
 index 0000000..e696f7e
@@ -1357,6 +2017,19 @@ index 0000000..e696f7e
 +    <string name="system_monitor_storage">Geymslurými</string>
 +    <string name="webapp_uninstall_message">Vefforritið og tákn þess verða fjarlægð. Gögn sem vefsvæðið vistaði verða áfram í vafranum.</string>
 +    <string name="webapp_uninstall_title">Fjarlægja %1$s?</string>
++</resources>
+diff --git a/res/values-it/onfirelos_drawer_strings.xml b/res/values-it/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..0db41f4
+--- /dev/null
++++ b/res/values-it/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Usate spesso</string>
++    <string name="onfirelos_drawer_all">Tutte le app</string>
 +</resources>
 diff --git a/res/values-it/onfirelos_strings.xml b/res/values-it/onfirelos_strings.xml
 new file mode 100644
@@ -1374,6 +2047,19 @@ index 0000000..f406e10
 +    <string name="webapp_uninstall_message">L\'app web e le relative icone verranno rimosse. I dati salvati dal sito rimangono nel browser.</string>
 +    <string name="webapp_uninstall_title">Disinstallare %1$s?</string>
 +</resources>
+diff --git a/res/values-iw/onfirelos_drawer_strings.xml b/res/values-iw/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..ed465e4
+--- /dev/null
++++ b/res/values-iw/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">בשימוש תדיר</string>
++    <string name="onfirelos_drawer_all">כל האפליקציות</string>
++</resources>
 diff --git a/res/values-iw/onfirelos_strings.xml b/res/values-iw/onfirelos_strings.xml
 new file mode 100644
 index 0000000..114297b
@@ -1389,6 +2075,19 @@ index 0000000..114297b
 +    <string name="system_monitor_storage">אחסון</string>
 +    <string name="webapp_uninstall_message">אפליקציית האינטרנט והסמלים שלה יוסרו. הנתונים שהאתר שמר יישארו בדפדפן.</string>
 +    <string name="webapp_uninstall_title">להסיר את ההתקנה של %1$s?</string>
++</resources>
+diff --git a/res/values-ja/onfirelos_drawer_strings.xml b/res/values-ja/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..8596657
+--- /dev/null
++++ b/res/values-ja/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">よく使うアプリ</string>
++    <string name="onfirelos_drawer_all">すべてのアプリ</string>
 +</resources>
 diff --git a/res/values-ja/onfirelos_strings.xml b/res/values-ja/onfirelos_strings.xml
 new file mode 100644
@@ -1406,6 +2105,19 @@ index 0000000..535393c
 +    <string name="webapp_uninstall_message">ウェブアプリとそのアイコンが削除されます。サイトが保存したデータはブラウザに残ります。</string>
 +    <string name="webapp_uninstall_title">%1$s をアンインストールしますか？</string>
 +</resources>
+diff --git a/res/values-ka/onfirelos_drawer_strings.xml b/res/values-ka/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..5b9330e
+--- /dev/null
++++ b/res/values-ka/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">ხშირად გამოყენებული</string>
++    <string name="onfirelos_drawer_all">ყველა აპი</string>
++</resources>
 diff --git a/res/values-ka/onfirelos_strings.xml b/res/values-ka/onfirelos_strings.xml
 new file mode 100644
 index 0000000..dde3d49
@@ -1421,6 +2133,19 @@ index 0000000..dde3d49
 +    <string name="system_monitor_storage">მეხსიერება</string>
 +    <string name="webapp_uninstall_message">ვებ-აპი და მისი ხატულები წაიშლება. საიტის მიერ შენახული მონაცემები ბრაუზერში დარჩება.</string>
 +    <string name="webapp_uninstall_title">დეინსტალირდეს %1$s?</string>
++</resources>
+diff --git a/res/values-kk/onfirelos_drawer_strings.xml b/res/values-kk/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..e91f7b0
+--- /dev/null
++++ b/res/values-kk/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Жиі пайдаланылатын</string>
++    <string name="onfirelos_drawer_all">Барлық қолданба</string>
 +</resources>
 diff --git a/res/values-kk/onfirelos_strings.xml b/res/values-kk/onfirelos_strings.xml
 new file mode 100644
@@ -1438,6 +2163,19 @@ index 0000000..2cee995
 +    <string name="webapp_uninstall_message">Веб-қолданба мен оның белгішелері өшіріледі. Сайт сақтаған деректер браузерде қалады.</string>
 +    <string name="webapp_uninstall_title">%1$s жойылсын ба?</string>
 +</resources>
+diff --git a/res/values-km/onfirelos_drawer_strings.xml b/res/values-km/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..26aa6e5
+--- /dev/null
++++ b/res/values-km/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">ប្រើញឹកញាប់</string>
++    <string name="onfirelos_drawer_all">កម្មវិធីទាំងអស់</string>
++</resources>
 diff --git a/res/values-km/onfirelos_strings.xml b/res/values-km/onfirelos_strings.xml
 new file mode 100644
 index 0000000..1ee814d
@@ -1453,6 +2191,19 @@ index 0000000..1ee814d
 +    <string name="system_monitor_storage">ទំហំផ្ទុក</string>
 +    <string name="webapp_uninstall_message">កម្មវិធីបណ្ដាញ និងរូបតំណាងរបស់វានឹងត្រូវបានលុប។ ទិន្នន័យដែលគេហទំព័របានរក្សាទុកនៅតែមាននៅក្នុងកម្មវិធីរុករក។</string>
 +    <string name="webapp_uninstall_title">លុបការដំឡើង %1$s?</string>
++</resources>
+diff --git a/res/values-kn/onfirelos_drawer_strings.xml b/res/values-kn/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..6abf9a2
+--- /dev/null
++++ b/res/values-kn/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">ಆಗಾಗ್ಗೆ ಬಳಸಿದ</string>
++    <string name="onfirelos_drawer_all">ಎಲ್ಲಾ ಆ್ಯಪ್‌ಗಳು</string>
 +</resources>
 diff --git a/res/values-kn/onfirelos_strings.xml b/res/values-kn/onfirelos_strings.xml
 new file mode 100644
@@ -1470,6 +2221,19 @@ index 0000000..8918e89
 +    <string name="webapp_uninstall_message">ವೆಬ್ ಆ್ಯಪ್ ಮತ್ತು ಅದರ ಐಕಾನ್‌ಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. ಸೈಟ್ ಉಳಿಸಿರುವ ಡೇಟಾ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ.</string>
 +    <string name="webapp_uninstall_title">%1$s ಅನ್ನು ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಬೇಕೇ?</string>
 +</resources>
+diff --git a/res/values-ko/onfirelos_drawer_strings.xml b/res/values-ko/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..581bda3
+--- /dev/null
++++ b/res/values-ko/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">자주 사용하는 앱</string>
++    <string name="onfirelos_drawer_all">모든 앱</string>
++</resources>
 diff --git a/res/values-ko/onfirelos_strings.xml b/res/values-ko/onfirelos_strings.xml
 new file mode 100644
 index 0000000..0e19172
@@ -1485,6 +2249,19 @@ index 0000000..0e19172
 +    <string name="system_monitor_storage">저장용량</string>
 +    <string name="webapp_uninstall_message">웹 앱과 아이콘이 삭제됩니다. 사이트에서 저장한 데이터는 브라우저에 남아 있습니다.</string>
 +    <string name="webapp_uninstall_title">%1$s을(를) 제거하시겠습니까?</string>
++</resources>
+diff --git a/res/values-ky/onfirelos_drawer_strings.xml b/res/values-ky/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..7176b4a
+--- /dev/null
++++ b/res/values-ky/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Көп колдонулган</string>
++    <string name="onfirelos_drawer_all">Бардык колдонмолор</string>
 +</resources>
 diff --git a/res/values-ky/onfirelos_strings.xml b/res/values-ky/onfirelos_strings.xml
 new file mode 100644
@@ -1502,6 +2279,19 @@ index 0000000..d76327d
 +    <string name="webapp_uninstall_message">Веб-колдонмо жана анын сүрөтчөлөрү өчүрүлөт. Сайт сактаган маалыматтар серепчиде калат.</string>
 +    <string name="webapp_uninstall_title">%1$s чыгарылып салынсынбы?</string>
 +</resources>
+diff --git a/res/values-lo/onfirelos_drawer_strings.xml b/res/values-lo/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..1b53282
+--- /dev/null
++++ b/res/values-lo/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">ໃຊ້ເລື້ອຍໆ</string>
++    <string name="onfirelos_drawer_all">ແອັບທັງໝົດ</string>
++</resources>
 diff --git a/res/values-lo/onfirelos_strings.xml b/res/values-lo/onfirelos_strings.xml
 new file mode 100644
 index 0000000..9520220
@@ -1517,6 +2307,19 @@ index 0000000..9520220
 +    <string name="system_monitor_storage">ບ່ອນຈັດເກັບຂໍ້ມູນ</string>
 +    <string name="webapp_uninstall_message">ເວັບແອັບ ແລະ ໄອຄອນຂອງມັນຈະຖືກລຶບອອກ. ຂໍ້ມູນທີ່ເວັບໄຊບັນທຶກໄວ້ຈະຍັງຢູ່ໃນໂປຣແກຣມທ່ອງເວັບ.</string>
 +    <string name="webapp_uninstall_title">ຖອນການຕິດຕັ້ງ %1$s ບໍ?</string>
++</resources>
+diff --git a/res/values-lt/onfirelos_drawer_strings.xml b/res/values-lt/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..e29f528
+--- /dev/null
++++ b/res/values-lt/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Dažnai naudojamos</string>
++    <string name="onfirelos_drawer_all">Visos programos</string>
 +</resources>
 diff --git a/res/values-lt/onfirelos_strings.xml b/res/values-lt/onfirelos_strings.xml
 new file mode 100644
@@ -1534,6 +2337,19 @@ index 0000000..d11fe8d
 +    <string name="webapp_uninstall_message">Žiniatinklio programa ir jos piktogramos pašalinamos. Svetainės išsaugoti duomenys lieka naršyklėje.</string>
 +    <string name="webapp_uninstall_title">Pašalinti „%1$s“?</string>
 +</resources>
+diff --git a/res/values-lv/onfirelos_drawer_strings.xml b/res/values-lv/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..e5df2a1
+--- /dev/null
++++ b/res/values-lv/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Bieži izmantotās</string>
++    <string name="onfirelos_drawer_all">Visas lietotnes</string>
++</resources>
 diff --git a/res/values-lv/onfirelos_strings.xml b/res/values-lv/onfirelos_strings.xml
 new file mode 100644
 index 0000000..2d3ee8f
@@ -1549,6 +2365,19 @@ index 0000000..2d3ee8f
 +    <string name="system_monitor_storage">Krātuve</string>
 +    <string name="webapp_uninstall_message">Tīmekļa lietotne un tās ikonas tiek noņemtas. Vietnes saglabātie dati paliek pārlūkā.</string>
 +    <string name="webapp_uninstall_title">Vai atinstalēt lietotni %1$s?</string>
++</resources>
+diff --git a/res/values-mk/onfirelos_drawer_strings.xml b/res/values-mk/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..f7c7742
+--- /dev/null
++++ b/res/values-mk/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Често користени</string>
++    <string name="onfirelos_drawer_all">Сите апликации</string>
 +</resources>
 diff --git a/res/values-mk/onfirelos_strings.xml b/res/values-mk/onfirelos_strings.xml
 new file mode 100644
@@ -1566,6 +2395,19 @@ index 0000000..9df5e04
 +    <string name="webapp_uninstall_message">Веб-апликацијата и нејзините икони се отстрануваат. Она што сајтот го зачувал останува во прелистувачот.</string>
 +    <string name="webapp_uninstall_title">Да се деинсталира „%1$s“?</string>
 +</resources>
+diff --git a/res/values-ml/onfirelos_drawer_strings.xml b/res/values-ml/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..7d0d8be
+--- /dev/null
++++ b/res/values-ml/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">പതിവായി ഉപയോഗിക്കുന്നവ</string>
++    <string name="onfirelos_drawer_all">എല്ലാ ആപ്പുകളും</string>
++</resources>
 diff --git a/res/values-ml/onfirelos_strings.xml b/res/values-ml/onfirelos_strings.xml
 new file mode 100644
 index 0000000..002a6e6
@@ -1581,6 +2423,19 @@ index 0000000..002a6e6
 +    <string name="system_monitor_storage">സ്റ്റോറേജ്</string>
 +    <string name="webapp_uninstall_message">വെബ് ആപ്പും അതിന്റെ ഐക്കണുകളും നീക്കം ചെയ്യും. സൈറ്റ് സംഭരിച്ചവ ബ്രൗസറിൽ തന്നെ നിലനിൽക്കും.</string>
 +    <string name="webapp_uninstall_title">%1$s അൺഇൻസ്റ്റാൾ ചെയ്യണോ?</string>
++</resources>
+diff --git a/res/values-mn/onfirelos_drawer_strings.xml b/res/values-mn/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..5019f3f
+--- /dev/null
++++ b/res/values-mn/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Байнга ашигладаг</string>
++    <string name="onfirelos_drawer_all">Бүх апп</string>
 +</resources>
 diff --git a/res/values-mn/onfirelos_strings.xml b/res/values-mn/onfirelos_strings.xml
 new file mode 100644
@@ -1598,6 +2453,19 @@ index 0000000..f37e0c5
 +    <string name="webapp_uninstall_message">Веб апп болон түүний дүрс тэмдгүүдийг устгана. Сайтын хадгалсан зүйлс хөтөчид үлдэнэ.</string>
 +    <string name="webapp_uninstall_title">%1$s-г устгах уу?</string>
 +</resources>
+diff --git a/res/values-mr/onfirelos_drawer_strings.xml b/res/values-mr/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..0337cfa
+--- /dev/null
++++ b/res/values-mr/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">वारंवार वापरलेली</string>
++    <string name="onfirelos_drawer_all">सर्व अ‍ॅप्स</string>
++</resources>
 diff --git a/res/values-mr/onfirelos_strings.xml b/res/values-mr/onfirelos_strings.xml
 new file mode 100644
 index 0000000..7fe895a
@@ -1613,6 +2481,19 @@ index 0000000..7fe895a
 +    <string name="system_monitor_storage">स्टोरेज</string>
 +    <string name="webapp_uninstall_message">वेब ॲप आणि त्याचे आयकन काढले जातात. साइटने स्टोअर केलेला डेटा ब्राउझरमध्येच राहतो.</string>
 +    <string name="webapp_uninstall_title">%1$s अनइंस्टॉल करायचे?</string>
++</resources>
+diff --git a/res/values-ms/onfirelos_drawer_strings.xml b/res/values-ms/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..eec77bf
+--- /dev/null
++++ b/res/values-ms/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Kerap digunakan</string>
++    <string name="onfirelos_drawer_all">Semua apl</string>
 +</resources>
 diff --git a/res/values-ms/onfirelos_strings.xml b/res/values-ms/onfirelos_strings.xml
 new file mode 100644
@@ -1630,6 +2511,19 @@ index 0000000..e43f49d
 +    <string name="webapp_uninstall_message">Apl web dan ikonnya dialih keluar. Data yang disimpan oleh tapak kekal dalam penyemak imbas.</string>
 +    <string name="webapp_uninstall_title">Nyahpasang %1$s?</string>
 +</resources>
+diff --git a/res/values-my/onfirelos_drawer_strings.xml b/res/values-my/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..40273cf
+--- /dev/null
++++ b/res/values-my/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">မကြာခဏ သုံးသည်</string>
++    <string name="onfirelos_drawer_all">အက်ပ်အားလုံး</string>
++</resources>
 diff --git a/res/values-my/onfirelos_strings.xml b/res/values-my/onfirelos_strings.xml
 new file mode 100644
 index 0000000..766a79c
@@ -1645,6 +2539,19 @@ index 0000000..766a79c
 +    <string name="system_monitor_storage">သိုလှောင်ခန်း</string>
 +    <string name="webapp_uninstall_message">ဝဘ်အက်ပ်နှင့် ၎င်း၏ သင်္ကေတများကို ဖယ်ရှားမည်။ ဝဘ်ဆိုက်က သိမ်းထားသည့်အရာများ ဘရောင်ဇာတွင် ကျန်ရှိမည်။</string>
 +    <string name="webapp_uninstall_title">%1$s ကို ဖယ်ရှားမလား။</string>
++</resources>
+diff --git a/res/values-nb/onfirelos_drawer_strings.xml b/res/values-nb/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..efe7e86
+--- /dev/null
++++ b/res/values-nb/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Brukes ofte</string>
++    <string name="onfirelos_drawer_all">Alle apper</string>
 +</resources>
 diff --git a/res/values-nb/onfirelos_strings.xml b/res/values-nb/onfirelos_strings.xml
 new file mode 100644
@@ -1662,6 +2569,19 @@ index 0000000..938f18f
 +    <string name="webapp_uninstall_message">Nettappen og ikonene dens fjernes. Det nettstedet har lagret, blir værende i nettleseren.</string>
 +    <string name="webapp_uninstall_title">Vil du avinstallere %1$s?</string>
 +</resources>
+diff --git a/res/values-ne/onfirelos_drawer_strings.xml b/res/values-ne/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..2aebdd5
+--- /dev/null
++++ b/res/values-ne/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">प्रायः प्रयोग गरिएका</string>
++    <string name="onfirelos_drawer_all">सबै एपहरू</string>
++</resources>
 diff --git a/res/values-ne/onfirelos_strings.xml b/res/values-ne/onfirelos_strings.xml
 new file mode 100644
 index 0000000..afa67d8
@@ -1677,6 +2597,25 @@ index 0000000..afa67d8
 +    <string name="system_monitor_storage">भण्डारण</string>
 +    <string name="webapp_uninstall_message">वेब एप र यसका आइकनहरू हटाइन्छन्। साइटले भण्डारण गरेका कुराहरू ब्राउजरमै रहन्छन्।</string>
 +    <string name="webapp_uninstall_title">%1$s को स्थापना रद्द गर्ने हो?</string>
++</resources>
+diff --git a/res/values-night/onfirelos_drawer_colors.xml b/res/values-night/onfirelos_drawer_colors.xml
+new file mode 100644
+index 0000000..01828de
+--- /dev/null
++++ b/res/values-night/onfirelos_drawer_colors.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- The design tokens (docs/DESIGN.md), dark: all apps and the menus. -->
++    <color name="onfirelos_drawer_background">#1A1C18</color>
++    <color name="onfirelos_drawer_card">#24271F</color>
++    <color name="onfirelos_drawer_search">#2F332B</color>
++    <color name="onfirelos_drawer_line">#44483F</color>
++    <color name="onfirelos_drawer_text">#E4E6DD</color>
++    <color name="onfirelos_drawer_text_quiet">#99E4E6DD</color>
++    <color name="onfirelos_drawer_accent">#8AA366</color>
++    <color name="onfirelos_drawer_on_accent">#1A1C18</color>
 +</resources>
 diff --git a/res/values-night/onfirelos_widgets_colors.xml b/res/values-night/onfirelos_widgets_colors.xml
 new file mode 100644
@@ -1705,6 +2644,19 @@ index 0000000..0b49f8d
 +    <!-- The field behind a widget's preview: the surface variant (docs/DESIGN.md), dark. -->
 +    <color name="onfirelos_widgets_preview">#2F332B</color>
 +</resources>
+diff --git a/res/values-nl/onfirelos_drawer_strings.xml b/res/values-nl/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..7f41a7d
+--- /dev/null
++++ b/res/values-nl/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Vaak gebruikt</string>
++    <string name="onfirelos_drawer_all">Alle apps</string>
++</resources>
 diff --git a/res/values-nl/onfirelos_strings.xml b/res/values-nl/onfirelos_strings.xml
 new file mode 100644
 index 0000000..ec3c34a
@@ -1720,6 +2672,19 @@ index 0000000..ec3c34a
 +    <string name="system_monitor_storage">Opslag</string>
 +    <string name="webapp_uninstall_message">De web-app en de bijbehorende iconen worden verwijderd. Wat de site heeft opgeslagen, blijft in de browser.</string>
 +    <string name="webapp_uninstall_title">%1$s verwijderen?</string>
++</resources>
+diff --git a/res/values-or/onfirelos_drawer_strings.xml b/res/values-or/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..9f4af60
+--- /dev/null
++++ b/res/values-or/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">ପ୍ରାୟ ବ୍ୟବହୃତ</string>
++    <string name="onfirelos_drawer_all">ସମସ୍ତ ଆପ୍ସ</string>
 +</resources>
 diff --git a/res/values-or/onfirelos_strings.xml b/res/values-or/onfirelos_strings.xml
 new file mode 100644
@@ -1737,6 +2702,19 @@ index 0000000..9de0b4f
 +    <string name="webapp_uninstall_message">ୱେବ୍ ଆପ୍ ଏବଂ ଏହାର ଆଇକନଗୁଡ଼ିକୁ କାଢ଼ି ଦିଆଯାଏ। ସାଇଟ୍ ଯାହା ସେଭ୍ କରିଛି ତାହା ବ୍ରାଉଜରରେ ରହେ।</string>
 +    <string name="webapp_uninstall_title">%1$s ଅନଇନଷ୍ଟଲ୍ କରିବେ?</string>
 +</resources>
+diff --git a/res/values-pa/onfirelos_drawer_strings.xml b/res/values-pa/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..b9511dd
+--- /dev/null
++++ b/res/values-pa/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">ਅਕਸਰ ਵਰਤੀਆਂ ਜਾਂਦੀਆਂ</string>
++    <string name="onfirelos_drawer_all">ਸਾਰੀਆਂ ਐਪਾਂ</string>
++</resources>
 diff --git a/res/values-pa/onfirelos_strings.xml b/res/values-pa/onfirelos_strings.xml
 new file mode 100644
 index 0000000..df225fb
@@ -1752,6 +2730,19 @@ index 0000000..df225fb
 +    <string name="system_monitor_storage">ਸਟੋਰੇਜ</string>
 +    <string name="webapp_uninstall_message">ਵੈੱਬ ਐਪ ਅਤੇ ਇਸਦੇ ਪ੍ਰਤੀਕ ਹਟਾ ਦਿੱਤੇ ਜਾਂਦੇ ਹਨ। ਸਾਈਟ ਵੱਲੋਂ ਰੱਖਿਅਤ ਕੀਤਾ ਡਾਟਾ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਹੀ ਰਹਿੰਦਾ ਹੈ।</string>
 +    <string name="webapp_uninstall_title">ਕੀ %1$s ਨੂੰ ਅਣਸਥਾਪਤ ਕਰਨਾ ਹੈ?</string>
++</resources>
+diff --git a/res/values-pl/onfirelos_drawer_strings.xml b/res/values-pl/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..f38e9c2
+--- /dev/null
++++ b/res/values-pl/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Często używane</string>
++    <string name="onfirelos_drawer_all">Wszystkie aplikacje</string>
 +</resources>
 diff --git a/res/values-pl/onfirelos_strings.xml b/res/values-pl/onfirelos_strings.xml
 new file mode 100644
@@ -1769,6 +2760,19 @@ index 0000000..741f39a
 +    <string name="webapp_uninstall_message">Aplikacja internetowa i jej ikony zostaną usunięte. Dane zapisane przez stronę pozostaną w przeglądarce.</string>
 +    <string name="webapp_uninstall_title">Odinstalować %1$s?</string>
 +</resources>
+diff --git a/res/values-pt-rBR/onfirelos_drawer_strings.xml b/res/values-pt-rBR/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..d6d9537
+--- /dev/null
++++ b/res/values-pt-rBR/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Usados com frequência</string>
++    <string name="onfirelos_drawer_all">Todos os apps</string>
++</resources>
 diff --git a/res/values-pt-rBR/onfirelos_strings.xml b/res/values-pt-rBR/onfirelos_strings.xml
 new file mode 100644
 index 0000000..e9916bc
@@ -1784,6 +2788,19 @@ index 0000000..e9916bc
 +    <string name="system_monitor_storage">Armazenamento</string>
 +    <string name="webapp_uninstall_message">O app da Web e os ícones dele serão removidos. O que o site armazenou permanece no navegador.</string>
 +    <string name="webapp_uninstall_title">Desinstalar %1$s?</string>
++</resources>
+diff --git a/res/values-pt-rPT/onfirelos_drawer_strings.xml b/res/values-pt-rPT/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..083ad9a
+--- /dev/null
++++ b/res/values-pt-rPT/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Utilizadas frequentemente</string>
++    <string name="onfirelos_drawer_all">Todas as apps</string>
 +</resources>
 diff --git a/res/values-pt-rPT/onfirelos_strings.xml b/res/values-pt-rPT/onfirelos_strings.xml
 new file mode 100644
@@ -1801,6 +2818,19 @@ index 0000000..05dde5f
 +    <string name="webapp_uninstall_message">A app Web e os respetivos ícones são removidos. O que o site guardou permanece no navegador.</string>
 +    <string name="webapp_uninstall_title">Desinstalar %1$s?</string>
 +</resources>
+diff --git a/res/values-pt/onfirelos_drawer_strings.xml b/res/values-pt/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..d6d9537
+--- /dev/null
++++ b/res/values-pt/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Usados com frequência</string>
++    <string name="onfirelos_drawer_all">Todos os apps</string>
++</resources>
 diff --git a/res/values-pt/onfirelos_strings.xml b/res/values-pt/onfirelos_strings.xml
 new file mode 100644
 index 0000000..e9916bc
@@ -1816,6 +2846,19 @@ index 0000000..e9916bc
 +    <string name="system_monitor_storage">Armazenamento</string>
 +    <string name="webapp_uninstall_message">O app da Web e os ícones dele serão removidos. O que o site armazenou permanece no navegador.</string>
 +    <string name="webapp_uninstall_title">Desinstalar %1$s?</string>
++</resources>
+diff --git a/res/values-ro/onfirelos_drawer_strings.xml b/res/values-ro/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..37acd82
+--- /dev/null
++++ b/res/values-ro/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Folosite frecvent</string>
++    <string name="onfirelos_drawer_all">Toate aplicațiile</string>
 +</resources>
 diff --git a/res/values-ro/onfirelos_strings.xml b/res/values-ro/onfirelos_strings.xml
 new file mode 100644
@@ -1833,6 +2876,19 @@ index 0000000..271b156
 +    <string name="webapp_uninstall_message">Aplicația web și pictogramele ei sunt eliminate. Ce a stocat site-ul rămâne în browser.</string>
 +    <string name="webapp_uninstall_title">Dezinstalați %1$s?</string>
 +</resources>
+diff --git a/res/values-ru/onfirelos_drawer_strings.xml b/res/values-ru/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..a873aa2
+--- /dev/null
++++ b/res/values-ru/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Часто используемые</string>
++    <string name="onfirelos_drawer_all">Все приложения</string>
++</resources>
 diff --git a/res/values-ru/onfirelos_strings.xml b/res/values-ru/onfirelos_strings.xml
 new file mode 100644
 index 0000000..adef96c
@@ -1848,6 +2904,19 @@ index 0000000..adef96c
 +    <string name="system_monitor_storage">Хранилище</string>
 +    <string name="webapp_uninstall_message">Веб-приложение и его значки будут удалены. Данные, сохраненные сайтом, останутся в браузере.</string>
 +    <string name="webapp_uninstall_title">Удалить «%1$s»?</string>
++</resources>
+diff --git a/res/values-si/onfirelos_drawer_strings.xml b/res/values-si/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..884dd20
+--- /dev/null
++++ b/res/values-si/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">නිතර භාවිත කළ</string>
++    <string name="onfirelos_drawer_all">සියලු යෙදුම්</string>
 +</resources>
 diff --git a/res/values-si/onfirelos_strings.xml b/res/values-si/onfirelos_strings.xml
 new file mode 100644
@@ -1865,6 +2934,19 @@ index 0000000..668962a
 +    <string name="webapp_uninstall_message">වෙබ් යෙදුම සහ එහි නිරූපක ඉවත් කෙරේ. අඩවිය සුරකින ලද දේ බ්‍රවුසරයේ ඉතිරි වේ.</string>
 +    <string name="webapp_uninstall_title">%1$s අස්ථාපනය කරන්නද?</string>
 +</resources>
+diff --git a/res/values-sk/onfirelos_drawer_strings.xml b/res/values-sk/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..f78795f
+--- /dev/null
++++ b/res/values-sk/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Často používané</string>
++    <string name="onfirelos_drawer_all">Všetky aplikácie</string>
++</resources>
 diff --git a/res/values-sk/onfirelos_strings.xml b/res/values-sk/onfirelos_strings.xml
 new file mode 100644
 index 0000000..2f2f486
@@ -1880,6 +2962,19 @@ index 0000000..2f2f486
 +    <string name="system_monitor_storage">Úložisko</string>
 +    <string name="webapp_uninstall_message">Webová aplikácia a jej ikony budú odstránené. Údaje uložené webom zostanú v prehliadači.</string>
 +    <string name="webapp_uninstall_title">Odinštalovať %1$s?</string>
++</resources>
+diff --git a/res/values-sl/onfirelos_drawer_strings.xml b/res/values-sl/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..5ba6b60
+--- /dev/null
++++ b/res/values-sl/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Pogosto uporabljene</string>
++    <string name="onfirelos_drawer_all">Vse aplikacije</string>
 +</resources>
 diff --git a/res/values-sl/onfirelos_strings.xml b/res/values-sl/onfirelos_strings.xml
 new file mode 100644
@@ -1897,6 +2992,19 @@ index 0000000..605d5c4
 +    <string name="webapp_uninstall_message">Spletna aplikacija in njene ikone bodo odstranjene. Podatki, ki jih je shranilo spletno mesto, ostanejo v brskalniku.</string>
 +    <string name="webapp_uninstall_title">Želite odstraniti %1$s?</string>
 +</resources>
+diff --git a/res/values-sq/onfirelos_drawer_strings.xml b/res/values-sq/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..78b743f
+--- /dev/null
++++ b/res/values-sq/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Të përdorura shpesh</string>
++    <string name="onfirelos_drawer_all">Të gjitha aplikacionet</string>
++</resources>
 diff --git a/res/values-sq/onfirelos_strings.xml b/res/values-sq/onfirelos_strings.xml
 new file mode 100644
 index 0000000..cf2369f
@@ -1912,6 +3020,19 @@ index 0000000..cf2369f
 +    <string name="system_monitor_storage">Hapësira ruajtëse</string>
 +    <string name="webapp_uninstall_message">Aplikacioni i uebit dhe ikonat e tij do të hiqen. Të dhënat që ka ruajtur sajti mbeten në shfletues.</string>
 +    <string name="webapp_uninstall_title">Të çinstalohet %1$s?</string>
++</resources>
+diff --git a/res/values-sr/onfirelos_drawer_strings.xml b/res/values-sr/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..7239581
+--- /dev/null
++++ b/res/values-sr/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Често коришћене</string>
++    <string name="onfirelos_drawer_all">Све апликације</string>
 +</resources>
 diff --git a/res/values-sr/onfirelos_strings.xml b/res/values-sr/onfirelos_strings.xml
 new file mode 100644
@@ -1929,6 +3050,19 @@ index 0000000..51d152d
 +    <string name="webapp_uninstall_message">Веб-апликација и њене иконе биће уклоњене. Оно што је сајт сачувао остаје у прегледачу.</string>
 +    <string name="webapp_uninstall_title">Желите да деинсталирате %1$s?</string>
 +</resources>
+diff --git a/res/values-sv/onfirelos_drawer_strings.xml b/res/values-sv/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..211458a
+--- /dev/null
++++ b/res/values-sv/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Används ofta</string>
++    <string name="onfirelos_drawer_all">Alla appar</string>
++</resources>
 diff --git a/res/values-sv/onfirelos_strings.xml b/res/values-sv/onfirelos_strings.xml
 new file mode 100644
 index 0000000..59af6b6
@@ -1944,6 +3078,19 @@ index 0000000..59af6b6
 +    <string name="system_monitor_storage">Lagring</string>
 +    <string name="webapp_uninstall_message">Webbappen och dess ikoner tas bort. Det som webbplatsen har sparat finns kvar i webbläsaren.</string>
 +    <string name="webapp_uninstall_title">Vill du avinstallera %1$s?</string>
++</resources>
+diff --git a/res/values-sw/onfirelos_drawer_strings.xml b/res/values-sw/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..49632af
+--- /dev/null
++++ b/res/values-sw/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Zinazotumika mara kwa mara</string>
++    <string name="onfirelos_drawer_all">Programu zote</string>
 +</resources>
 diff --git a/res/values-sw/onfirelos_strings.xml b/res/values-sw/onfirelos_strings.xml
 new file mode 100644
@@ -1973,6 +3120,19 @@ index 0000000..911975d
 +    <!-- The cards' column of the widget list. -->
 +    <dimen name="onfirelos_widgets_column">64dp</dimen>
 +</resources>
+diff --git a/res/values-ta/onfirelos_drawer_strings.xml b/res/values-ta/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..668fd90
+--- /dev/null
++++ b/res/values-ta/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">அடிக்கடி பயன்படுத்தியவை</string>
++    <string name="onfirelos_drawer_all">எல்லா ஆப்ஸும்</string>
++</resources>
 diff --git a/res/values-ta/onfirelos_strings.xml b/res/values-ta/onfirelos_strings.xml
 new file mode 100644
 index 0000000..6f59dba
@@ -1988,6 +3148,19 @@ index 0000000..6f59dba
 +    <string name="system_monitor_storage">சேமிப்பகம்</string>
 +    <string name="webapp_uninstall_message">இணைய ஆப்ஸும் அதன் ஐகான்களும் அகற்றப்படும். தளம் சேமித்தவை உலாவியிலேயே இருக்கும்.</string>
 +    <string name="webapp_uninstall_title">%1$s ஆப்ஸை நிறுவல் நீக்கவா?</string>
++</resources>
+diff --git a/res/values-te/onfirelos_drawer_strings.xml b/res/values-te/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..3367d4e
+--- /dev/null
++++ b/res/values-te/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">తరచుగా ఉపయోగించేవి</string>
++    <string name="onfirelos_drawer_all">అన్ని యాప్‌లు</string>
 +</resources>
 diff --git a/res/values-te/onfirelos_strings.xml b/res/values-te/onfirelos_strings.xml
 new file mode 100644
@@ -2005,6 +3178,19 @@ index 0000000..c76c0a7
 +    <string name="webapp_uninstall_message">వెబ్ యాప్, దాని చిహ్నాలు తీసివేయబడతాయి. సైట్ సేవ్ చేసినవి బ్రౌజర్‌లోనే ఉంటాయి.</string>
 +    <string name="webapp_uninstall_title">%1$s‌ను అన్‌ఇన్‌స్టాల్ చేయాలా?</string>
 +</resources>
+diff --git a/res/values-th/onfirelos_drawer_strings.xml b/res/values-th/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..f06303c
+--- /dev/null
++++ b/res/values-th/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">ใช้บ่อย</string>
++    <string name="onfirelos_drawer_all">แอปทั้งหมด</string>
++</resources>
 diff --git a/res/values-th/onfirelos_strings.xml b/res/values-th/onfirelos_strings.xml
 new file mode 100644
 index 0000000..d8020f0
@@ -2020,6 +3206,19 @@ index 0000000..d8020f0
 +    <string name="system_monitor_storage">พื้นที่เก็บข้อมูล</string>
 +    <string name="webapp_uninstall_message">ระบบจะนำเว็บแอปและไอคอนออก ข้อมูลที่เว็บไซต์จัดเก็บไว้จะยังอยู่ในเบราว์เซอร์</string>
 +    <string name="webapp_uninstall_title">ถอนการติดตั้ง %1$s ไหม</string>
++</resources>
+diff --git a/res/values-tl/onfirelos_drawer_strings.xml b/res/values-tl/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..e212a15
+--- /dev/null
++++ b/res/values-tl/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Madalas gamitin</string>
++    <string name="onfirelos_drawer_all">Lahat ng app</string>
 +</resources>
 diff --git a/res/values-tl/onfirelos_strings.xml b/res/values-tl/onfirelos_strings.xml
 new file mode 100644
@@ -2037,6 +3236,19 @@ index 0000000..c6fcb60
 +    <string name="webapp_uninstall_message">Aalisin ang web app at ang mga icon nito. Mananatili sa browser ang data na na-store ng site.</string>
 +    <string name="webapp_uninstall_title">I-uninstall ang %1$s?</string>
 +</resources>
+diff --git a/res/values-tr/onfirelos_drawer_strings.xml b/res/values-tr/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..752d110
+--- /dev/null
++++ b/res/values-tr/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Sık kullanılanlar</string>
++    <string name="onfirelos_drawer_all">Tüm uygulamalar</string>
++</resources>
 diff --git a/res/values-tr/onfirelos_strings.xml b/res/values-tr/onfirelos_strings.xml
 new file mode 100644
 index 0000000..79bcf02
@@ -2052,6 +3264,19 @@ index 0000000..79bcf02
 +    <string name="system_monitor_storage">Depolama</string>
 +    <string name="webapp_uninstall_message">Web uygulaması ve simgeleri kaldırılır. Sitenin depoladığı veriler tarayıcıda kalır.</string>
 +    <string name="webapp_uninstall_title">%1$s kaldırılsın mı?</string>
++</resources>
+diff --git a/res/values-uk/onfirelos_drawer_strings.xml b/res/values-uk/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..fa35e32
+--- /dev/null
++++ b/res/values-uk/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Часто використовувані</string>
++    <string name="onfirelos_drawer_all">Усі додатки</string>
 +</resources>
 diff --git a/res/values-uk/onfirelos_strings.xml b/res/values-uk/onfirelos_strings.xml
 new file mode 100644
@@ -2069,6 +3294,19 @@ index 0000000..fd30c5a
 +    <string name="webapp_uninstall_message">Веб-додаток і його значки буде видалено. Дані, збережені сайтом, залишаться в браузері.</string>
 +    <string name="webapp_uninstall_title">Видалити «%1$s»?</string>
 +</resources>
+diff --git a/res/values-ur/onfirelos_drawer_strings.xml b/res/values-ur/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..eb03317
+--- /dev/null
++++ b/res/values-ur/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">اکثر استعمال شدہ</string>
++    <string name="onfirelos_drawer_all">سبھی ایپس</string>
++</resources>
 diff --git a/res/values-ur/onfirelos_strings.xml b/res/values-ur/onfirelos_strings.xml
 new file mode 100644
 index 0000000..302adbc
@@ -2084,6 +3322,19 @@ index 0000000..302adbc
 +    <string name="system_monitor_storage">اسٹوریج</string>
 +    <string name="webapp_uninstall_message">ویب ایپ اور اس کے آئیکنز ہٹا دیے جائیں گے۔ سائٹ نے جو کچھ محفوظ کیا ہے وہ براؤزر میں رہے گا۔</string>
 +    <string name="webapp_uninstall_title">%1$s کو اَن انسٹال کریں؟</string>
++</resources>
+diff --git a/res/values-uz/onfirelos_drawer_strings.xml b/res/values-uz/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..22ccbe4
+--- /dev/null
++++ b/res/values-uz/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Tez-tez ishlatiladi</string>
++    <string name="onfirelos_drawer_all">Barcha ilovalar</string>
 +</resources>
 diff --git a/res/values-uz/onfirelos_strings.xml b/res/values-uz/onfirelos_strings.xml
 new file mode 100644
@@ -2101,6 +3352,19 @@ index 0000000..721faf2
 +    <string name="webapp_uninstall_message">Veb ilova va uning belgilari olib tashlanadi. Sayt saqlagan maʼlumotlar brauzerda qoladi.</string>
 +    <string name="webapp_uninstall_title">%1$s o‘chirib tashlansinmi?</string>
 +</resources>
+diff --git a/res/values-vi/onfirelos_drawer_strings.xml b/res/values-vi/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..f6eeff1
+--- /dev/null
++++ b/res/values-vi/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Thường dùng</string>
++    <string name="onfirelos_drawer_all">Tất cả ứng dụng</string>
++</resources>
 diff --git a/res/values-vi/onfirelos_strings.xml b/res/values-vi/onfirelos_strings.xml
 new file mode 100644
 index 0000000..7fcb3b0
@@ -2116,6 +3380,19 @@ index 0000000..7fcb3b0
 +    <string name="system_monitor_storage">Bộ nhớ</string>
 +    <string name="webapp_uninstall_message">Ứng dụng web và các biểu tượng của ứng dụng sẽ bị xóa. Dữ liệu mà trang web đã lưu vẫn còn trong trình duyệt.</string>
 +    <string name="webapp_uninstall_title">Gỡ cài đặt %1$s?</string>
++</resources>
+diff --git a/res/values-zh-rCN/onfirelos_drawer_strings.xml b/res/values-zh-rCN/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..f80814c
+--- /dev/null
++++ b/res/values-zh-rCN/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">常用</string>
++    <string name="onfirelos_drawer_all">所有应用</string>
 +</resources>
 diff --git a/res/values-zh-rCN/onfirelos_strings.xml b/res/values-zh-rCN/onfirelos_strings.xml
 new file mode 100644
@@ -2133,6 +3410,19 @@ index 0000000..8050cf8
 +    <string name="webapp_uninstall_message">系统将移除此网页应用及其图标。网站存储的数据会保留在浏览器中。</string>
 +    <string name="webapp_uninstall_title">要卸载“%1$s”吗？</string>
 +</resources>
+diff --git a/res/values-zh-rHK/onfirelos_drawer_strings.xml b/res/values-zh-rHK/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..1e4f458
+--- /dev/null
++++ b/res/values-zh-rHK/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">常用</string>
++    <string name="onfirelos_drawer_all">所有應用程式</string>
++</resources>
 diff --git a/res/values-zh-rHK/onfirelos_strings.xml b/res/values-zh-rHK/onfirelos_strings.xml
 new file mode 100644
 index 0000000..ab6f823
@@ -2149,6 +3439,19 @@ index 0000000..ab6f823
 +    <string name="webapp_uninstall_message">系統將移除此網頁應用程式及其圖示。網站儲存的資料會保留在瀏覽器中。</string>
 +    <string name="webapp_uninstall_title">要解除安裝「%1$s」嗎？</string>
 +</resources>
+diff --git a/res/values-zh-rTW/onfirelos_drawer_strings.xml b/res/values-zh-rTW/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..1e4f458
+--- /dev/null
++++ b/res/values-zh-rTW/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">常用</string>
++    <string name="onfirelos_drawer_all">所有應用程式</string>
++</resources>
 diff --git a/res/values-zh-rTW/onfirelos_strings.xml b/res/values-zh-rTW/onfirelos_strings.xml
 new file mode 100644
 index 0000000..0b5d972
@@ -2164,6 +3467,19 @@ index 0000000..0b5d972
 +    <string name="system_monitor_storage">儲存空間</string>
 +    <string name="webapp_uninstall_message">系統將移除這個網頁應用程式及其圖示。網站儲存的資料會保留在瀏覽器中。</string>
 +    <string name="webapp_uninstall_title">要解除安裝「%1$s」嗎？</string>
++</resources>
+diff --git a/res/values-zu/onfirelos_drawer_strings.xml b/res/values-zu/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..f8dc551
+--- /dev/null
++++ b/res/values-zu/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Kusetshenziswa kaningi</string>
++    <string name="onfirelos_drawer_all">Wonke ama-app</string>
 +</resources>
 diff --git a/res/values-zu/onfirelos_strings.xml b/res/values-zu/onfirelos_strings.xml
 new file mode 100644
@@ -2182,7 +3498,7 @@ index 0000000..db0391b
 +    <string name="webapp_uninstall_title">Khipha i-%1$s?</string>
 +</resources>
 diff --git a/res/values/dimens.xml b/res/values/dimens.xml
-index 4032575..24c1edb 100644
+index 4032575..d4c9c9e 100644
 --- a/res/values/dimens.xml
 +++ b/res/values/dimens.xml
 @@ -116,7 +116,8 @@
@@ -2195,6 +3511,70 @@ index 4032575..24c1edb 100644
  
      <!-- Padding applied to shortcut previews -->
      <dimen name="shortcut_preview_padding_left">0dp</dimen>
+@@ -186,7 +187,6 @@
+     <dimen name="popup_arrow_horizontal_center_start">28dp</dimen>
+     <!-- popup_padding_end + deep_shortcut_drag_handle_size / 2 -->
+     <dimen name="popup_arrow_horizontal_center_end">24dp</dimen>
+-    <dimen name="popup_arrow_corner_radius">2dp</dimen>
+     <!-- popup_padding_start + icon_size + 10dp -->
+     <dimen name="deep_shortcuts_text_padding_start">56dp</dimen>
+     <!-- popup_item_width - deep_shortcuts_text_padding_start -->
+diff --git a/res/values/onfirelos_drawer_colors.xml b/res/values/onfirelos_drawer_colors.xml
+new file mode 100644
+index 0000000..4ffbbbc
+--- /dev/null
++++ b/res/values/onfirelos_drawer_colors.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- The design tokens (docs/DESIGN.md), light: all apps and the menus. -->
++    <color name="onfirelos_drawer_background">#F6F8F3</color>
++    <color name="onfirelos_drawer_card">#FFFFFF</color>
++    <color name="onfirelos_drawer_search">#E8ECE3</color>
++    <color name="onfirelos_drawer_line">#C4C8BC</color>
++    <color name="onfirelos_drawer_text">#DE1B1D19</color>
++    <color name="onfirelos_drawer_text_quiet">#851B1D19</color>
++    <color name="onfirelos_drawer_accent">#2E521D</color>
++    <color name="onfirelos_drawer_on_accent">#FFFFFF</color>
++</resources>
+diff --git a/res/values/onfirelos_drawer_dimens.xml b/res/values/onfirelos_drawer_dimens.xml
+new file mode 100644
+index 0000000..6c7a89d
+--- /dev/null
++++ b/res/values/onfirelos_drawer_dimens.xml
+@@ -0,0 +1,18 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps' sheet: its corners, its handle and the room for it above the search. -->
++    <dimen name="onfirelos_drawer_radius">28dp</dimen>
++    <dimen name="onfirelos_drawer_handle_width">32dp</dimen>
++    <dimen name="onfirelos_drawer_handle_height">4dp</dimen>
++    <dimen name="onfirelos_drawer_handle_top">10dp</dimen>
++    <dimen name="onfirelos_drawer_search_top">18dp</dimen>
++    <!-- The card of the most used apps and the headings' indent. -->
++    <dimen name="onfirelos_drawer_card_radius">20dp</dimen>
++    <dimen name="onfirelos_drawer_heading_start">16dp</dimen>
++    <!-- The initials beside the scroll bar. -->
++    <dimen name="onfirelos_drawer_letter_size">11sp</dimen>
++    <dimen name="onfirelos_drawer_letter_offset">14dp</dimen>
++    <!-- The long-press menus. -->
++    <dimen name="onfirelos_menu_radius">16dp</dimen>
++</resources>
+diff --git a/res/values/onfirelos_drawer_strings.xml b/res/values/onfirelos_drawer_strings.xml
+new file mode 100644
+index 0000000..2b2c528
+--- /dev/null
++++ b/res/values/onfirelos_drawer_strings.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (trebuchet-drawer.py). -->
++<resources>
++    <!-- All apps: the heading over the apps used most, and over the list of all apps. -->
++    <string name="onfirelos_drawer_frequent">Frequently used</string>
++    <string name="onfirelos_drawer_all">All apps</string>
++</resources>
 diff --git a/res/values/onfirelos_menu_strings.xml b/res/values/onfirelos_menu_strings.xml
 new file mode 100644
 index 0000000..629ef64
@@ -2280,6 +3660,43 @@ index 0000000..19ee520
 +    <!-- The cards' column of the widget list. -->
 +    <dimen name="onfirelos_widgets_column">16dp</dimen>
 +</resources>
+diff --git a/res/values/styles.xml b/res/values/styles.xml
+index 07bd800..5395400 100644
+--- a/res/values/styles.xml
++++ b/res/values/styles.xml
+@@ -28,12 +28,14 @@
+     </style>
+ 
+     <style name="BaseLauncherThemeWithCustomAttrs" parent="@style/BaseLauncherTheme">
+-        <item name="allAppsScrimColor">#EAFFFFFF</item>
++        <!-- ON-FireLOS: all apps and the menus in the design tokens (docs/DESIGN.md),
++             light or dark as the system is set (BaseDraggingActivity). -->
++        <item name="allAppsScrimColor">@color/onfirelos_drawer_background</item>
+         <item name="allAppsInterimScrimAlpha">46</item>
+-        <item name="allAppsNavBarScrimColor">#66FFFFFF</item>
+-        <item name="popupColorPrimary">#FFF</item>
+-        <item name="popupColorSecondary">#F5F5F5</item> <!-- Gray 100 -->
+-        <item name="popupColorTertiary">#E0E0E0</item> <!-- Gray 300 -->
++        <item name="allAppsNavBarScrimColor">@android:color/transparent</item>
++        <item name="popupColorPrimary">@color/onfirelos_drawer_card</item>
++        <item name="popupColorSecondary">@color/onfirelos_drawer_search</item>
++        <item name="popupColorTertiary">@color/onfirelos_drawer_line</item>
+         <item name="isMainColorDark">false</item>
+         <item name="isWorkspaceDarkText">false</item>
+         <item name="workspaceTextColor">@android:color/white</item>
+@@ -63,12 +65,7 @@
+         <item name="android:textColorHint">#A0FFFFFF</item>
+         <item name="android:colorControlHighlight">#A0FFFFFF</item>
+         <item name="android:colorPrimary">#FF212121</item>
+-        <item name="allAppsScrimColor">#EA212121</item>
+         <item name="allAppsInterimScrimAlpha">102</item>
+-        <item name="allAppsNavBarScrimColor">#80000000</item>
+-        <item name="popupColorPrimary">?android:attr/colorPrimary</item>
+-        <item name="popupColorSecondary">#424242</item> <!-- Gray 800 -->
+-        <item name="popupColorTertiary">#757575</item> <!-- Gray 600 -->
+         <item name="widgetsTheme">@style/WidgetContainerTheme.Dark</item>
+         <item name="isMainColorDark">true</item>
+     </style>
 diff --git a/res/xml/custom_widgets.xml b/res/xml/custom_widgets.xml
 index 4b54386..6c0c9c5 100644
 --- a/res/xml/custom_widgets.xml
@@ -2669,10 +4086,30 @@ index 5658179..c0000a8 100644
          mDeltaXAddOn = mRunningHInc * xThreshold;
          mDeltaYAddOn = mRunningVInc * yThreshold;
 diff --git a/src/com/android/launcher3/BaseDraggingActivity.java b/src/com/android/launcher3/BaseDraggingActivity.java
-index eec196e..73458b9 100644
+index eec196e..0129867 100644
 --- a/src/com/android/launcher3/BaseDraggingActivity.java
 +++ b/src/com/android/launcher3/BaseDraggingActivity.java
-@@ -175,7 +175,13 @@ public abstract class BaseDraggingActivity extends BaseActivity
+@@ -21,6 +21,7 @@ import android.content.ActivityNotFoundException;
+ import android.content.Context;
+ import android.content.ContextWrapper;
+ import android.content.Intent;
++import android.content.res.Configuration;
+ import android.graphics.Rect;
+ import android.os.Bundle;
+ import android.os.Process;
+@@ -89,7 +90,10 @@ public abstract class BaseDraggingActivity extends BaseActivity
+     }
+ 
+     protected int getThemeRes(WallpaperColorInfo wallpaperColorInfo) {
+-        if (wallpaperColorInfo.isDark()) {
++        // ON-FireLOS: all apps and the menus light or dark as the system is set (docs/DESIGN.md);
++        // the home screen's text still follows the wallpaper.
++        if ((getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
++                == Configuration.UI_MODE_NIGHT_YES) {
+             return wallpaperColorInfo.supportsDarkText() ?
+                     R.style.AppTheme_Dark_DarkText : R.style.AppTheme_Dark;
+         } else {
+@@ -175,7 +179,13 @@ public abstract class BaseDraggingActivity extends BaseActivity
                      && (item.itemType == Favorites.ITEM_TYPE_SHORTCUT
                      || item.itemType == Favorites.ITEM_TYPE_DEEP_SHORTCUT)
                      && !((ShortcutInfo) item).isPromise();
@@ -2688,7 +4125,7 @@ index eec196e..73458b9 100644
                  startShortcutIntentSafely(intent, optsBundle, item);
              } else if (user == null || user.equals(Process.myUserHandle())) {
 diff --git a/src/com/android/launcher3/BubbleTextView.java b/src/com/android/launcher3/BubbleTextView.java
-index 6e52be9..f9498f4 100644
+index 6e52be9..33e555b 100644
 --- a/src/com/android/launcher3/BubbleTextView.java
 +++ b/src/com/android/launcher3/BubbleTextView.java
 @@ -169,6 +169,9 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
@@ -2701,6 +4138,19 @@ index 6e52be9..f9498f4 100644
          }
          mCenterVertically = a.getBoolean(R.styleable.BubbleTextView_centerVertically, false);
  
+@@ -409,8 +412,11 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
+     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+         if (mCenterVertically) {
+             Paint.FontMetrics fm = getPaint().getFontMetrics();
++            // ON-FireLOS: room for names of two lines in all apps, so a row's icons line up
++            // whether their names take one line or two.
++            int extraLines = Math.min(getMaxLines(), 2) - 1;
+             int cellHeightPx = mIconSize + getCompoundDrawablePadding() +
+-                    (int) Math.ceil(fm.bottom - fm.top);
++                    (int) Math.ceil(fm.bottom - fm.top) + extraLines * getLineHeight();
+             int height = MeasureSpec.getSize(heightMeasureSpec);
+             setPadding(getPaddingLeft(), (height - cellHeightPx) / 2, getPaddingRight(),
+                     getPaddingBottom());
 diff --git a/src/com/android/launcher3/CellLayout.java b/src/com/android/launcher3/CellLayout.java
 index 6c2fd8e..dcc729e 100644
 --- a/src/com/android/launcher3/CellLayout.java
@@ -2782,6 +4232,23 @@ index 1ec30ba..44a5813 100644
      protected class AppWidgetParser extends PendingWidgetParser {
  
          @Override
+diff --git a/src/com/android/launcher3/DeviceProfile.java b/src/com/android/launcher3/DeviceProfile.java
+index ad2c078..b4b8cd0 100644
+--- a/src/com/android/launcher3/DeviceProfile.java
++++ b/src/com/android/launcher3/DeviceProfile.java
+@@ -334,7 +334,11 @@ public class DeviceProfile {
+         allAppsIconTextSizePx = iconTextSizePx;
+         allAppsIconSizePx = iconSizePx;
+         allAppsIconDrawablePaddingPx = iconDrawablePaddingPx;
+-        allAppsCellHeightPx = getCellSize().y;
++        // ON-FireLOS: at least room for names of two lines (the home screen's cells are lower
++        // in landscape).
++        allAppsCellHeightPx = Math.max(getCellSize().y, allAppsIconSizePx
++                + 3 * allAppsIconDrawablePaddingPx
++                + 2 * Utilities.calculateTextHeight(allAppsIconTextSizePx));
+ 
+         if (isVerticalLayout) {
+             // Always hide the Workspace text with vertical bar layout.
 diff --git a/src/com/android/launcher3/HomeClockReporter.java b/src/com/android/launcher3/HomeClockReporter.java
 new file mode 100644
 index 0000000..24fd430
@@ -2920,10 +4387,18 @@ index 0000000..24fd430
 +    }
 +}
 diff --git a/src/com/android/launcher3/Launcher.java b/src/com/android/launcher3/Launcher.java
-index 47f8754..19d3b07 100644
+index 47f8754..f078105 100644
 --- a/src/com/android/launcher3/Launcher.java
 +++ b/src/com/android/launcher3/Launcher.java
-@@ -287,6 +287,8 @@ public class Launcher extends BaseDraggingActivity implements LauncherExterns,
+@@ -79,6 +79,7 @@ import com.android.launcher3.Workspace.ItemOperator;
+ import com.android.launcher3.accessibility.LauncherAccessibilityDelegate;
+ import com.android.launcher3.allapps.AllAppsContainerView;
+ import com.android.launcher3.allapps.AllAppsTransitionController;
++import com.android.launcher3.allapps.UsageRow;
+ import com.android.launcher3.allapps.DiscoveryBounce;
+ import com.android.launcher3.badge.BadgeInfo;
+ import com.android.launcher3.compat.AppWidgetManagerCompat;
+@@ -287,6 +288,8 @@ public class Launcher extends BaseDraggingActivity implements LauncherExterns,
          mDragController = new DragController(this);
          mAllAppsController = new AllAppsTransitionController(this);
          mStateManager = new LauncherStateManager(this);
@@ -2932,7 +4407,7 @@ index 47f8754..19d3b07 100644
          UiFactory.onCreate(this);
  
          mAppWidgetManager = AppWidgetManagerCompat.getInstance(this);
-@@ -786,6 +788,13 @@ public class Launcher extends BaseDraggingActivity implements LauncherExterns,
+@@ -786,11 +789,19 @@ public class Launcher extends BaseDraggingActivity implements LauncherExterns,
          }
      }
  
@@ -2946,7 +4421,13 @@ index 47f8754..19d3b07 100644
      @Override
      protected void onResume() {
          TraceHelper.beginSection("ON_RESUME");
-@@ -808,6 +817,7 @@ public class Launcher extends BaseDraggingActivity implements LauncherExterns,
+         super.onResume();
+         TraceHelper.partitionSection("ON_RESUME", "superCall");
++        UsageRow.update(this);
+ 
+         mHandler.removeCallbacks(mLogOnDelayedResume);
+         Utilities.postAsyncCallback(mHandler, mLogOnDelayedResume);
+@@ -808,6 +819,7 @@ public class Launcher extends BaseDraggingActivity implements LauncherExterns,
              mLauncherCallbacks.onResume();
          }
          UiFactory.onLauncherStateOrResumeChanged(this);
@@ -2954,7 +4435,7 @@ index 47f8754..19d3b07 100644
  
          TraceHelper.endSection("ON_RESUME");
      }
-@@ -820,6 +830,8 @@ public class Launcher extends BaseDraggingActivity implements LauncherExterns,
+@@ -820,6 +832,8 @@ public class Launcher extends BaseDraggingActivity implements LauncherExterns,
          super.onPause();
          mDragController.cancelDrag();
          mDragController.resetLastGestureUpTime();
@@ -2963,6 +4444,14 @@ index 47f8754..19d3b07 100644
  
          if (mLauncherCallbacks != null) {
              mLauncherCallbacks.onPause();
+@@ -2218,6 +2232,7 @@ public class Launcher extends BaseDraggingActivity implements LauncherExterns,
+      */
+     public void bindAllApplications(ArrayList<AppInfo> apps) {
+         mAppsView.getAppsStore().setApps(apps);
++        UsageRow.update(this);
+ 
+         if (mLauncherCallbacks != null) {
+             mLauncherCallbacks.bindAllApplications(apps);
 diff --git a/src/com/android/launcher3/SecondaryDropTarget.java b/src/com/android/launcher3/SecondaryDropTarget.java
 index 76e85e2..929539c 100644
 --- a/src/com/android/launcher3/SecondaryDropTarget.java
@@ -3499,6 +4988,403 @@ index de7e6d8..c7e908e 100644
          loc[0] = r.left;
          loc[1] = r.top;
  
+diff --git a/src/com/android/launcher3/allapps/AllAppsContainerView.java b/src/com/android/launcher3/allapps/AllAppsContainerView.java
+index d3aede0..4ae265b 100644
+--- a/src/com/android/launcher3/allapps/AllAppsContainerView.java
++++ b/src/com/android/launcher3/allapps/AllAppsContainerView.java
+@@ -593,6 +593,7 @@ public class AllAppsContainerView extends SpringRelativeLayout implements DragSo
+             recyclerView.setItemAnimator(null);
+             FocusedItemDecorator focusedItemDecorator = new FocusedItemDecorator(recyclerView);
+             recyclerView.addItemDecoration(focusedItemDecorator);
++            recyclerView.addItemDecoration(new UsageRowCard(getContext()));
+             adapter.setIconFocusListener(focusedItemDecorator.getFocusListener());
+             applyVerticalFadingEdgeEnabled(verticalFadingEdge);
+             applyPadding();
+diff --git a/src/com/android/launcher3/allapps/AllAppsGridAdapter.java b/src/com/android/launcher3/allapps/AllAppsGridAdapter.java
+index ff47473..735113d 100644
+--- a/src/com/android/launcher3/allapps/AllAppsGridAdapter.java
++++ b/src/com/android/launcher3/allapps/AllAppsGridAdapter.java
+@@ -68,10 +68,13 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
+     // The divider that separates prediction icons from the app list
+     public static final int VIEW_TYPE_PREDICTION_DIVIDER = 1 << 6;
+     public static final int VIEW_TYPE_WORK_TAB_FOOTER = 1 << 7;
++    // ON-FireLOS: a heading over the most used apps and over all apps
++    public static final int VIEW_TYPE_HEADING = 1 << 8;
+ 
+     // Common view type masks
+     public static final int VIEW_TYPE_MASK_DIVIDER = VIEW_TYPE_ALL_APPS_DIVIDER;
+-    public static final int VIEW_TYPE_MASK_ICON = VIEW_TYPE_ICON;
++    public static final int VIEW_TYPE_MASK_ICON = VIEW_TYPE_ICON
++            | VIEW_TYPE_PREDICTION_ICON;
+     public static final int VIEW_TYPE_MASK_HAS_SPRINGS = VIEW_TYPE_MASK_ICON
+             | VIEW_TYPE_PREDICTION_DIVIDER;
+ 
+@@ -293,6 +296,9 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
+             case VIEW_TYPE_ALL_APPS_DIVIDER:
+                 return new ViewHolder(mLayoutInflater.inflate(
+                         R.layout.all_apps_divider, parent, false));
++            case VIEW_TYPE_HEADING:
++                return new ViewHolder(mLayoutInflater.inflate(
++                        R.layout.onfirelos_drawer_heading, parent, false));
+             case VIEW_TYPE_WORK_TAB_FOOTER:
+                 View footer = mLayoutInflater.inflate(R.layout.work_tab_footer, parent, false);
+                 return new ViewHolder(footer);
+@@ -328,6 +334,10 @@ public class AllAppsGridAdapter extends RecyclerView.Adapter<AllAppsGridAdapter.
+             case VIEW_TYPE_ALL_APPS_DIVIDER:
+                 // nothing to do
+                 break;
++            case VIEW_TYPE_HEADING:
++                ((TextView) holder.itemView).setText(
++                        mApps.getAdapterItems().get(position).headingRes);
++                break;
+             case VIEW_TYPE_WORK_TAB_FOOTER:
+                 WorkModeSwitch workModeToggle = holder.itemView.findViewById(R.id.work_mode_toggle);
+                 workModeToggle.refresh();
+diff --git a/src/com/android/launcher3/allapps/AllAppsRecyclerView.java b/src/com/android/launcher3/allapps/AllAppsRecyclerView.java
+index 647dd0a..afbba24 100644
+--- a/src/com/android/launcher3/allapps/AllAppsRecyclerView.java
++++ b/src/com/android/launcher3/allapps/AllAppsRecyclerView.java
+@@ -104,9 +104,10 @@ public class AllAppsRecyclerView extends BaseRecyclerView implements LogContaine
+         pool.setMaxRecycledViews(AllAppsGridAdapter.VIEW_TYPE_SEARCH_MARKET, 1);
+         pool.setMaxRecycledViews(AllAppsGridAdapter.VIEW_TYPE_ICON, approxRows * mNumAppsPerRow);
+         pool.setMaxRecycledViews(AllAppsGridAdapter.VIEW_TYPE_PREDICTION_ICON, mNumAppsPerRow);
+-        pool.setMaxRecycledViews(AllAppsGridAdapter.VIEW_TYPE_PREDICTION_DIVIDER, 1);
++        pool.setMaxRecycledViews(AllAppsGridAdapter.VIEW_TYPE_HEADING, 2);
+         mViewHeights.clear();
+         mViewHeights.put(AllAppsGridAdapter.VIEW_TYPE_ICON, grid.allAppsCellHeightPx);
++        mViewHeights.put(AllAppsGridAdapter.VIEW_TYPE_PREDICTION_ICON, grid.allAppsCellHeightPx);
+     }
+ 
+     /**
+diff --git a/src/com/android/launcher3/allapps/AllAppsTransitionController.java b/src/com/android/launcher3/allapps/AllAppsTransitionController.java
+index 24a8d51..630cb49 100644
+--- a/src/com/android/launcher3/allapps/AllAppsTransitionController.java
++++ b/src/com/android/launcher3/allapps/AllAppsTransitionController.java
+@@ -11,6 +11,8 @@ import static com.android.launcher3.anim.AnimatorSetBuilder.ANIM_VERTICAL_PROGRE
+ import static com.android.launcher3.anim.Interpolators.FAST_OUT_SLOW_IN;
+ import static com.android.launcher3.anim.Interpolators.LINEAR;
+ import static com.android.launcher3.anim.PropertySetter.NO_ANIM_PROPERTY_SETTER;
++import static com.android.launcher3.util.SystemUiController.FLAG_DARK_NAV;
++import static com.android.launcher3.util.SystemUiController.FLAG_LIGHT_NAV;
+ import static com.android.launcher3.util.SystemUiController.UI_STATE_ALL_APPS;
+ 
+ import android.animation.Animator;
+@@ -130,15 +132,10 @@ public class AllAppsTransitionController implements StateHandler, OnDeviceProfil
+             mLauncher.getWorkspace().getPageIndicator().setTranslationY(hotseatTranslation);
+         }
+ 
+-        // Use a light system UI (dark icons) if all apps is behind at least half of the
+-        // status bar.
+-        boolean forceChange = shiftCurrent - mScrimView.getDragHandleSize()
+-                <= mLauncher.getDeviceProfile().getInsets().top / 2;
+-        if (forceChange) {
+-            mLauncher.getSystemUiController().updateUiState(UI_STATE_ALL_APPS, !mIsDarkTheme);
+-        } else {
+-            mLauncher.getSystemUiController().updateUiState(UI_STATE_ALL_APPS, 0);
+-        }
++        // ON-FireLOS: the sheet ends under the status bar, which keeps the wallpaper's icons;
++        // the navigation bar lies on the sheet as soon as it rises.
++        mLauncher.getSystemUiController().updateUiState(UI_STATE_ALL_APPS, progress >= 1 ? 0
++                : mIsDarkTheme ? FLAG_DARK_NAV : FLAG_LIGHT_NAV);
+     }
+ 
+     public float getProgress() {
+diff --git a/src/com/android/launcher3/allapps/AlphabeticalAppsList.java b/src/com/android/launcher3/allapps/AlphabeticalAppsList.java
+index 29b32b0..b9d08fa 100644
+--- a/src/com/android/launcher3/allapps/AlphabeticalAppsList.java
++++ b/src/com/android/launcher3/allapps/AlphabeticalAppsList.java
+@@ -24,6 +24,7 @@ import android.util.Log;
+ 
+ import com.android.launcher3.AppInfo;
+ import com.android.launcher3.Launcher;
++import com.android.launcher3.R;
+ import com.android.launcher3.Utilities;
+ import com.android.launcher3.compat.AlphabeticIndexCompat;
+ import com.android.launcher3.config.FeatureFlags;
+@@ -95,6 +96,10 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
+         // The index of this app not including sections
+         public int appIndex = -1;
+ 
++        /** Heading-only properties (ON-FireLOS) */
++        // The heading's text
++        public int headingRes;
++
+         public static AdapterItem asPredictedApp(int pos, String sectionName, AppInfo appInfo,
+                 int appIndex) {
+             AdapterItem item = asApp(pos, sectionName, appInfo, appIndex);
+@@ -120,10 +125,11 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
+             return item;
+         }
+ 
+-        public static AdapterItem asPredictionDivider(int pos) {
++        public static AdapterItem asHeading(int pos, int headingRes) {
+             AdapterItem item = new AdapterItem();
+-            item.viewType = AllAppsGridAdapter.VIEW_TYPE_PREDICTION_DIVIDER;
++            item.viewType = AllAppsGridAdapter.VIEW_TYPE_HEADING;
+             item.position = pos;
++            item.headingRes = headingRes;
+             return item;
+         }
+ 
+@@ -333,7 +339,7 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
+      * allows us to skip an entire relayout that would otherwise be called by notifyDataSetChanged.
+      *
+      * Note: This should only be called if the # of predicted apps is the same.
+-     *       This method assumes that predicted apps are the first items in the adapter.
++     *       This method assumes that predicted apps follow the heading at the adapter's top.
+      */
+     private void swapInNewPredictedApps(List<AppInfo> apps) {
+         mPredictedApps.clear();
+@@ -342,14 +348,14 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
+         int size = apps.size();
+         for (int i = 0; i < size; ++i) {
+             AppInfo info = apps.get(i);
+-            AdapterItem orgItem = mAdapterItems.get(i);
++            AdapterItem orgItem = mAdapterItems.get(i + 1);
+             AdapterItem newItem = AdapterItem.asPredictedApp(orgItem.position, "", info,
+                     orgItem.appIndex);
+             newItem.rowAppIndex = orgItem.rowAppIndex;
+ 
+-            mAdapterItems.set(i, newItem);
++            mAdapterItems.set(i + 1, newItem);
+             mFilteredApps.set(i, info);
+-            mAdapter.notifyItemChanged(i);
++            mAdapter.notifyItemChanged(i + 1);
+         }
+     }
+ 
+@@ -433,7 +439,9 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
+         mFastScrollerSections.clear();
+         mAdapterItems.clear();
+ 
+-        if (!FeatureFlags.ALL_APPS_PREDICTION_ROW_VIEW) {
++        // ON-FireLOS: the most used apps (UsageRow) as the list's first row under their heading,
++        // not in a row of the header.
++        {
+             if (DEBUG_PREDICTIONS) {
+                 if (mPredictedAppComponents.isEmpty() && !mApps.isEmpty()) {
+                     mPredictedAppComponents.add(new ComponentKeyMapper<AppInfo>(new ComponentKey(mApps.get(0).componentName,
+@@ -453,6 +461,9 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
+                 mPredictedApps.addAll(processPredictedAppComponents(mPredictedAppComponents));
+ 
+                 if (!mPredictedApps.isEmpty()) {
++                    mAdapterItems.add(AdapterItem.asHeading(position++,
++                            R.string.onfirelos_drawer_frequent));
++
+                     // Add a section for the predictions
+                     lastFastScrollerSectionInfo = new FastScrollSectionInfo("");
+                     mFastScrollerSections.add(lastFastScrollerSectionInfo);
+@@ -468,7 +479,8 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
+                         mFilteredApps.add(info);
+                     }
+ 
+-                    mAdapterItems.add(AdapterItem.asPredictionDivider(position++));
++                    mAdapterItems.add(AdapterItem.asHeading(position++,
++                            R.string.onfirelos_drawer_all));
+                 }
+             }
+ 
+@@ -513,7 +525,8 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener {
+             int rowIndex = -1;
+             for (AdapterItem item : mAdapterItems) {
+                 item.rowIndex = 0;
+-                if (AllAppsGridAdapter.isDividerViewType(item.viewType)) {
++                if (AllAppsGridAdapter.isDividerViewType(item.viewType)
++                        || item.viewType == AllAppsGridAdapter.VIEW_TYPE_HEADING) {
+                     numAppsInSection = 0;
+                 } else if (AllAppsGridAdapter.isIconViewType(item.viewType)) {
+                     if (numAppsInSection % mNumAppsPerRow == 0) {
+diff --git a/src/com/android/launcher3/allapps/UsageRow.java b/src/com/android/launcher3/allapps/UsageRow.java
+new file mode 100644
+index 0000000..fca1d11
+--- /dev/null
++++ b/src/com/android/launcher3/allapps/UsageRow.java
+@@ -0,0 +1,104 @@
++/*
++ * Copyright (C) 2026 The ON-FireLOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.launcher3.allapps;
++
++import android.app.usage.UsageStats;
++import android.app.usage.UsageStatsManager;
++import android.content.Context;
++import android.os.Handler;
++import android.os.Process;
++import android.os.UserHandle;
++import android.text.format.DateUtils;
++
++import com.android.launcher3.AppInfo;
++import com.android.launcher3.Launcher;
++import com.android.launcher3.LauncherModel;
++import com.android.launcher3.util.ComponentKey;
++import com.android.launcher3.util.ComponentKeyMapper;
++
++import java.util.ArrayList;
++import java.util.List;
++
++/**
++ * All apps' first row: the apps used longest in the last 14 days, from the system's usage
++ * statistics - counted on the device alone, nothing leaves it.
++ */
++public final class UsageRow {
++
++    private static final long SPAN = 14 * DateUtils.DAY_IN_MILLIS;
++    // Less than this in the span is a glance, not use.
++    private static final long MIN_USE = DateUtils.MINUTE_IN_MILLIS;
++    // More than a row holds: the row takes those of them all apps shows.
++    private static final int CANDIDATES = 16;
++
++    private UsageRow() {
++    }
++
++    /** Reads the statistics off the main thread and hands the row to all apps. */
++    public static void update(Launcher launcher) {
++        Context context = launcher.getApplicationContext();
++        Handler main = new Handler();
++        new Handler(LauncherModel.getWorkerLooper()).post(() -> {
++            List<String> packages = mostUsed(context);
++            main.post(() -> apply(launcher, packages));
++        });
++    }
++
++    private static List<String> mostUsed(Context context) {
++        List<String> packages = new ArrayList<>();
++        UsageStatsManager usage = context.getSystemService(UsageStatsManager.class);
++        if (usage == null) {
++            return packages;
++        }
++        long now = System.currentTimeMillis();
++        List<UsageStats> stats;
++        try {
++            stats = new ArrayList<>(usage.queryAndAggregateUsageStats(now - SPAN, now).values());
++        } catch (SecurityException e) {
++            return packages;
++        }
++        stats.removeIf(s -> s.getTotalTimeInForeground() < MIN_USE
++                || s.getPackageName().equals(context.getPackageName()));
++        stats.sort((a, b) -> Long.compare(b.getTotalTimeInForeground(),
++                a.getTotalTimeInForeground()));
++        for (UsageStats s : stats) {
++            packages.add(s.getPackageName());
++            if (packages.size() == CANDIDATES) {
++                break;
++            }
++        }
++        return packages;
++    }
++
++    private static void apply(Launcher launcher, List<String> packages) {
++        if (launcher.isDestroyed()) {
++            return;
++        }
++        AllAppsContainerView appsView = launcher.getAppsView();
++        UserHandle user = Process.myUserHandle();
++        List<ComponentKeyMapper<AppInfo>> row = new ArrayList<>();
++        for (String pkg : packages) {
++            for (AppInfo app : appsView.getAppsStore().getApps()) {
++                if (app.user.equals(user) && app.componentName.getPackageName().equals(pkg)) {
++                    row.add(new ComponentKeyMapper<>(new ComponentKey(app.componentName, user)));
++                    break;
++                }
++            }
++        }
++        appsView.setPredictedApps(row);
++    }
++}
+diff --git a/src/com/android/launcher3/allapps/UsageRowCard.java b/src/com/android/launcher3/allapps/UsageRowCard.java
+new file mode 100644
+index 0000000..0c22878
+--- /dev/null
++++ b/src/com/android/launcher3/allapps/UsageRowCard.java
+@@ -0,0 +1,60 @@
++/*
++ * Copyright (C) 2026 The ON-FireLOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.launcher3.allapps;
++
++import android.content.Context;
++import android.graphics.Canvas;
++import android.graphics.Paint;
++import android.graphics.RectF;
++import android.support.v7.widget.RecyclerView;
++import android.view.View;
++
++import com.android.launcher3.R;
++
++/**
++ * The card behind the most used apps at the top of all apps (docs/DESIGN.md).
++ */
++class UsageRowCard extends RecyclerView.ItemDecoration {
++
++    private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++    private final RectF mRect = new RectF();
++    private final float mRadius;
++
++    UsageRowCard(Context context) {
++        mPaint.setColor(context.getColor(R.color.onfirelos_drawer_card));
++        mRadius = context.getResources().getDimension(R.dimen.onfirelos_drawer_card_radius);
++    }
++
++    @Override
++    public void onDraw(Canvas c, RecyclerView parent, RecyclerView.State state) {
++        float top = Float.MAX_VALUE;
++        float bottom = -Float.MAX_VALUE;
++        for (int i = 0; i < parent.getChildCount(); i++) {
++            View child = parent.getChildAt(i);
++            if (parent.getChildViewHolder(child).getItemViewType()
++                    == AllAppsGridAdapter.VIEW_TYPE_PREDICTION_ICON) {
++                top = Math.min(top, child.getTop() + child.getTranslationY());
++                bottom = Math.max(bottom, child.getBottom() + child.getTranslationY());
++            }
++        }
++        if (top < bottom) {
++            mRect.set(parent.getPaddingLeft(), top, parent.getWidth() - parent.getPaddingRight(),
++                    bottom);
++            c.drawRoundRect(mRect, mRadius, mRadius, mPaint);
++        }
++    }
++}
+diff --git a/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java b/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
+index ab6635e..6bcef80 100644
+--- a/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
++++ b/src/com/android/launcher3/allapps/search/AppsSearchContainerLayout.java
+@@ -203,7 +203,9 @@ public class AppsSearchContainerLayout extends ExtendedEditText
+     @Override
+     public void setInsets(Rect insets) {
+         MarginLayoutParams mlp = (MarginLayoutParams) getLayoutParams();
+-        mlp.topMargin = Math.round(Math.max(-mFixedTranslationY, insets.top - mMarginTopAdjusting));
++        // ON-FireLOS: room for the sheet's handle above the search.
++        mlp.topMargin = Math.round(Math.max(-mFixedTranslationY, insets.top - mMarginTopAdjusting))
++                + getResources().getDimensionPixelSize(R.dimen.onfirelos_drawer_search_top);
+         requestLayout();
+ 
+         DeviceProfile dp = mLauncher.getDeviceProfile();
 diff --git a/src/com/android/launcher3/config/BaseFlags.java b/src/com/android/launcher3/config/BaseFlags.java
 index b8a368b..d59e6de 100644
 --- a/src/com/android/launcher3/config/BaseFlags.java
@@ -3668,6 +5554,65 @@ index 59f3d1c..1c2d0c1 100644
          if (mUpdateIdMap) {
              // Update the deep shortcut map if the list of ids has changed for an activity.
              dataModel.updateDeepShortcutMap(mPackageName, mUser, mShortcuts);
+diff --git a/src/com/android/launcher3/popup/ArrowPopup.java b/src/com/android/launcher3/popup/ArrowPopup.java
+index be666a6..3d6b355 100644
+--- a/src/com/android/launcher3/popup/ArrowPopup.java
++++ b/src/com/android/launcher3/popup/ArrowPopup.java
+@@ -24,11 +24,8 @@ import android.animation.TimeInterpolator;
+ import android.animation.ValueAnimator;
+ import android.content.Context;
+ import android.content.res.Resources;
+-import android.graphics.CornerPathEffect;
+ import android.graphics.Outline;
+-import android.graphics.Paint;
+ import android.graphics.Rect;
+-import android.graphics.drawable.ShapeDrawable;
+ import android.util.AttributeSet;
+ import android.view.Gravity;
+ import android.view.LayoutInflater;
+@@ -45,8 +42,6 @@ import com.android.launcher3.Utilities;
+ import com.android.launcher3.anim.RevealOutlineAnimation;
+ import com.android.launcher3.anim.RoundedRectRevealOutlineProvider;
+ import com.android.launcher3.dragndrop.DragLayer;
+-import com.android.launcher3.graphics.TriangleShape;
+-import com.android.launcher3.util.Themes;
+ 
+ import java.util.ArrayList;
+ import java.util.Collections;
+@@ -78,7 +73,8 @@ public abstract class ArrowPopup extends AbstractFloatingView {
+     public ArrowPopup(Context context, AttributeSet attrs, int defStyleAttr) {
+         super(context, attrs, defStyleAttr);
+         mInflater = LayoutInflater.from(context);
+-        mOutlineRadius = getResources().getDimension(R.dimen.bg_round_rect_radius);
++        // ON-FireLOS: the menus' corners (docs/DESIGN.md).
++        mOutlineRadius = getResources().getDimension(R.dimen.onfirelos_menu_radius);
+         mLauncher = Launcher.getLauncher(context);
+         mIsRtl = Utilities.isRtl(getResources());
+ 
+@@ -171,21 +167,8 @@ public abstract class ArrowPopup extends AbstractFloatingView {
+             mArrow.setX(getX() + getMeasuredWidth() - arrowCenterOffset - halfArrowWidth);
+         }
+ 
+-        if (Gravity.isVertical(mGravity)) {
+-            // This is only true if there wasn't room for the container next to the icon,
+-            // so we centered it instead. In that case we don't want to showDefaultOptions the arrow.
+-            mArrow.setVisibility(INVISIBLE);
+-        } else {
+-            ShapeDrawable arrowDrawable = new ShapeDrawable(TriangleShape.create(
+-                    arrowLp.width, arrowLp.height, !mIsAboveIcon));
+-            Paint arrowPaint = arrowDrawable.getPaint();
+-            arrowPaint.setColor(Themes.getAttrColor(mLauncher, R.attr.popupColorPrimary));
+-            // The corner path effect won't be reflected in the shadow, but shouldn't be noticeable.
+-            int radius = getResources().getDimensionPixelSize(R.dimen.popup_arrow_corner_radius);
+-            arrowPaint.setPathEffect(new CornerPathEffect(radius));
+-            mArrow.setBackground(arrowDrawable);
+-            mArrow.setElevation(getElevation());
+-        }
++        // ON-FireLOS: menus without the arrow tip, a card of their own (docs/DESIGN.md).
++        mArrow.setVisibility(INVISIBLE);
+ 
+         mArrow.setPivotX(arrowLp.width / 2);
+         mArrow.setPivotY(mIsAboveIcon ? 0 : arrowLp.height);
 diff --git a/src/com/android/launcher3/shortcuts/DeepShortcutManager.java b/src/com/android/launcher3/shortcuts/DeepShortcutManager.java
 index 24e2e2f..55bf0d4 100644
 --- a/src/com/android/launcher3/shortcuts/DeepShortcutManager.java
@@ -3911,6 +5856,132 @@ index 29020e7..2b1cb4d 100644
              mIconRes = iconRes;
              mControlTypeForLog = controlTypeForLog;
              mClickListener = clickListener;
+diff --git a/src/com/android/launcher3/views/RecyclerViewFastScroller.java b/src/com/android/launcher3/views/RecyclerViewFastScroller.java
+index 05bab8b..a49d796 100644
+--- a/src/com/android/launcher3/views/RecyclerViewFastScroller.java
++++ b/src/com/android/launcher3/views/RecyclerViewFastScroller.java
+@@ -35,10 +35,14 @@ import android.widget.TextView;
+ import com.android.launcher3.BaseRecyclerView;
+ import com.android.launcher3.R;
+ import com.android.launcher3.Utilities;
++import com.android.launcher3.allapps.AllAppsRecyclerView;
++import com.android.launcher3.allapps.AlphabeticalAppsList.FastScrollSectionInfo;
+ import com.android.launcher3.config.FeatureFlags;
+ import com.android.launcher3.graphics.FastScrollThumbDrawable;
+ import com.android.launcher3.util.Themes;
+ 
++import java.util.List;
++
+ /**
+  * The track and scrollbar that shows when you scroll the list.
+  */
+@@ -84,6 +88,10 @@ public class RecyclerViewFastScroller extends View {
+ 
+     private final Paint mTrackPaint;
+ 
++    // ON-FireLOS: the initials beside the bar in all apps.
++    private final Paint mLetterPaint;
++    private final float mLetterOffset;
++
+     private float mLastTouchY;
+     private boolean mIsDragging;
+     private boolean mIsThumbDetached;
+@@ -124,13 +132,19 @@ public class RecyclerViewFastScroller extends View {
+ 
+         mThumbPaint = new Paint();
+         mThumbPaint.setAntiAlias(true);
+-        mThumbPaint.setColor(Themes.getColorAccent(context));
++        mThumbPaint.setColor(context.getColor(R.color.onfirelos_drawer_accent));
+         mThumbPaint.setStyle(Paint.Style.FILL);
+ 
+         Resources res = getResources();
+         mWidth = mMinWidth = res.getDimensionPixelSize(R.dimen.fastscroll_track_min_width);
+         mMaxWidth = res.getDimensionPixelSize(R.dimen.fastscroll_track_max_width);
+ 
++        mLetterPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        mLetterPaint.setColor(context.getColor(R.color.onfirelos_drawer_text_quiet));
++        mLetterPaint.setTextAlign(Paint.Align.CENTER);
++        mLetterPaint.setTextSize(res.getDimension(R.dimen.onfirelos_drawer_letter_size));
++        mLetterOffset = res.getDimension(R.dimen.onfirelos_drawer_letter_offset);
++
+         mThumbPadding = res.getDimensionPixelSize(R.dimen.fastscroll_thumb_padding);
+         mThumbHeight = res.getDimensionPixelSize(R.dimen.fastscroll_thumb_height);
+ 
+@@ -165,6 +179,7 @@ public class RecyclerViewFastScroller extends View {
+         mPopupView = popupView;
+         mPopupView.setBackground(
+                 new FastScrollThumbDrawable(mThumbPaint, Utilities.isRtl(getResources())));
++        mPopupView.setTextColor(getContext().getColor(R.color.onfirelos_drawer_on_accent));
+     }
+ 
+     public void reattachThumbToScroll() {
+@@ -227,6 +242,9 @@ public class RecyclerViewFastScroller extends View {
+                 } else if (FeatureFlags.LAUNCHER3_DIRECT_SCROLL
+                         && mRv.supportsFastScrolling()
+                         && isNearScrollBar(mDownX)) {
++                    if (mRv instanceof AllAppsRecyclerView) {
++                        mTouchOffsetY = mThumbHeight / 2;
++                    }
+                     calcTouchOffsetAndPrepToFastScroll(mDownY, mLastY);
+                     updateFastScrollSectionNameAndThumbOffset(mLastY, y);
+                 }
+@@ -297,6 +315,7 @@ public class RecyclerViewFastScroller extends View {
+         float halfW = mWidth / 2;
+         canvas.drawRoundRect(-halfW, 0, halfW, mRv.getScrollbarTrackHeight(),
+                 mWidth, mWidth, mTrackPaint);
++        drawLetters(canvas);
+ 
+         canvas.translate(0, mThumbOffsetY);
+         halfW += mThumbPadding;
+@@ -320,6 +339,35 @@ public class RecyclerViewFastScroller extends View {
+         mWidthAnimator.start();
+     }
+ 
++    /**
++     * ON-FireLOS: all apps' initials beside the bar, each level with where the thumb shows
++     * that letter's apps.
++     */
++    private void drawLetters(Canvas canvas) {
++        if (!(mRv instanceof AllAppsRecyclerView)) {
++            return;
++        }
++        List<FastScrollSectionInfo> sections =
++                ((AllAppsRecyclerView) mRv).getApps().getFastScrollerSections();
++        float range = mRv.getScrollbarTrackHeight() - mThumbHeight;
++        float lineHeight = mLetterPaint.getTextSize() * 1.25f;
++        float baseline = -(mLetterPaint.ascent() + mLetterPaint.descent()) / 2;
++        float lastY = -lineHeight;
++        for (int i = 0; i < sections.size(); i++) {
++            FastScrollSectionInfo section = sections.get(i);
++            if (section.sectionName.isEmpty()) {
++                continue;
++            }
++            float next = i + 1 < sections.size() ? sections.get(i + 1).touchFraction : 1f;
++            float y = (section.touchFraction + next) / 2 * range + mThumbHeight / 2f;
++            if (y - lastY < lineHeight) {
++                continue;
++            }
++            canvas.drawText(section.sectionName, -mLetterOffset, y + baseline, mLetterPaint);
++            lastY = y;
++        }
++    }
++
+     /**
+      * Returns whether the specified point is inside the thumb bounds.
+      */
+@@ -341,7 +389,11 @@ public class RecyclerViewFastScroller extends View {
+      * Returns whether the specified x position is near the scroll bar.
+      */
+     public boolean isNearScrollBar(int x) {
+-        return x >= (getWidth() - mMaxWidth) / 2 && x <= (getWidth() + mMaxWidth) / 2;
++        // ON-FireLOS: in all apps, the letters beside the bar too.
++        int start = mRv instanceof AllAppsRecyclerView
++                ? (int) (getWidth() / 2 - mLetterOffset - mLetterPaint.getTextSize())
++                : (getWidth() - mMaxWidth) / 2;
++        return x >= start && x <= (getWidth() + mMaxWidth) / 2;
+     }
+ 
+     private void animatePopupVisibility(boolean visible) {
 diff --git a/src/com/android/launcher3/views/TopRoundedCornerView.java b/src/com/android/launcher3/views/TopRoundedCornerView.java
 index 7888b08..8be6bc5 100644
 --- a/src/com/android/launcher3/views/TopRoundedCornerView.java

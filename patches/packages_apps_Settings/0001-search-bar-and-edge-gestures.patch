@@ -4007,10 +4007,10 @@ index b13bc4f..2a74c10 100644
      <style name="DreamStartButton" parent="android:Widget.DeviceDefault.Button" />
  
 diff --git a/res/values/themes.xml b/res/values/themes.xml
-index 8c38649..45a5b4c 100644
+index 8c38649..a1ed61e 100644
 --- a/res/values/themes.xml
 +++ b/res/values/themes.xml
-@@ -205,9 +205,24 @@
+@@ -205,9 +205,27 @@
           layouts against a remote context using our local theme colors. Due to the implementation
           details of Theme, we can't reference any local resources and MUST instead use the values
           directly. So use #ff263238 instead of @color/theme_primary and so on. -->
@@ -4030,13 +4030,16 @@ index 8c38649..45a5b4c 100644
 +        <item name="android:colorPrimary">@color/onfirelos_background</item>
 +        <item name="android:statusBarColor">@color/onfirelos_status_bar</item>
 +        <item name="android:windowLightStatusBar">@bool/onfirelos_light_status_bar</item>
++        <item name="android:navigationBarColor">@color/onfirelos_background</item>
++        <item name="android:navigationBarDividerColor">@color/onfirelos_background</item>
++        <item name="android:windowLightNavigationBar">@bool/onfirelos_light_status_bar</item>
 +        <item name="android:actionBarTheme">@style/ThemeOverlay.OnFireLOS.ActionBar</item>
 +        <item name="android:dialogCornerRadius">@*android:dimen/config_dialogCornerRadius</item>
 +        <item name="android:buttonCornerRadius">@*android:dimen/config_buttonCornerRadius</item>
          <item name="preferenceTheme">@style/PreferenceTheme</item>
          <item name="android:listPreferredItemHeight">72dip</item>
          <item name="*android:preferenceHeaderPanelStyle">@style/PreferenceHeaderPanelSinglePane</item>
-@@ -277,7 +292,8 @@
+@@ -277,7 +295,8 @@
          <item name="android:textColorPrimary">@android:color/white</item>
          <item name="switchBarMarginStart">@dimen/switchbar_subsettings_margin_start</item>
          <item name="switchBarMarginEnd">@dimen/switchbar_subsettings_margin_end</item>
@@ -4742,10 +4745,10 @@ index 210effd..bf02837 100644
 +    </PreferenceCategory>
  </PreferenceScreen>
 diff --git a/res/xml/security_dashboard_settings.xml b/res/xml/security_dashboard_settings.xml
-index 591d8a7..cfcc893 100644
+index 591d8a7..e103dad 100644
 --- a/res/xml/security_dashboard_settings.xml
 +++ b/res/xml/security_dashboard_settings.xml
-@@ -21,17 +21,16 @@
+@@ -21,17 +21,12 @@
      android:key="security_dashboard_page"
      android:title="@string/security_settings_title"
      settings:initialExpandedChildrenCount="9">
@@ -4753,10 +4756,10 @@ index 591d8a7..cfcc893 100644
 +    <!-- ON-FireLOS: on cards by topic, related pages at the end
 +         (settings-more-pages.py). -->
      <!-- security_settings_status.xml -->
-     <PreferenceCategory
-         android:order="-10"
-         android:key="security_status"
-         android:title="@string/security_status_title" />
+-    <PreferenceCategory
+-        android:order="-10"
+-        android:key="security_status"
+-        android:title="@string/security_status_title" />
 -
      <PreferenceCategory
          android:order="1"
@@ -4765,7 +4768,7 @@ index 591d8a7..cfcc893 100644
      <!-- security section -->
      <PreferenceCategory
          android:order="10"
-@@ -57,7 +56,6 @@
+@@ -57,7 +52,6 @@
              settings:keywords="@string/keywords_fingerprint_settings"/>
  
      </PreferenceCategory>
@@ -4773,7 +4776,7 @@ index 591d8a7..cfcc893 100644
      <!-- work profile security section -->
      <PreferenceCategory
          android:order="20"
-@@ -89,7 +87,6 @@
+@@ -89,7 +83,6 @@
              android:summary="@string/summary_placeholder" />
  
      </PreferenceCategory>
@@ -4781,7 +4784,7 @@ index 591d8a7..cfcc893 100644
      <!-- security_settings_misc.xml -->
      <PreferenceCategory
          android:order="30"
-@@ -113,7 +110,6 @@
+@@ -113,7 +106,6 @@
              settings:controller="com.android.settings.security.ShowPasswordPreferenceController"/>
  
      </PreferenceCategory>
@@ -4789,7 +4792,7 @@ index 591d8a7..cfcc893 100644
      <PreferenceCategory
          android:order="40"
          android:key="security_settings_device_admin_category">
-@@ -131,7 +127,6 @@
+@@ -131,7 +123,6 @@
              android:fragment="com.android.settings.enterprise.EnterprisePrivacySettings" />
  
      </PreferenceCategory>
@@ -4797,7 +4800,7 @@ index 591d8a7..cfcc893 100644
      <Preference
          android:order="50"
          android:key="sim_lock_settings"
-@@ -143,26 +138,29 @@
+@@ -143,26 +134,29 @@
              android:targetClass="com.android.settings.Settings$IccLockSettingsActivity" />
  
      </Preference>
@@ -6290,7 +6293,7 @@ index 0000000..389aedb
 +    }
 +}
 diff --git a/src/com/android/settings/widget/HighlightablePreferenceGroupAdapter.java b/src/com/android/settings/widget/HighlightablePreferenceGroupAdapter.java
-index d2deda1..d165663 100644
+index d2deda1..546b32e 100644
 --- a/src/com/android/settings/widget/HighlightablePreferenceGroupAdapter.java
 +++ b/src/com/android/settings/widget/HighlightablePreferenceGroupAdapter.java
 @@ -16,16 +16,18 @@
@@ -6356,7 +6359,7 @@ index d2deda1..d165663 100644
      }
  
      public HighlightablePreferenceGroupAdapter(PreferenceGroup preferenceGroup, String key,
-@@ -108,6 +110,51 @@ public class HighlightablePreferenceGroupAdapter extends PreferenceGroupAdapter
+@@ -108,6 +110,52 @@ public class HighlightablePreferenceGroupAdapter extends PreferenceGroupAdapter
      public void onBindViewHolder(PreferenceViewHolder holder, int position) {
          super.onBindViewHolder(holder, position);
          updateBackground(holder, position);
@@ -6371,7 +6374,8 @@ index d2deda1..d165663 100644
 +            java.util.Arrays.asList("font_size", "display_settings_screen_zoom", "color_mode",
 +                    "zen_mode", "gesture_prevent_ringing_sound", "ambient_display",
 +                    "doze_device_settings", "vpn_settings", "private_dns_settings", "location",
-+                    "unlock_set_or_change", "screen_pinning_settings"));
++                    "unlock_set_or_change", "screen_pinning_settings", "screensaver",
++                    "rotation"));
 +
 +    private static boolean isValue(Preference preference) {
 +        return preference instanceof ListPreference

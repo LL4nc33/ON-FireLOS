@@ -428,7 +428,7 @@ public class SettingsActivity extends Activity {
         Page.setSummary(mName, name.isEmpty() ? getString(R.string.pref_name_empty) : name);
         final String home = Prefs.string(this, Prefs.HOME_PLACE);
         Page.setSummary(mHome, home.isEmpty() ? getString(R.string.pref_home_empty,
-                Tools.zoneCity()) : home);
+                Tools.zoneCityShown()) : home);
         final String prefer = Prefs.string(this, Prefs.SITES_PREFER);
         Page.setSummary(mPrefer, prefer.isEmpty() ? getString(R.string.pref_sites_none) : prefer);
         final String avoid = Prefs.string(this, Prefs.SITES_AVOID);

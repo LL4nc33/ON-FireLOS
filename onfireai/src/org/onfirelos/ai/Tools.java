@@ -1552,4 +1552,12 @@ final class Tools {
         final int slash = id.lastIndexOf('/');
         return (slash >= 0 ? id.substring(slash + 1) : id).replace('_', ' ');
     }
+
+    /** The time zone's city in the system language ("Wien", not "Vienna"), for the screen. */
+    static String zoneCityShown() {
+        final String id = TimeZone.getDefault().getID();
+        final String city = android.icu.text.TimeZoneNames.getInstance(java.util.Locale.getDefault())
+                .getExemplarLocationName(id);
+        return city == null || city.isEmpty() ? zoneCity() : city;
+    }
 }
