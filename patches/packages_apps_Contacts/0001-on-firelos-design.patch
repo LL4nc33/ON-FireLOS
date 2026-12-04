@@ -26,6 +26,166 @@ index 071c394..fe9c523 100644
  
      <uses-sdk
          android:minSdkVersion="21"
+diff --git a/res/drawable-anydpi/accounts_empty.xml b/res/drawable-anydpi/accounts_empty.xml
+new file mode 100644
+index 0000000..9a3b67f
+--- /dev/null
++++ b/res/drawable-anydpi/accounts_empty.xml
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="120dp"
++    android:height="120dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <!-- ON-FireLOS: an empty list (docs/DESIGN.md). -->
++    <path
++        android:fillColor="@color/onfirelos_surface_variant"
++        android:pathData="M12,0a12,12 0,1 1,0 24a12,12 0,1 1,0 -24z" />
++    <group
++        android:pivotX="12"
++        android:pivotY="12"
++        android:scaleX="0.5"
++        android:scaleY="0.5">
++        <path
++            android:fillColor="@color/dialtacts_theme_color"
++            android:pathData="M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zM12,14c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z" />
++    </group>
++</vector>
+diff --git a/res/drawable-anydpi/contacts_no_account_empty.xml b/res/drawable-anydpi/contacts_no_account_empty.xml
+new file mode 100644
+index 0000000..9a3b67f
+--- /dev/null
++++ b/res/drawable-anydpi/contacts_no_account_empty.xml
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="120dp"
++    android:height="120dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <!-- ON-FireLOS: an empty list (docs/DESIGN.md). -->
++    <path
++        android:fillColor="@color/onfirelos_surface_variant"
++        android:pathData="M12,0a12,12 0,1 1,0 24a12,12 0,1 1,0 -24z" />
++    <group
++        android:pivotX="12"
++        android:pivotY="12"
++        android:scaleX="0.5"
++        android:scaleY="0.5">
++        <path
++            android:fillColor="@color/dialtacts_theme_color"
++            android:pathData="M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zM12,14c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z" />
++    </group>
++</vector>
+diff --git a/res/drawable-anydpi/home_empty.xml b/res/drawable-anydpi/home_empty.xml
+new file mode 100644
+index 0000000..9a3b67f
+--- /dev/null
++++ b/res/drawable-anydpi/home_empty.xml
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="120dp"
++    android:height="120dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <!-- ON-FireLOS: an empty list (docs/DESIGN.md). -->
++    <path
++        android:fillColor="@color/onfirelos_surface_variant"
++        android:pathData="M12,0a12,12 0,1 1,0 24a12,12 0,1 1,0 -24z" />
++    <group
++        android:pivotX="12"
++        android:pivotY="12"
++        android:scaleX="0.5"
++        android:scaleY="0.5">
++        <path
++            android:fillColor="@color/dialtacts_theme_color"
++            android:pathData="M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zM12,14c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z" />
++    </group>
++</vector>
+diff --git a/res/drawable-anydpi/label_empty.xml b/res/drawable-anydpi/label_empty.xml
+new file mode 100644
+index 0000000..9a3b67f
+--- /dev/null
++++ b/res/drawable-anydpi/label_empty.xml
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="120dp"
++    android:height="120dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <!-- ON-FireLOS: an empty list (docs/DESIGN.md). -->
++    <path
++        android:fillColor="@color/onfirelos_surface_variant"
++        android:pathData="M12,0a12,12 0,1 1,0 24a12,12 0,1 1,0 -24z" />
++    <group
++        android:pivotX="12"
++        android:pivotY="12"
++        android:scaleX="0.5"
++        android:scaleY="0.5">
++        <path
++            android:fillColor="@color/dialtacts_theme_color"
++            android:pathData="M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zM12,14c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z" />
++    </group>
++</vector>
 diff --git a/res/drawable/onfirelos_search_pill.xml b/res/drawable/onfirelos_search_pill.xml
 new file mode 100644
 index 0000000..71e0ba6
@@ -192,6 +352,31 @@ index 0000000..5d2db69
 +    <color name="onfirelos_surface_variant">#2F332B</color>
 +    <color name="onfirelos_on_background">#E4E6DD</color>
 +</resources>
+diff --git a/res/values-night/onfirelos_fab.xml b/res/values-night/onfirelos_fab.xml
+new file mode 100644
+index 0000000..afb212a
+--- /dev/null
++++ b/res/values-night/onfirelos_fab.xml
+@@ -0,0 +1,19 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<resources>
++    <!-- ON-FireLOS: a dark plus on the dark accent. -->
++    <color name="floating_action_button_icon_color">#1A1C18</color>
++</resources>
 diff --git a/res/values-v27/styles.xml b/res/values-v27/styles.xml
 index ca71d40..bcda2d2 100644
 --- a/res/values-v27/styles.xml
@@ -257,7 +442,7 @@ index ca71d40..bcda2d2 100644
  
  </resources>
 diff --git a/res/values/colors.xml b/res/values/colors.xml
-index aeba877..050ea8a 100644
+index aeba877..f8bbb59 100644
 --- a/res/values/colors.xml
 +++ b/res/values/colors.xml
 @@ -32,19 +32,22 @@
@@ -297,6 +482,15 @@ index aeba877..050ea8a 100644
  
      <color name="call_arrow_green">#2aad6f</color>
      <color name="call_arrow_red">#ff2e58</color>
+@@ -85,7 +88,7 @@
+     <color name="disabled_contact_list_name_text">#4D000000</color>
+ 
+     <!-- Color of background of all empty states. -->
+-    <color name="empty_state_background">#efefef</color>
++    <color name="empty_state_background">@color/onfirelos_background</color>
+ 
+     <!-- Colors of swipeRefreshLayout's spinning circle. -->
+     <color name="swipe_refresh_color1">#0f9d58</color>
 @@ -180,10 +183,10 @@
      <color name="letter_tile_font_color">#ffffff</color>
  
@@ -591,7 +785,7 @@ index c13e475..fe50510 100644
  
          if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE) {
 diff --git a/src/com/android/contacts/list/DefaultContactBrowseListFragment.java b/src/com/android/contacts/list/DefaultContactBrowseListFragment.java
-index f07c4a5..2171d2b 100644
+index f07c4a5..b3f341a 100644
 --- a/src/com/android/contacts/list/DefaultContactBrowseListFragment.java
 +++ b/src/com/android/contacts/list/DefaultContactBrowseListFragment.java
 @@ -37,6 +37,7 @@ import android.os.Handler;
@@ -643,7 +837,15 @@ index f07c4a5..2171d2b 100644
                      break;
                  case ActionBarAdapter.Listener.Action.CHANGE_SEARCH_QUERY:
                      final String queryString = mActionBarAdapter.getQueryString();
-@@ -491,6 +499,15 @@ public class DefaultContactBrowseListFragment extends ContactBrowseListFragment
+@@ -373,6 +381,7 @@ public class DefaultContactBrowseListFragment extends ContactBrowseListFragment
+         mEmptyHomeView.setVisibility(view == mEmptyHomeView ? View.VISIBLE : View.GONE);
+         mAccountFilterContainer.setVisibility(
+                 view == mAccountFilterContainer ? View.VISIBLE : View.GONE);
++        updateLargeTitle();
+     }
+ 
+     public void scrollToTop() {
+@@ -491,6 +500,15 @@ public class DefaultContactBrowseListFragment extends ContactBrowseListFragment
  
          initSwipeRefreshLayout();
  
@@ -659,7 +861,7 @@ index f07c4a5..2171d2b 100644
          // Putting the header view inside a container will allow us to make
          // it invisible later. See checkHeaderViewVisibility()
          final FrameLayout headerContainer = new FrameLayout(inflater.getContext());
-@@ -786,6 +803,72 @@ public class DefaultContactBrowseListFragment extends ContactBrowseListFragment
+@@ -786,6 +804,74 @@ public class DefaultContactBrowseListFragment extends ContactBrowseListFragment
          super.setSearchMode(flag);
          checkHeaderViewVisibility();
          if (!flag) showSearchProgress(false);
@@ -706,7 +908,9 @@ index f07c4a5..2171d2b 100644
 +        if (mLargeTitle == null) return;
 +        // The tool bar's search field counts from when it opens, before anything is typed.
 +        final boolean show = !isSearchMode() && (mActionBarAdapter == null
-+                || !mActionBarAdapter.isSearchMode() && !mActionBarAdapter.isSelectionMode());
++                || !mActionBarAdapter.isSearchMode() && !mActionBarAdapter.isSelectionMode())
++                && (mEmptyHomeView == null || mEmptyHomeView.getVisibility() != View.VISIBLE)
++                && (mEmptyAccountView == null || mEmptyAccountView.getVisibility() != View.VISIBLE);
 +        mLargeTitle.setVisibility(show ? View.VISIBLE : View.GONE);
 +        float away = 1f;
 +        final View row = (View) mLargeTitle.getParent();

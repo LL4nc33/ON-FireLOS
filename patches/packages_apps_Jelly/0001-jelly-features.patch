@@ -20385,6 +20385,32 @@ index 0000000..702413a
 +    <string name="pref_address_bar_bottom_title">ठेगाना पट्टी तल</string>
 +    <string name="pref_address_bar_bottom_summary">ठेगाना पट्टी र लोडिङ रेखा स्क्रिनको तल, बुढी औंलाले सजिलै पुगिने</string>
 +</resources>
+diff --git a/app/src/main/res/values-night/colors.xml b/app/src/main/res/values-night/colors.xml
+index 0a04f39..871d6db 100644
+--- a/app/src/main/res/values-night/colors.xml
++++ b/app/src/main/res/values-night/colors.xml
+@@ -14,8 +14,9 @@
+      limitations under the License.
+ -->
+ <resources>
+-    <color name="colorPrimary">#303030</color>
+-    <color name="colorPrimaryDark">#212121</color>
++    <!-- ON-FireLOS: the design's dark tones; the address field on the surface variant. -->
++    <color name="colorPrimary">#1A1C18</color>
++    <color name="colorPrimaryDark">#1A1C18</color>
+ 
+     <color name="primary">#000000</color>
+     <color name="inverted">#ffffff</color>
+@@ -32,7 +33,7 @@
+     <color name="history_this_month">#090909</color>
+     <color name="history_earlier">#050505</color>
+ 
+-    <color name="card_background">@color/cardview_dark_background</color>
++    <color name="card_background">#2F332B</color>
+ 
+     <color name="shortcut_circle">#0a0a0a</color>
+ </resources>
+\ No newline at end of file
 diff --git a/app/src/main/res/values-nl/onfirelos_strings.xml b/app/src/main/res/values-nl/onfirelos_strings.xml
 new file mode 100644
 index 0000000..b36f585
@@ -23329,6 +23355,20 @@ index 711aad6..48ba66a 100644
 -    <bool name="is_tablet">false</bool>
  </resources>
 \ No newline at end of file
+diff --git a/app/src/main/res/values/colors.xml b/app/src/main/res/values/colors.xml
+index ecefd17..a728228 100644
+--- a/app/src/main/res/values/colors.xml
++++ b/app/src/main/res/values/colors.xml
+@@ -14,7 +14,8 @@
+      limitations under the License.
+ -->
+ <resources>
+-    <color name="colorPrimary">#fafafa</color>
++    <!-- ON-FireLOS: the design's background tone (bars without a page colour). -->
++    <color name="colorPrimary">#F6F8F3</color>
+     <color name="colorPrimaryDark">#E0E0E0</color>
+     <color name="colorAccent">#2962FF</color>
+ 
 diff --git a/app/src/main/res/values/search_engines.xml b/app/src/main/res/values/search_engines.xml
 index 41077ef..0ef41d0 100644
 --- a/app/src/main/res/values/search_engines.xml

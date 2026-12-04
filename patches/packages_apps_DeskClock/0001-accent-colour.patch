@@ -992,7 +992,7 @@ index eaf9178..0ee1bf8 100644
 \ No newline at end of file
 +</LinearLayout>
 diff --git a/res/layout/desk_clock.xml b/res/layout/desk_clock.xml
-index e5e2f63..fcb62d0 100644
+index e5e2f63..80d3bc4 100644
 --- a/res/layout/desk_clock.xml
 +++ b/res/layout/desk_clock.xml
 @@ -15,6 +15,10 @@
@@ -1006,7 +1006,11 @@ index e5e2f63..fcb62d0 100644
  <android.support.design.widget.CoordinatorLayout
      xmlns:android="http://schemas.android.com/apk/res/android"
      xmlns:app="http://schemas.android.com/apk/res-auto"
-@@ -25,107 +29,98 @@
+@@ -22,110 +26,103 @@
+     android:id="@+id/content"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
++    android:clipChildren="false"
      android:fitsSystemWindows="true"
      app:statusBarBackground="@null">
  
@@ -1103,6 +1107,7 @@ index e5e2f63..fcb62d0 100644
 +        android:layout_gravity="bottom|end"
 +        android:layout_marginBottom="@dimen/onfirelos_actions_margin"
 +        android:layout_marginEnd="@dimen/onfirelos_actions_margin"
++        android:clipChildren="false"
 +        android:gravity="center_vertical"
          android:orientation="horizontal"
          app:layout_behavior="com.android.deskclock.widget.toast.SnackbarSlidingBehavior">
@@ -2005,7 +2010,7 @@ index 0000000..86931e8
 +</LinearLayout>
 diff --git a/res/layout/onfirelos_weather_more.xml b/res/layout/onfirelos_weather_more.xml
 new file mode 100644
-index 0000000..d00d744
+index 0000000..3a09bd3
 --- /dev/null
 +++ b/res/layout/onfirelos_weather_more.xml
 @@ -0,0 +1,37 @@
@@ -2025,7 +2030,7 @@ index 0000000..d00d744
 +        android:layout_width="match_parent"
 +        android:layout_height="wrap_content"
 +        android:layout_marginTop="16dp"
-+        android:fadingEdgeLength="24dp"
++        android:fadingEdgeLength="56dp"
 +        android:overScrollMode="never"
 +        android:requiresFadingEdge="horizontal"
 +        android:scrollbars="none"
@@ -6355,7 +6360,7 @@ index d5c0223..8cd97d4 100644
                  // Ensure the drop shadow is hidden when no alarms exist.
                  setTabScrolledToTop(true);
 diff --git a/src/com/android/deskclock/ClockFragment.java b/src/com/android/deskclock/ClockFragment.java
-index 7afe72d..c948085 100644
+index 7afe72d..445ac99 100644
 --- a/src/com/android/deskclock/ClockFragment.java
 +++ b/src/com/android/deskclock/ClockFragment.java
 @@ -32,9 +32,7 @@ import android.support.annotation.NonNull;
@@ -6378,7 +6383,7 @@ index 7afe72d..c948085 100644
  import com.android.deskclock.worldclock.CitySelectionActivity;
  
  import java.util.Calendar;
-@@ -78,6 +79,15 @@ public final class ClockFragment extends DeskClockFragment {
+@@ -78,6 +79,19 @@ public final class ClockFragment extends DeskClockFragment {
      private AnalogClock mAnalogClock;
      private View mClockFrame;
      private SelectedCitiesAdapter mCityAdapter;
@@ -6386,7 +6391,11 @@ index 7afe72d..c948085 100644
 +    // ON-FireLOS: the weather under the clock and in the city cards. Bound again in place, so
 +    // that a card opening or closing can move smoothly.
 +    private final WeatherModel.Listener mWeatherListener = () -> {
-+        mCityAdapter.notifyItemRangeChanged(0, mCityAdapter.getItemCount());
++        if (mCityAdapter.refreshShown()) {
++            mCityAdapter.notifyDataSetChanged();
++        } else {
++            mCityAdapter.notifyItemRangeChanged(0, mCityAdapter.getItemCount());
++        }
 +        if (mClockFrame != null) {
 +            WeatherViews.bindMain(mClockFrame);
 +        }
@@ -6394,7 +6403,7 @@ index 7afe72d..c948085 100644
      private RecyclerView mCityList;
      private String mDateFormat;
      private String mDateFormatForAccessibility;
-@@ -110,7 +120,10 @@ public final class ClockFragment extends DeskClockFragment {
+@@ -110,7 +124,10 @@ public final class ClockFragment extends DeskClockFragment {
                  mDateFormatForAccessibility);
  
          mCityList = (RecyclerView) fragmentView.findViewById(R.id.cities);
@@ -6406,7 +6415,7 @@ index 7afe72d..c948085 100644
          mCityList.setAdapter(mCityAdapter);
          mCityList.setItemAnimator(null);
          DataModel.getDataModel().addCityListener(mCityAdapter);
-@@ -118,10 +131,6 @@ public final class ClockFragment extends DeskClockFragment {
+@@ -118,10 +135,6 @@ public final class ClockFragment extends DeskClockFragment {
          final ScrollPositionWatcher scrollPositionWatcher = new ScrollPositionWatcher();
          mCityList.addOnScrollListener(scrollPositionWatcher);
  
@@ -6417,7 +6426,7 @@ index 7afe72d..c948085 100644
          // On tablet landscape, the clock frame will be a distinct view. Otherwise, it'll be added
          // on as a header to the main listview.
          mClockFrame = fragmentView.findViewById(R.id.main_clock_left_pane);
-@@ -132,6 +141,7 @@ public final class ClockFragment extends DeskClockFragment {
+@@ -132,6 +145,7 @@ public final class ClockFragment extends DeskClockFragment {
              Utils.updateDate(mDateFormat, mDateFormatForAccessibility, mClockFrame);
              Utils.setClockStyle(mDigitalClock, mAnalogClock);
              Utils.setClockSecondsEnabled(mDigitalClock, mAnalogClock);
@@ -6425,7 +6434,7 @@ index 7afe72d..c948085 100644
          }
  
          // Schedule a runnable to update the date every quarter hour.
-@@ -169,6 +179,13 @@ public final class ClockFragment extends DeskClockFragment {
+@@ -169,6 +183,13 @@ public final class ClockFragment extends DeskClockFragment {
  
          refreshAlarm();
  
@@ -6439,7 +6448,7 @@ index 7afe72d..c948085 100644
          // Alarm observer is null on L or later.
          if (mAlarmObserver != null) {
              @SuppressWarnings("deprecation")
-@@ -188,6 +205,9 @@ public final class ClockFragment extends DeskClockFragment {
+@@ -188,6 +209,9 @@ public final class ClockFragment extends DeskClockFragment {
          if (mAlarmObserver != null) {
              activity.getContentResolver().unregisterContentObserver(mAlarmObserver);
          }
@@ -6449,7 +6458,7 @@ index 7afe72d..c948085 100644
      }
  
      @Override
-@@ -226,51 +246,6 @@ public final class ClockFragment extends DeskClockFragment {
+@@ -226,51 +250,6 @@ public final class ClockFragment extends DeskClockFragment {
          }
      }
  
@@ -6501,7 +6510,40 @@ index 7afe72d..c948085 100644
      /**
       * This runnable executes at every quarter-hour (e.g. 1:00, 1:15, 1:30, 1:45, etc...) and
       * updates the dates displayed within the UI. Quarter-hour increments were chosen to accommodate
-@@ -390,7 +365,10 @@ public final class ClockFragment extends DeskClockFragment {
+@@ -279,6 +258,7 @@ public final class ClockFragment extends DeskClockFragment {
+     private final class QuarterHourRunnable implements Runnable {
+         @Override
+         public void run() {
++            mCityAdapter.refreshShown();
+             mCityAdapter.notifyDataSetChanged();
+         }
+     }
+@@ -354,6 +334,24 @@ public final class ClockFragment extends DeskClockFragment {
+             mInflater = LayoutInflater.from(context);
+             mIsPortrait = Utils.isPortrait(context);
+             mShowHomeClock = DataModel.getDataModel().getShowHomeClock();
++            refreshShown();
++        }
++
++        /** The world clock cities shown: the selected ones but the one where the tablet is. */
++        private List<City> mShown = new java.util.ArrayList<>();
++
++        /** Takes the cities to show anew; true when they changed. */
++        private boolean refreshShown() {
++            final List<City> shown = new java.util.ArrayList<>();
++            for (City city : DataModel.getDataModel().getSelectedCities()) {
++                if (!WeatherViews.isHere(mContext, city)) shown.add(city);
++            }
++            boolean changed = shown.size() != mShown.size();
++            for (int i = 0; !changed && i < shown.size(); i++) {
++                changed = !shown.get(i).getId().equals(mShown.get(i).getId());
++            }
++            mShown = shown;
++            return changed;
+         }
+ 
+         @Override
+@@ -390,7 +388,10 @@ public final class ClockFragment extends DeskClockFragment {
                      } else {
                          final int positionAdjuster = (mIsPortrait ? 1 : 0)
                                  + (mShowHomeClock ? 1 : 0);
@@ -6513,7 +6555,24 @@ index 7afe72d..c948085 100644
                      }
                      ((CityViewHolder) holder).bind(mContext, city, position, mIsPortrait);
                      break;
-@@ -466,7 +444,8 @@ public final class ClockFragment extends DeskClockFragment {
+@@ -416,7 +417,7 @@ public final class ClockFragment extends DeskClockFragment {
+         }
+ 
+         private List<City> getCities() {
+-            return DataModel.getDataModel().getSelectedCities();
++            return mShown;
+         }
+ 
+         private void refreshAlarm() {
+@@ -427,6 +428,7 @@ public final class ClockFragment extends DeskClockFragment {
+ 
+         @Override
+         public void citiesChanged(List<City> oldCities, List<City> newCities) {
++            refreshShown();
+             notifyDataSetChanged();
+         }
+ 
+@@ -466,7 +468,8 @@ public final class ClockFragment extends DeskClockFragment {
  
                  // Supply top and bottom padding dynamically.
                  final Resources res = context.getResources();
@@ -6523,7 +6582,7 @@ index 7afe72d..c948085 100644
                  final int top = position == 0 && !isPortrait ? 0 : padding;
                  final int left = itemView.getPaddingLeft();
                  final int right = itemView.getPaddingRight();
-@@ -475,6 +454,7 @@ public final class ClockFragment extends DeskClockFragment {
+@@ -475,6 +478,7 @@ public final class ClockFragment extends DeskClockFragment {
  
                  // Bind the city name.
                  mName.setText(city.getName());
@@ -6531,7 +6590,7 @@ index 7afe72d..c948085 100644
  
                  // Compute if the city week day matches the weekday of the current timezone.
                  final Calendar localCal = Calendar.getInstance(TimeZone.getDefault());
-@@ -538,7 +518,9 @@ public final class ClockFragment extends DeskClockFragment {
+@@ -538,7 +542,9 @@ public final class ClockFragment extends DeskClockFragment {
  
                  Utils.updateDate(dateFormat, dateFormatForAccessibility, itemView);
                  Utils.setClockStyle(mDigitalClock, mAnalogClock);
@@ -8383,10 +8442,10 @@ index 0000000..4329f63
 +}
 diff --git a/src/com/android/deskclock/weather/WeatherViews.java b/src/com/android/deskclock/weather/WeatherViews.java
 new file mode 100644
-index 0000000..ddaa4e0
+index 0000000..98f02ee
 --- /dev/null
 +++ b/src/com/android/deskclock/weather/WeatherViews.java
-@@ -0,0 +1,550 @@
+@@ -0,0 +1,580 @@
 +/*
 + * Copyright (C) 2026 The ON-FireLOS Project
 + *
@@ -8566,6 +8625,14 @@ index 0000000..ddaa4e0
 +        sActive = HERE;
 +        sOpen = false;
 +        return null;
++    }
++
++    /** Whether a world clock city is where the tablet is: its zone and the weather's place. */
++    public static boolean isHere(Context context, City city) {
++        final WeatherModel.Weather here = WeatherModel.get(context).getHere();
++        return here != null && here.place != null
++                && city.getTimeZone().getID().equals(java.util.TimeZone.getDefault().getID())
++                && here.place.equalsIgnoreCase(city.getName());
 +    }
 +
 +    private static String hereName(Context context, WeatherModel.Weather weather) {
@@ -8833,6 +8900,28 @@ index 0000000..ddaa4e0
 +                    .setImageResource(WeatherModel.icon(hour.code, hour.day));
 +            ((TextView) column.findViewById(R.id.weather_hour_temperature))
 +                    .setText(degrees(hour.temperature));
++        }
++        if (row.getParent() instanceof android.widget.HorizontalScrollView) {
++            final android.widget.HorizontalScrollView scroll =
++                    (android.widget.HorizontalScrollView) row.getParent();
++            scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> fadeHours(scroll, row));
++            scroll.post(() -> fadeHours(scroll, row));
++        }
++    }
++
++    /** Columns toward an edge the row goes on past fade out, so it does not end cut off. */
++    private static void fadeHours(android.widget.HorizontalScrollView scroll, ViewGroup row) {
++        final float fade = scroll.getResources().getDisplayMetrics().density * 96;
++        final int left = scroll.getScrollX();
++        final int right = left + scroll.getWidth();
++        final boolean more = row.getWidth() > right;
++        for (int i = 0; i < row.getChildCount(); i++) {
++            final View c = row.getChildAt(i);
++            final float middle = c.getLeft() + c.getWidth() / 2f;
++            float alpha = 1f;
++            if (more) alpha = Math.min(alpha, (right - middle) / fade);
++            if (left > 0) alpha = Math.min(alpha, (middle - left) / fade);
++            c.setAlpha(Math.max(0.08f, Math.min(1f, alpha)));
 +        }
 +    }
 +

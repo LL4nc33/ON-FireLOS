@@ -164,11 +164,47 @@ index 0000000..0caccb9
 +        <item name="android:icon">@android:color/transparent</item>
 +    </style>
 +</resources>
+diff --git a/res/values-night/onfirelos_tile.xml b/res/values-night/onfirelos_tile.xml
+new file mode 100644
+index 0000000..7db41ba
+--- /dev/null
++++ b/res/values-night/onfirelos_tile.xml
+@@ -0,0 +1,20 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<resources>
++    <!-- ON-FireLOS: a tile without a picture (LetterTileDrawable). -->
++    <color name="onfirelos_tile">#2F332B</color>
++    <dimen name="onfirelos_tile_radius">12dp</dimen>
++</resources>
 diff --git a/res/values/colors.xml b/res/values/colors.xml
-index a032263..337962e 100644
+index a032263..4e41bec 100644
 --- a/res/values/colors.xml
 +++ b/res/values/colors.xml
-@@ -88,9 +88,9 @@
+@@ -59,7 +59,8 @@
+     <color name="transparent_white">#99fafafa</color>
+     <color name="transparent_blue">#993F51B5</color>
+ 
+-    <color name="background_color">@color/white</color>
++    <!-- ON-FireLOS: the design's background tone (#1A1C18 at night, device overlay). -->
++    <color name="background_color">#F6F8F3</color>
+ 
+     <!-- Color for the action bar -->
+     <color name="header_action_bar_color">@color/primary</color>
+@@ -88,9 +89,9 @@
      <color name="grid_list_item_text_color">#b3212121</color>
  
      <!-- Top title page colors -->
@@ -211,6 +247,32 @@ index 0000000..4b6f433
 +    <color name="onfirelos_ripple">#1F1B1D19</color>
 +    <!-- Dark status bar icons on the light bar. -->
 +    <bool name="onfirelos_light_bars">true</bool>
++</resources>
+diff --git a/res/values/onfirelos_tile.xml b/res/values/onfirelos_tile.xml
+new file mode 100644
+index 0000000..c509a4e
+--- /dev/null
++++ b/res/values/onfirelos_tile.xml
+@@ -0,0 +1,20 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<resources>
++    <!-- ON-FireLOS: a tile without a picture (LetterTileDrawable). -->
++    <color name="onfirelos_tile">#E8ECE3</color>
++    <dimen name="onfirelos_tile_radius">12dp</dimen>
 +</resources>
 diff --git a/res/values/styles.xml b/res/values/styles.xml
 index b942e5e..dc5e351 100644
@@ -348,6 +410,85 @@ index c1963fb..d5c3ab5 100644
  
          // UP
          getActionBar().setDisplayHomeAsUpEnabled(true);
+diff --git a/src/org/lineageos/eleven/widgets/LetterTileDrawable.java b/src/org/lineageos/eleven/widgets/LetterTileDrawable.java
+index f2fe5b3..97a469e 100644
+--- a/src/org/lineageos/eleven/widgets/LetterTileDrawable.java
++++ b/src/org/lineageos/eleven/widgets/LetterTileDrawable.java
+@@ -25,7 +25,10 @@ import android.graphics.Canvas;
+ import android.graphics.ColorFilter;
+ import android.graphics.Paint;
+ import android.graphics.Paint.Align;
++import android.graphics.PorterDuff;
++import android.graphics.PorterDuffColorFilter;
+ import android.graphics.Rect;
++import android.graphics.RectF;
+ import android.graphics.Typeface;
+ import android.graphics.drawable.Drawable;
+ import android.support.v4.content.ContextCompat;
+@@ -51,6 +54,9 @@ public class LetterTileDrawable extends Drawable {
+     private static TypedArray sVibrantDarkColors;
+     private static int sDefaultColor;
+     private static int sTileFontColor;
++    private static int sTileColor;
++    private static float sTileRadius;
++    private static final RectF sTileRect = new RectF();
+     private static float sLetterToTileRatio;
+     private static Bitmap DEFAULT_ARTIST;
+     private static Bitmap DEFAULT_ARTIST_LARGE;
+@@ -93,6 +99,10 @@ public class LetterTileDrawable extends Drawable {
+             sPaint.setTextAlign(Align.CENTER);
+             sPaint.setAntiAlias(true);
+         }
++        // ON-FireLOS: one calm tone and the accent, for the mode in use now.
++        sTileColor = ContextCompat.getColor(context, R.color.onfirelos_tile);
++        sTileFontColor = ContextCompat.getColor(context, R.color.onfirelos_accent);
++        sTileRadius = context.getResources().getDimension(R.dimen.onfirelos_tile_radius);
+     }
+ 
+     public LetterTileDrawable(final Context context) {
+@@ -131,7 +141,8 @@ public class LetterTileDrawable extends Drawable {
+         if (mIsCircle) {
+             canvas.drawCircle(bounds.centerX(), bounds.centerY(), (float) minDimension / 2, sPaint);
+         } else {
+-            canvas.drawRect(bounds, sPaint);
++            sTileRect.set(bounds);
++            canvas.drawRoundRect(sTileRect, sTileRadius, sTileRadius, sPaint);
+         }
+ 
+         // Draw letter/digit only if the first character is an english letter
+@@ -166,6 +177,18 @@ public class LetterTileDrawable extends Drawable {
+             // height ratio.
+             final Rect destRect = copyBounds();
+ 
++            mPaint.setColorFilter(new android.graphics.ColorMatrixColorFilter(
++                    new float[] {
++                            0, 0, 0, 0, android.graphics.Color.red(sTileFontColor),
++                            0, 0, 0, 0, android.graphics.Color.green(sTileFontColor),
++                            0, 0, 0, 0, android.graphics.Color.blue(sTileFontColor),
++                            0, 0, 0, 2.5f, 0}));
++            mPaint.setColorFilter(new android.graphics.ColorMatrixColorFilter(
++                    new float[] {
++                            0, 0, 0, 0, android.graphics.Color.red(sTileFontColor),
++                            0, 0, 0, 0, android.graphics.Color.green(sTileFontColor),
++                            0, 0, 0, 0, android.graphics.Color.blue(sTileFontColor),
++                            0, 0, 0, 2f, 0}));
+             drawBitmap(bitmap, bitmap.getWidth(), bitmap.getHeight(), canvas, destRect, mScale,
+                     mOffset, mPaint);
+         }
+@@ -190,12 +213,7 @@ public class LetterTileDrawable extends Drawable {
+      * Returns a deterministic color based on the provided contact identifier string.
+      */
+     private static int pickColor(final String identifier) {
+-        final int idx = getColorIndex(identifier);
+-        if (idx == -1) {
+-            return sDefaultColor;
+-        }
+-
+-        return sColors.getColor(idx, sDefaultColor);
++        return sTileColor;
+     }
+ 
+     /**
 diff --git a/src/org/lineageos/eleven/widgets/ViewPagerTabStrip.java b/src/org/lineageos/eleven/widgets/ViewPagerTabStrip.java
 index 0c2cc4a..d8e418a 100644
 --- a/src/org/lineageos/eleven/widgets/ViewPagerTabStrip.java

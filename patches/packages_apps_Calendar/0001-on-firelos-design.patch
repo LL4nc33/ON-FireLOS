@@ -25,6 +25,19 @@ index b43361d..b417f74 100644
  
          <!-- Declarations for search -->
          <!-- Make all activities a searchable context -->
+diff --git a/res/layout-sw600dp/all_in_one.xml b/res/layout-sw600dp/all_in_one.xml
+index c71d187..40a98dc 100644
+--- a/res/layout-sw600dp/all_in_one.xml
++++ b/res/layout-sw600dp/all_in_one.xml
+@@ -28,7 +28,7 @@
+         android:layout_height="wrap_content"
+         android:layout_alignParentTop="true"
+         android:paddingLeft="20dip"
+-        android:background="@color/calendar_future_bg_color" >
++        android:background="@color/background_color" >
+         <TextView
+             android:id="@+id/date_bar"
+             android:layout_width="wrap_content"
 diff --git a/res/values/styles.xml b/res/values/styles.xml
 index b24c3c3..99317bc 100644
 --- a/res/values/styles.xml

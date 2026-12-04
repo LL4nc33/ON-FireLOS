@@ -10382,148 +10382,320 @@ index 0000000..922cc92
 +    <item
 +          android:color="#DEFFFFFF"/>
 +</selector>
-diff --git a/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_select_underselect.xml b/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_select_underselect.xml
+diff --git a/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_bottom_select_underselect.xml b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_bottom_select_underselect.xml
 new file mode 100644
-index 0000000..33b61f7
+index 0000000..3a35e87
 --- /dev/null
-+++ b/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_select_underselect.xml
-@@ -0,0 +1,12 @@
++++ b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_bottom_select_underselect.xml
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- ON-FireLOS: calendar list row in dark mode - a plain grey instead of the
-+     light Holo nine-patch; shown calendars slightly lighter than hidden ones. -->
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (light): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
 +<selector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
 +    <item android:state_pressed="true">
-+        <shape><solid android:color="#FF4A4A4A" /></shape>
++        <shape><solid android:color="#DCE1D6" /></shape>
 +    </item>
 +    <item>
-+        <shape><solid android:color="#FF3A3A3A" /></shape>
++        <shape><solid android:color="#E8ECE3" /></shape>
++    </item>
++</selector>
+diff --git a/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_bottom_select_underunselected.xml b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_bottom_select_underunselected.xml
+new file mode 100644
+index 0000000..3a35e87
+--- /dev/null
++++ b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_bottom_select_underunselected.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (light): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android"
++        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
++    <item android:state_pressed="true">
++        <shape><solid android:color="#DCE1D6" /></shape>
++    </item>
++    <item>
++        <shape><solid android:color="#E8ECE3" /></shape>
++    </item>
++</selector>
+diff --git a/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_bottom_unselected.xml b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_bottom_unselected.xml
+new file mode 100644
+index 0000000..83fcccb
+--- /dev/null
++++ b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_bottom_unselected.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (light): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android"
++        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
++    <item android:state_pressed="true">
++        <shape><solid android:color="#DCE1D6" /></shape>
++    </item>
++    <item>
++        <shape><solid android:color="#F6F8F3" /></shape>
++    </item>
++</selector>
+diff --git a/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_bottom_unselected_underselect.xml b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_bottom_unselected_underselect.xml
+new file mode 100644
+index 0000000..83fcccb
+--- /dev/null
++++ b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_bottom_unselected_underselect.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (light): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android"
++        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
++    <item android:state_pressed="true">
++        <shape><solid android:color="#DCE1D6" /></shape>
++    </item>
++    <item>
++        <shape><solid android:color="#F6F8F3" /></shape>
++    </item>
++</selector>
+diff --git a/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_select_underselect.xml b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_select_underselect.xml
+new file mode 100644
+index 0000000..3a35e87
+--- /dev/null
++++ b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_select_underselect.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (light): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android"
++        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
++    <item android:state_pressed="true">
++        <shape><solid android:color="#DCE1D6" /></shape>
++    </item>
++    <item>
++        <shape><solid android:color="#E8ECE3" /></shape>
++    </item>
++</selector>
+diff --git a/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_select_underunselected.xml b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_select_underunselected.xml
+new file mode 100644
+index 0000000..3a35e87
+--- /dev/null
++++ b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_select_underunselected.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (light): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android"
++        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
++    <item android:state_pressed="true">
++        <shape><solid android:color="#DCE1D6" /></shape>
++    </item>
++    <item>
++        <shape><solid android:color="#E8ECE3" /></shape>
++    </item>
++</selector>
+diff --git a/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_unselected.xml b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_unselected.xml
+new file mode 100644
+index 0000000..83fcccb
+--- /dev/null
++++ b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_unselected.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (light): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android"
++        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
++    <item android:state_pressed="true">
++        <shape><solid android:color="#DCE1D6" /></shape>
++    </item>
++    <item>
++        <shape><solid android:color="#F6F8F3" /></shape>
++    </item>
++</selector>
+diff --git a/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_unselected_underselect.xml b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_unselected_underselect.xml
+new file mode 100644
+index 0000000..83fcccb
+--- /dev/null
++++ b/overlay/packages/apps/Calendar/res/drawable-anydpi/calname_unselected_underselect.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (light): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android"
++        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
++    <item android:state_pressed="true">
++        <shape><solid android:color="#DCE1D6" /></shape>
++    </item>
++    <item>
++        <shape><solid android:color="#F6F8F3" /></shape>
++    </item>
++</selector>
+diff --git a/overlay/packages/apps/Calendar/res/drawable-anydpi/minical_bg_shadow_holo_light.xml b/overlay/packages/apps/Calendar/res/drawable-anydpi/minical_bg_shadow_holo_light.xml
+new file mode 100644
+index 0000000..0335b9f
+--- /dev/null
++++ b/overlay/packages/apps/Calendar/res/drawable-anydpi/minical_bg_shadow_holo_light.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The mini month flat on the page
++     (light and dark), without Holo's card shadow. -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android">
++    <solid android:color="@color/background_color" />
++</shape>
+diff --git a/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_select_underselect.xml b/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_select_underselect.xml
+new file mode 100644
+index 0000000..16ebe54
+--- /dev/null
++++ b/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_select_underselect.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (dark): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
++<selector xmlns:android="http://schemas.android.com/apk/res/android"
++        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
++    <item android:state_pressed="true">
++        <shape><solid android:color="#3A3F35" /></shape>
++    </item>
++    <item>
++        <shape><solid android:color="#2F332B" /></shape>
 +    </item>
 +</selector>
 diff --git a/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_select_underunselected.xml b/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_select_underunselected.xml
 new file mode 100644
-index 0000000..33b61f7
+index 0000000..16ebe54
 --- /dev/null
 +++ b/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_select_underunselected.xml
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- ON-FireLOS: calendar list row in dark mode - a plain grey instead of the
-+     light Holo nine-patch; shown calendars slightly lighter than hidden ones. -->
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (dark): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
 +<selector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
 +    <item android:state_pressed="true">
-+        <shape><solid android:color="#FF4A4A4A" /></shape>
++        <shape><solid android:color="#3A3F35" /></shape>
 +    </item>
 +    <item>
-+        <shape><solid android:color="#FF3A3A3A" /></shape>
++        <shape><solid android:color="#2F332B" /></shape>
 +    </item>
 +</selector>
 diff --git a/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_unselected.xml b/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_unselected.xml
 new file mode 100644
-index 0000000..2d530f9
+index 0000000..8d95e60
 --- /dev/null
 +++ b/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_unselected.xml
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- ON-FireLOS: calendar list row in dark mode - a plain grey instead of the
-+     light Holo nine-patch; shown calendars slightly lighter than hidden ones. -->
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (dark): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
 +<selector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
 +    <item android:state_pressed="true">
-+        <shape><solid android:color="#FF4A4A4A" /></shape>
++        <shape><solid android:color="#3A3F35" /></shape>
 +    </item>
 +    <item>
-+        <shape><solid android:color="#FF303030" /></shape>
++        <shape><solid android:color="#1A1C18" /></shape>
 +    </item>
 +</selector>
 diff --git a/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_unselected_underselect.xml b/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_unselected_underselect.xml
 new file mode 100644
-index 0000000..2d530f9
+index 0000000..8d95e60
 --- /dev/null
 +++ b/overlay/packages/apps/Calendar/res/drawable-night/calname_bottom_unselected_underselect.xml
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- ON-FireLOS: calendar list row in dark mode - a plain grey instead of the
-+     light Holo nine-patch; shown calendars slightly lighter than hidden ones. -->
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (dark): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
 +<selector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
 +    <item android:state_pressed="true">
-+        <shape><solid android:color="#FF4A4A4A" /></shape>
++        <shape><solid android:color="#3A3F35" /></shape>
 +    </item>
 +    <item>
-+        <shape><solid android:color="#FF303030" /></shape>
++        <shape><solid android:color="#1A1C18" /></shape>
 +    </item>
 +</selector>
 diff --git a/overlay/packages/apps/Calendar/res/drawable-night/calname_select_underselect.xml b/overlay/packages/apps/Calendar/res/drawable-night/calname_select_underselect.xml
 new file mode 100644
-index 0000000..33b61f7
+index 0000000..16ebe54
 --- /dev/null
 +++ b/overlay/packages/apps/Calendar/res/drawable-night/calname_select_underselect.xml
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- ON-FireLOS: calendar list row in dark mode - a plain grey instead of the
-+     light Holo nine-patch; shown calendars slightly lighter than hidden ones. -->
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (dark): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
 +<selector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
 +    <item android:state_pressed="true">
-+        <shape><solid android:color="#FF4A4A4A" /></shape>
++        <shape><solid android:color="#3A3F35" /></shape>
 +    </item>
 +    <item>
-+        <shape><solid android:color="#FF3A3A3A" /></shape>
++        <shape><solid android:color="#2F332B" /></shape>
 +    </item>
 +</selector>
 diff --git a/overlay/packages/apps/Calendar/res/drawable-night/calname_select_underunselected.xml b/overlay/packages/apps/Calendar/res/drawable-night/calname_select_underunselected.xml
 new file mode 100644
-index 0000000..33b61f7
+index 0000000..16ebe54
 --- /dev/null
 +++ b/overlay/packages/apps/Calendar/res/drawable-night/calname_select_underunselected.xml
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- ON-FireLOS: calendar list row in dark mode - a plain grey instead of the
-+     light Holo nine-patch; shown calendars slightly lighter than hidden ones. -->
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (dark): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
 +<selector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
 +    <item android:state_pressed="true">
-+        <shape><solid android:color="#FF4A4A4A" /></shape>
++        <shape><solid android:color="#3A3F35" /></shape>
 +    </item>
 +    <item>
-+        <shape><solid android:color="#FF3A3A3A" /></shape>
++        <shape><solid android:color="#2F332B" /></shape>
 +    </item>
 +</selector>
 diff --git a/overlay/packages/apps/Calendar/res/drawable-night/calname_unselected.xml b/overlay/packages/apps/Calendar/res/drawable-night/calname_unselected.xml
 new file mode 100644
-index 0000000..2d530f9
+index 0000000..8d95e60
 --- /dev/null
 +++ b/overlay/packages/apps/Calendar/res/drawable-night/calname_unselected.xml
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- ON-FireLOS: calendar list row in dark mode - a plain grey instead of the
-+     light Holo nine-patch; shown calendars slightly lighter than hidden ones. -->
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (dark): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
 +<selector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
 +    <item android:state_pressed="true">
-+        <shape><solid android:color="#FF4A4A4A" /></shape>
++        <shape><solid android:color="#3A3F35" /></shape>
 +    </item>
 +    <item>
-+        <shape><solid android:color="#FF303030" /></shape>
++        <shape><solid android:color="#1A1C18" /></shape>
 +    </item>
 +</selector>
 diff --git a/overlay/packages/apps/Calendar/res/drawable-night/calname_unselected_underselect.xml b/overlay/packages/apps/Calendar/res/drawable-night/calname_unselected_underselect.xml
 new file mode 100644
-index 0000000..2d530f9
+index 0000000..8d95e60
 --- /dev/null
 +++ b/overlay/packages/apps/Calendar/res/drawable-night/calname_unselected_underselect.xml
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- ON-FireLOS: calendar list row in dark mode - a plain grey instead of the
-+     light Holo nine-patch; shown calendars slightly lighter than hidden ones. -->
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. A calendar in the list, flat on
++     the design's tones (dark): shown calendars on the surface variant, hidden
++     ones on the page. Replaces Holo's nine-patch. -->
 +<selector xmlns:android="http://schemas.android.com/apk/res/android"
 +        android:exitFadeDuration="@android:integer/config_mediumAnimTime">
 +    <item android:state_pressed="true">
-+        <shape><solid android:color="#FF4A4A4A" /></shape>
++        <shape><solid android:color="#3A3F35" /></shape>
 +    </item>
 +    <item>
-+        <shape><solid android:color="#FF303030" /></shape>
++        <shape><solid android:color="#1A1C18" /></shape>
 +    </item>
 +</selector>
 diff --git a/overlay/packages/apps/Calendar/res/layout-night/calendars_dropdown_item.xml b/overlay/packages/apps/Calendar/res/layout-night/calendars_dropdown_item.xml
@@ -12235,6 +12407,18 @@ index 0000000..9d95adb
 +    <color name="calendar_secondary_visible">#B3FFFFFF</color>
 +    <color name="calendar_secondary_hidden">#8AFFFFFF</color>
 +</resources>
+diff --git a/overlay/packages/apps/Calendar/res/values-night/onfirelos_mini_month.xml b/overlay/packages/apps/Calendar/res/values-night/onfirelos_mini_month.xml
+new file mode 100644
+index 0000000..c25c940
+--- /dev/null
++++ b/overlay/packages/apps/Calendar/res/values-night/onfirelos_mini_month.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The mini month at night
++     (its selected week is in colors.xml here). -->
++<resources>
++    <color name="mini_month_bg_color">#1A1C18</color>
++</resources>
 diff --git a/overlay/packages/apps/Calendar/res/values-night/styles.xml b/overlay/packages/apps/Calendar/res/values-night/styles.xml
 new file mode 100644
 index 0000000..d4ddd6e
@@ -12309,6 +12493,19 @@ index 0000000..d4ddd6e
 +    <style name="TextAppearance.Recurrence_SpinnerButton"
 +        parent="android:style/Widget.Holo.Spinner" />
 +</resources>
+diff --git a/overlay/packages/apps/Calendar/res/values/onfirelos_mini_month.xml b/overlay/packages/apps/Calendar/res/values/onfirelos_mini_month.xml
+new file mode 100644
+index 0000000..8080421
+--- /dev/null
++++ b/overlay/packages/apps/Calendar/res/values/onfirelos_mini_month.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. The mini month and its selected
++     week on the design's light tones (values-night has the dark ones). -->
++<resources>
++    <color name="mini_month_bg_color">#F6F8F3</color>
++    <color name="month_selected_week_bgcolor">#E8ECE3</color>
++</resources>
 diff --git a/overlay/packages/apps/Calendar/res/values/onfirelos_tones.xml b/overlay/packages/apps/Calendar/res/values/onfirelos_tones.xml
 new file mode 100644
 index 0000000..1846b9b
@@ -12369,15 +12566,29 @@ index 0000000..235ac15
 +</resources>
 diff --git a/overlay/packages/apps/Contacts/res/drawable-anydpi/fab_pink.xml b/overlay/packages/apps/Contacts/res/drawable-anydpi/fab_pink.xml
 new file mode 100644
-index 0000000..09a5fc5
+index 0000000..cadad06
 --- /dev/null
 +++ b/overlay/packages/apps/Contacts/res/drawable-anydpi/fab_pink.xml
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,20 @@
 +<?xml version="1.0" encoding="utf-8"?>
-+<!-- ON-FireLOS: the add button in the system's accent instead of pink. -->
++<!-- Copyright (C) 2026 ON-FireLOS
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<!-- ON-FireLOS: the add button in the accent of the mode in use instead of pink. -->
 +<shape xmlns:android="http://schemas.android.com/apk/res/android"
 +    android:shape="oval">
-+    <solid android:color="#2E521D" />
++    <solid android:color="@color/dialtacts_theme_color" />
 +</shape>
 diff --git a/overlay/packages/apps/Contacts/res/drawable-night/quantum_launchscreen_contacts.xml b/overlay/packages/apps/Contacts/res/drawable-night/quantum_launchscreen_contacts.xml
 new file mode 100644
