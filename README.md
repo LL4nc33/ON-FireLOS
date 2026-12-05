@@ -76,7 +76,9 @@ later.
 ## Install
 
 1. Download the ROM from [Releases](../../releases).
-2. TWRP: *Wipe → Advanced Wipe → Data* (erases everything).
+2. TWRP: *Wipe → Advanced Wipe → Data* (erases everything). TWRP leaves an
+   ext4 there, so empty the start of the partition for Android to set up f2fs:
+   `adb shell "umount /sdcard /data; dd if=/dev/zero of=/dev/block/platform/mtk-msdc.0/by-name/userdata bs=4096 count=256"`
 3. `adb push ON-FireLOS-<version>-suez.zip /tmp/`, then *Install* it.
 4. Reboot. The first start takes 5–10min.
 
