@@ -138,14 +138,20 @@ final class WhisperInput implements Listening {
         return !Prefs.string(context, Prefs.STT_URL).isEmpty();
     }
 
+    /** How long the tablet reads speech itself after the server could not be reached. */
+    private static final long SERVER_PAUSE_MS = 2 * 60_000;
+    private static volatile long sServerDownUntil;
+
     /**
-     * Whether what is said is read here on the tablet: when asked for, or by default when
-     * no server is set.
+     * Whether what is said is read here on the tablet: when asked for, by default when no
+     * server is set, and for a while when the server could not be reached (switched off,
+     * its computer asleep), so listening goes on without it.
      */
     static boolean local(Context context) {
         final String mode = Prefs.sttMode(context);
         return LocalSpeech.available(context) && ("tablet".equals(mode)
-                || ("auto".equals(mode) && !configured(context)));
+                || ("auto".equals(mode) && !configured(context))
+                || android.os.SystemClock.elapsedRealtime() < sServerDownUntil);
     }
 
     /** The recording (16-bit PCM) as text, from the tablet's own model or the server. */
@@ -164,7 +170,19 @@ final class WhisperInput implements Listening {
             }
             Log.i(TAG, "whisper: no connection, once more");
             Net.await(mContext, Net.RECONNECT_MS);
-            return transcribe(wav);
+            try {
+                return transcribe(wav);
+            } catch (IOException again) {
+                if (!Net.connectFailed(again) || !LocalSpeech.available(mContext)) {
+                    throw again;
+                }
+                // The server is not there: the tablet reads it itself, this time and for
+                // the next while, then the server is tried again.
+                Log.i(TAG, "whisper: server not reachable, the tablet reads speech itself for "
+                        + SERVER_PAUSE_MS / 60_000 + " min");
+                sServerDownUntil = android.os.SystemClock.elapsedRealtime() + SERVER_PAUSE_MS;
+                return LocalSpeech.transcribe(mContext, pcm, 0);
+            }
         }
     }
 

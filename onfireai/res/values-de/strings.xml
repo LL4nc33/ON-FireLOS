@@ -76,6 +76,7 @@
     <string name="chip_alarm">Wecker %1$s</string>
     <string name="chip_volume">Lautstärke %1$d%%</string>
     <string name="chip_brightness">Helligkeit %1$d%%</string>
+    <string name="chip_brightness_auto">Automatische Helligkeit</string>
     <string name="chip_dark_on">Dunkelmodus</string>
     <string name="chip_dark_off">Hellmodus</string>
     <string name="chip_opened">%1$s geöffnet</string>
@@ -170,7 +171,7 @@
     <string name="pref_wake_charging_summary">Schont den Akku: hört nur am Ladegerät</string>
     <string name="wake_own">Ein eigenes Wort</string>
     <string name="wake_own_help">Zwei, drei Silben gehen am besten, englisch klingende besser als deutsche, z. B. \u201eHey Nova\u201c.</string>
-    <string name="wake_channel">Aktivierungswort</string>
+    <string name="background_channel">Läuft im Hintergrund</string>
     <string name="wake_listening">Hört auf \u201e%1$s\u201c</string>
     <string name="greeting_morning">Guten Morgen</string>
     <string name="greeting_day">Hallo</string>
@@ -359,7 +360,6 @@
     <string name="ha_list_tablet">auf dem Tablet</string>
     <string name="ha_list_auto">wird selbst gefunden</string>
     <string name="ha_ok_doorbells">, Klingeln: %1$d</string>
-    <string name="doorbell_channel">Türklingel</string>
     <string name="doorbell_watching">Wartet auf die Türklingel</string>
     <string name="doorbell_title">Es klingelt</string>
     <string name="doorbell_close">Schließen</string>

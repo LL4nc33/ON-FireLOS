@@ -180,7 +180,7 @@ gist:
 | Tool | Does |
 |---|---|
 | timer, alarm | the clock app, without opening it; timers listed with the time left, paused, resumed, a minute more, stopped, deleted; alarms listed, on, off, deleted (through a small interface ON-FireLOS gives the clock app, open only to apps signed like the system) |
-| lists | shopping (the default), to do, or any list one names: several items at once, ticked off, cleared; kept in Home Assistant's to-do lists where there are some (see [Home Assistant](#home-assistant)) |
+| lists | shopping (the default), to do, or any list one names: several items at once, written in the tablet's language whatever language one speaks ("cheese" becomes "Käse" on a German tablet), ticked off, cleared; kept in Home Assistant's to-do lists where there are some (see [Home Assistant](#home-assistant)) |
 | routines | "when I say good morning, tell me the weather and my reminders": kept by voice; the phrase then runs it, an instruction the model carries out with all its tools, not a fixed list of steps; optionally on its own at a time of day on chosen weekdays. Before one is kept, it says what it will do and asks ("Routine „Guten Morgen“ anlegen: ...?"). Run at its time, with no one perhaps there, it does not operate the screen, open web pages, use MCP servers or make routines |
 | reminders | "remind me at six to ...": a notification and said aloud at the time, after a soft chime; listed and deleted by voice; they outlast a restart |
 | calendar | what is coming up (from every calendar on the tablet), new appointments; without an account they go into a calendar "Tablet" on the device, which the calendar app shows too; the next appointment within 12 hours goes with each question |
@@ -194,15 +194,15 @@ gist:
 | YouTube, play | "spiel ein Video über ...": finds the best match itself and opens it in the browser's YouTube web app once the answer is said; it starts at once, and one real tap on the player turns on the sound YouTube leaves off when nobody touched the page |
 | YouTube, suggest | "zeig mir Videos über ...": the video card, nothing plays until one is chosen; found on YouTube directly, without a search server of your own |
 | news | the headlines of the region's public broadcaster (ORF, Tagesschau, SRF, BBC by time zone and language; a feed of one's own possible), summed up |
-| volume, brightness | media volume, screen brightness |
-| light/dark | the system design |
-| Wi-Fi, Bluetooth, do not disturb | on/off |
+| volume, brightness | media volume, screen brightness: set, brighter or darker from where it is, automatic, or just asked how bright it is |
+| light/dark | the system design, switched or asked |
+| Wi-Fi, Bluetooth, do not disturb | on/off, or asked whether on |
 | open app | by name, web apps on the home screen included |
 | open page | in its installed web app where there is one, else the browser |
 | web search | the results (from a SearXNG of your own, else DuckDuckGo's plain page, else that page in the browser's invisible tab when DuckDuckGo turns the tablet away as a robot) and, read at the same time, what the best 4 pages say about the question: their closest sentences first, ticket sellers and social media left out. The short descriptions under results seldom hold the answer (opening hours, prices); the pages do. Dates and "heute" are taken out of the search words (they found Christmas markets instead of the cathedral). The answer is one sentence with just what was asked, and says where it is from by a name one can say: a known one (Wikipedia, Reddit, ORF, Stadt Wien ...), the page's own name when it is a name and not a title, else one from the address ("Stephansplatz Wien"); a page with no such name is not named ("Tickets 2026 / Skip-the-Line ..." is no name). Asked when something is open, it says first whether it is open right now ("Laut OFFEN.net hat der Billa am Stephansplatz heute noch offen, bis 21:00 Uhr."); more only when asked. About 1s for the results and up to 7s for the pages, measured on my device |
 | exchange rates | "100 Dollar in Euro": today's rate of the European Central Bank (through frankfurter.dev), not a guess and not a web search (a small model read 1,45 off a page) |
 | public holidays | the next ones for the tablet's country, with their proper names (date.nager.at): "Mariä Empfängnis am 8. Dezember", never one that is past |
-| pictures | "zeig mir Bilder von ...", "wie sieht ... aus": a row of photos to swipe, a tap shows one large with its source; the picture of the best matching Wikipedia article first, then Wikimedia Commons, only photos (no maps, coats of arms or video stills) and only ones named after what was asked |
+| pictures | "zeig mir Bilder von ...", "wie sieht ... aus": a row of photos to swipe, a tap shows one large with its source; the picture of the best matching Wikipedia article first, then the photos inside that article in their order with their captions, then Wikimedia Commons; only photos (no maps, coats of arms or video stills), and every hit of the English fallback search has to be about what was asked (a German word searched in English finds songs and people) |
 | calculate | worked out exactly on the tablet (34 digits): the four rules, powers, percent the calculator's way ("100 + 19%" is 119), roots, factorials, sin/cos/tan in degrees, ln, log; the result as a card, a tap on it (or "zeig das im Rechner") types it into the calculator app and works it out there |
 | weather | Open-Meteo, here (the time zone's city) or any place, up to 7 days; said in at most 2 sentences: now (temperature, sky), the day asked about with high and low, and only what is notable - official warnings first (GeoSphere Austria, the DWD through Bright Sky in Germany), gusts from 50 km/h, rain from 40%. That choice is made in code, not by the model: a small one read out every number ("Wind 4 km/h", "keine Warnung") |
 | memory | keep, find and delete notes; search earlier conversations |
@@ -410,8 +410,11 @@ lock screen.
   like one ("Klingel", "doorbell", "ding").
 - For it ON-FireAI keeps a live connection to Home Assistant (its WebSocket API,
   as Home Assistant's own app does), only while a doorbell is there, and is told
-  only about the doorbells. It shows as "Waiting for the doorbell", a silent
-  notification at the bottom of the list. Settings > Smart home > Doorbell turns
+  only about the doorbells. It shows as "waiting for the doorbell" in ON-FireAI's
+  one silent notification at the bottom of the list, next to the wake word
+  ("Listening for "Alexa", waiting for the doorbell"). That notification also
+  heads ON-FireAI's group: radio, sounds, wake-up and reminders go under it as
+  one entry in the shade. Settings > Smart home > Doorbell turns
   it off; "Connection" says how many doorbells it found.
 
 Lists: with Home Assistant set up, the shopping and the to-do list are its to-do
@@ -437,8 +440,10 @@ REST API, the template, the MCP server and the live connection, only on
 rings. Besides this stand-in, ON-FireAI was tested against a real Home Assistant
 2026.12 with its demo devices (English names, many more things than the stand-in):
 the doorbell with the screen off, switching, dimming, blinds, the lock asked
-about, and its to-do list, in German and English. Reports from real houses are
-welcome.
+about, and its to-do list, in German and English; and with its MCP server on and
+a light and the garage door hidden from voice assistants: neither was listed nor
+switched, nothing else was switched in their place, and the locks Home Assistant
+does not expose stayed out of reach. Reports from real houses are welcome.
 
 ## MCP servers
 
@@ -489,7 +494,10 @@ Google's services); it speaks German with its network voice, so only online
   and their offline pack cannot be downloaded (checked 2026-11-08: error 13,
   LANGUAGE_PACK_ERROR), so they only give the voice, not the ears.
 - Settings > Listening: automatic (a Whisper server when one is set, else the
-  tablet), on the tablet, Whisper server, Android's.
+  tablet), on the tablet, Whisper server, Android's. When the Whisper server
+  cannot be reached (switched off, its computer asleep), the tablet reads what
+  was said itself and stays with it for 2min before it tries the server again,
+  so listening never stops because of the server.
 - A pause after a word a sentence does not end on ("Stell den Wecker auf …",
   "und", "mit", "weil") is taken for thinking: 0.8s more before the recording
   ends. Elsewhere 0.8s of quiet ends it as before.

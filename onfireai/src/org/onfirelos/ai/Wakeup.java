@@ -515,6 +515,7 @@ public class Wakeup extends Service {
         final String station = w.optString("station");
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_alarm)
+                .setGroup(Ongoing.GROUP)
                 .setContentTitle(getString(R.string.wakeup_title))
                 .setContentText(station.isEmpty() ? getString(R.string.wakeup_sound) : station)
                 .setColor(getColor(R.color.accent))

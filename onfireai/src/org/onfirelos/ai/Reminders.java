@@ -139,6 +139,7 @@ final class Reminders {
         nm.createNotificationChannel(channel);
         final Notification n = new Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_spark)
+                .setGroup(Ongoing.GROUP)
                 .setContentTitle(context.getString(R.string.reminder_title))
                 .setContentText(r.text)
                 .setStyle(new Notification.BigTextStyle().bigText(r.text))

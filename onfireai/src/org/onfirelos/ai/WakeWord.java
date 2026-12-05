@@ -57,7 +57,6 @@ import java.util.Locale;
 public class WakeWord extends Service {
 
     private static final int RATE = 16000;
-    private static final String CHANNEL = "wake_word";
 
     /** The words to choose from, as the model's tokens (its own BPE vocabulary). */
     static final String[][] PRESETS = {
@@ -172,18 +171,9 @@ public class WakeWord extends Service {
     public void onCreate() {
         super.onCreate();
         sInstance = this;
-        final NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL,
-                getString(R.string.wake_channel), NotificationManager.IMPORTANCE_MIN));
-        final PendingIntent settings = PendingIntent.getActivity(this, 0,
-                new Intent(this, SettingsActivity.class), PendingIntent.FLAG_UPDATE_CURRENT);
-        final Notification n = new Notification.Builder(this, CHANNEL)
-                .setSmallIcon(R.drawable.ic_settings_tile)
-                .setContentTitle(getString(R.string.wake_listening, word(this)))
-                .setContentIntent(settings)
-                .setOngoing(true)
-                .build();
-        startForeground(7, n);
+        // One card in the shade with the doorbell's, see Ongoing.
+        startForeground(Ongoing.ID, Ongoing.build(this));
+        Ongoing.refresh(this);
         final Intent battery = registerReceiver(mPower,
                 new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         if (battery != null) {
@@ -220,6 +210,7 @@ public class WakeWord extends Service {
         mRunning = false;
         sInstance = null;
         unregisterReceiver(mPower);
+        Ongoing.refresh(this);
         super.onDestroy();
     }
 
@@ -415,6 +406,10 @@ public class WakeWord extends Service {
     }
 
     /** The wake word as set, else the first of the presets. */
+    static boolean running() {
+        return sInstance != null;
+    }
+
     static String word(Context context) {
         return Prefs.get(context).getString(Prefs.WAKE_WORD, PRESETS[0][0]);
     }

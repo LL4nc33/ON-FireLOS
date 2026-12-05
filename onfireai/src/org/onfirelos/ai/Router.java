@@ -70,8 +70,9 @@ final class Router {
     private static final Group CALENDAR = new Group("termin|kalender|meeting|verabredung"
             + "|geburtstag|event|eintrag|appointment|calendar",
             "calendar_events", "add_event");
-    private static final Group DEVICE = new Group("hell|dunkel|wlan|wifi|w-lan|bluetooth"
-            + "|nicht stören|ruhe|bildschirm|display|brightness|dark",
+    private static final Group DEVICE = new Group("hell|dunkel|dunkl|modus|design|wlan|wifi"
+            + "|w-lan|bluetooth|nicht stören|ruhe|bildschirm|display|brightness|dark"
+            + "|light mode|theme|do not disturb",
             "set_brightness", "set_dark_mode", "set_wifi", "set_bluetooth",
             "set_do_not_disturb");
     private static final Group ROUTINES = new Group("routine|jeden|täglich|immer wenn"

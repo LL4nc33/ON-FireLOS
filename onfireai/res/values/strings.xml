@@ -81,6 +81,7 @@
     <string name="chip_alarm">Alarm %1$s</string>
     <string name="chip_volume">Volume %1$d%%</string>
     <string name="chip_brightness">Brightness %1$d%%</string>
+    <string name="chip_brightness_auto">Automatic brightness</string>
     <string name="chip_dark_on">Dark mode</string>
     <string name="chip_dark_off">Light mode</string>
     <string name="chip_opened">%1$s opened</string>
@@ -175,7 +176,7 @@
     <string name="pref_wake_charging_summary">Saves the battery: listens only on the charger</string>
     <string name="wake_own">A word of my own</string>
     <string name="wake_own_help">Two or three syllables work best, English sounds better than German ones, e.g. "Hey Nova".</string>
-    <string name="wake_channel">Wake word</string>
+    <string name="background_channel">Running in the background</string>
     <string name="wake_listening">Listening for \u201c%1$s\u201d</string>
     <string name="greeting_morning">Good morning</string>
     <string name="greeting_day">Hello</string>
@@ -364,7 +365,6 @@
     <string name="ha_list_tablet">on the tablet</string>
     <string name="ha_list_auto">found by itself</string>
     <string name="ha_ok_doorbells">, doorbells: %1$d</string>
-    <string name="doorbell_channel">Doorbell</string>
     <string name="doorbell_watching">Waiting for the doorbell</string>
     <string name="doorbell_title">Someone is at the door</string>
     <string name="doorbell_close">Close</string>

@@ -288,6 +288,7 @@ public class Radio extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT);
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_music)
+                .setGroup(Ongoing.GROUP)
                 .setContentTitle(mName)
                 .setContentText(getString(playing ? R.string.radio_live : R.string.radio_paused))
                 .setColor(getColor(R.color.accent))

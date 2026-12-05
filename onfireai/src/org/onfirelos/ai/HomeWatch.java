@@ -53,7 +53,7 @@ import java.util.Set;
  */
 public class HomeWatch extends Service {
 
-    private static final String CHANNEL = "home_watch";
+    private static volatile boolean sRunning;
     private static final long RETRY_MAX = 5 * 60_000;
     /** No doorbell (or no access): looked for again after this long. */
     private static final long LOOK_AGAIN = 30 * 60_000;
@@ -164,20 +164,18 @@ public class HomeWatch extends Service {
         return byName;
     }
 
+    /** Whether it is watching, for the one ON-FireAI card in the shade. */
+    static boolean running() {
+        return sRunning;
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
-        final NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL,
-                getString(R.string.doorbell_channel), NotificationManager.IMPORTANCE_MIN));
-        final PendingIntent settings = PendingIntent.getActivity(this, 1,
-                new Intent(this, SettingsActivity.class), PendingIntent.FLAG_UPDATE_CURRENT);
-        startForeground(8, new Notification.Builder(this, CHANNEL)
-                .setSmallIcon(R.drawable.ic_home)
-                .setContentTitle(getString(R.string.doorbell_watching))
-                .setContentIntent(settings)
-                .setOngoing(true)
-                .build());
+        sRunning = true;
+        // One card in the shade with the wake word's, see Ongoing.
+        startForeground(Ongoing.ID, Ongoing.build(this));
+        Ongoing.refresh(this);
         mThread = new Thread(this::run, "ONFireAI-homewatch");
         mThread.start();
     }
@@ -190,6 +188,8 @@ public class HomeWatch extends Service {
     @Override
     public void onDestroy() {
         mStopped = true;
+        sRunning = false;
+        Ongoing.refresh(this);
         final WebSocket s = mSocket;
         if (s != null) {
             s.close();

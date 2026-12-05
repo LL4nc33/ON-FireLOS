@@ -165,15 +165,22 @@ final class Tools {
             tools.put(tool("set_volume", "Media volume. Give level, or change for louder/quieter.",
                     props().put("level", integer("0-100"))
                             .put("change", integer("e.g. 10 louder, -10 quieter"))));
-            tools.put(tool("set_brightness", "Screen brightness.",
-                    props().put("level", integer("0-100")), "level"));
-            tools.put(tool("set_dark_mode", "Switch the system between dark and light.",
-                    props().put("on", bool("true for dark")), "on"));
-            tools.put(tool("set_wifi", "Wi-Fi on or off.", props().put("on", bool("")), "on"));
-            tools.put(tool("set_bluetooth", "Bluetooth on or off.",
-                    props().put("on", bool("")), "on"));
-            tools.put(tool("set_do_not_disturb", "Do not disturb on or off.",
-                    props().put("on", bool("")), "on"));
+            tools.put(tool("set_brightness", "Screen brightness: without arguments it only"
+                            + " says how bright it is now; level sets it, change makes it"
+                            + " brighter or darker from where it is; auto true lets the light"
+                            + " sensor choose.",
+                    props().put("level", integer("0-100"))
+                            .put("change", integer("e.g. 20 brighter, -20 darker"))
+                            .put("auto", bool("true: automatic brightness"))));
+            tools.put(tool("set_dark_mode", "Switch the system between dark and light;"
+                    + " without on it only says which it is.",
+                    props().put("on", bool("true for dark"))));
+            tools.put(tool("set_wifi", "Wi-Fi on or off; without on it only says which it is.",
+                    props().put("on", bool(""))));
+            tools.put(tool("set_bluetooth", "Bluetooth on or off; without on it only says which"
+                    + " it is.", props().put("on", bool(""))));
+            tools.put(tool("set_do_not_disturb", "Do not disturb on or off; without on it only"
+                    + " says which it is.", props().put("on", bool(""))));
             tools.put(tool("open_app", "Open an app on the tablet by its name.",
                     props().put("name", string("App name")), "name"));
             tools.put(tool("open_url", "Open a web page in the browser.",
@@ -361,7 +368,13 @@ final class Tools {
                             + " (the default), to do, or any list the user names.",
                     props().put("list", string("shopping, todo or another name"))
                             .put("items", new JSONObject().put("type", "array")
-                                    .put("items", string("One item each, short"))), "items"));
+                                    .put("items", string("One item each, short, in "
+                                            + java.util.Locale.getDefault().getDisplayLanguage(
+                                                    java.util.Locale.ENGLISH)
+                                            + " (the tablet's language) whatever language the"
+                                            + " user speaks, so a shared list stays in one"
+                                            + " language: on a German tablet \"cheese\" is"
+                                            + " \"Käse\""))), "items"));
             tools.put(tool("show_list", "What is on a list; without list: which lists there"
                     + " are.", props().put("list", string("shopping, todo or another name"))));
             tools.put(tool("check_off", "Tick items off a list (bought, done), or delete them.",
@@ -602,11 +615,15 @@ final class Tools {
                 case "now_playing": return nowPlaying();
                 case "play_music": return playMusic(args.optString("query"));
                 case "set_volume": return setVolume(args);
-                case "set_brightness": return setBrightness(args.optInt("level", 50));
-                case "set_dark_mode": return setDarkMode(args.optBoolean("on", true));
-                case "set_wifi": return setWifi(args.optBoolean("on", true));
-                case "set_bluetooth": return setBluetooth(args.optBoolean("on", true));
-                case "set_do_not_disturb": return setDnd(args.optBoolean("on", true));
+                case "set_brightness": return setBrightness(args);
+                case "set_dark_mode": return args.has("on")
+                        ? setDarkMode(args.optBoolean("on", true)) : switchState("dark");
+                case "set_wifi": return args.has("on")
+                        ? setWifi(args.optBoolean("on", true)) : switchState("wifi");
+                case "set_bluetooth": return args.has("on")
+                        ? setBluetooth(args.optBoolean("on", true)) : switchState("bluetooth");
+                case "set_do_not_disturb": return args.has("on")
+                        ? setDnd(args.optBoolean("on", true)) : switchState("dnd");
                 case "open_app": return openApp(args.optString("name"));
                 case "open_url": return openUrl(args.optString("url"));
                 case "calculate": return calculate(args.optString("expression"),
@@ -932,20 +949,87 @@ final class Tools {
                 Cards.levelCard("volume", s(R.string.card_volume), percent));
     }
 
-    private Result setBrightness(int level) {
-        final int percent = Math.max(0, Math.min(100, level));
-        Settings.System.putInt(mContext.getContentResolver(),
-                Settings.System.SCREEN_BRIGHTNESS_MODE,
+    private Result setBrightness(JSONObject args) {
+        final android.content.ContentResolver cr = mContext.getContentResolver();
+        final boolean auto = Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE,
+                Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+                == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC;
+        // A gentle curve: low percentages stay usable in the dark. Read back the same way.
+        final int now = Math.round(100f * (float) Math.sqrt(
+                Settings.System.getInt(cr, Settings.System.SCREEN_BRIGHTNESS, 102) / 255f));
+        if (args.optBoolean("auto", false)) {
+            Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE,
+                    Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC);
+            return new Result("brightness automatic now (the light sensor chooses)",
+                    s(R.string.chip_brightness_auto), null);
+        }
+        if (!args.has("level") && !args.has("change")) {
+            return new Result("brightness " + now + "%" + (auto
+                    ? ", automatic (the light sensor chooses, around this)" : ", set by hand"),
+                    null, Cards.levelCard("brightness", s(R.string.card_brightness), now));
+        }
+        int percent = args.has("level") ? args.optInt("level", 50)
+                : now + args.optInt("change", 20);
+        percent = Math.max(0, Math.min(100, percent));
+        Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS_MODE,
                 Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
-        // A gentle curve: low percentages stay usable in the dark.
         final int value = Math.max(1, Math.round(255 * (percent / 100f) * (percent / 100f)));
-        Settings.System.putInt(mContext.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS,
-                value);
-        return new Result("brightness " + percent + "%", s(R.string.chip_brightness, percent),
+        Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, value);
+        return new Result("brightness " + percent + "% (was " + now + "%"
+                + (auto ? ", automatic brightness is off now" : "") + ")",
+                s(R.string.chip_brightness, percent),
                 Cards.levelCard("brightness", s(R.string.card_brightness), percent));
     }
 
     /** The ROM's light/dark switch: LineageOS's berry_global_style, 2 light, 3 dark. */
+    /** A value from LineageOS's own settings, or "". */
+    private String lineageSetting(String name) {
+        try (android.database.Cursor c = mContext.getContentResolver().query(
+                Uri.parse("content://lineagesettings/system"), new String[] { "value" },
+                "name=?", new String[] { name }, null)) {
+            return c != null && c.moveToFirst() && c.getString(0) != null ? c.getString(0) : "";
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
+    /** How a switch stands now, changing nothing. */
+    private Result switchState(String which) {
+        final boolean on;
+        final int card;
+        switch (which) {
+            case "dark":
+                // The ROM's own switch first (2 light, 3 dark); by wallpaper or time of day
+                // (0, 1) the system's current mode tells.
+                final String style = lineageSetting("berry_global_style");
+                on = "3".equals(style) || !"2".equals(style)
+                        && (mContext.getApplicationContext().getResources().getConfiguration()
+                        .uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                        == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+                card = R.string.card_dark;
+                break;
+            case "wifi":
+                on = mContext.getSystemService(WifiManager.class).isWifiEnabled();
+                card = R.string.card_wifi;
+                break;
+            case "bluetooth":
+                final BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+                if (adapter == null) {
+                    return new Result("error: no bluetooth", null);
+                }
+                on = adapter.isEnabled();
+                card = R.string.card_bluetooth;
+                break;
+            default:
+                on = Settings.Global.getInt(mContext.getContentResolver(), "zen_mode", 0) != 0;
+                card = R.string.card_dnd;
+                break;
+        }
+        return new Result(("dark".equals(which) ? "dark mode" : "dnd".equals(which)
+                ? "do not disturb" : which) + " is " + (on ? "on" : "off") + " (nothing changed)",
+                null, Cards.switchCard(which, s(card), on));
+    }
+
     private Result setDarkMode(boolean on) {
         final ContentValues values = new ContentValues();
         values.put("name", "berry_global_style");

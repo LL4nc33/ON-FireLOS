@@ -340,6 +340,7 @@ public class Sounds extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT);
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_music)
+                .setGroup(Ongoing.GROUP)
                 .setContentTitle(name(this, mKind))
                 .setColor(getColor(R.color.accent))
                 .setOngoing(true)

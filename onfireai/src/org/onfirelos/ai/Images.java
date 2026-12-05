@@ -17,21 +17,27 @@
 package org.onfirelos.ai;
 
 import android.content.Context;
+import android.text.TextUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.IOException;
 import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * Pictures of a thing, shown as a row in the sheet like the videos: first the pictures of the
- * matching Wikipedia articles (the thing itself, usually), then from Wikimedia Commons. Free
- * pictures with their source, without a key.
+ * Pictures of a thing, shown as a row in the sheet like the videos: first the picture of the
+ * matching Wikipedia article, then the photos inside that article in their order (chosen by
+ * people for that very thing, with their captions), then from Wikimedia Commons. Free pictures
+ * with their source, without a key.
  */
 final class Images {
 
@@ -43,6 +49,11 @@ final class Images {
     }
 
     static Tools.Result search(Context context, String query) {
+        return search(context, query, MAX);
+    }
+
+    /** With max 1 only the best picture is looked for, for the info card. */
+    static Tools.Result search(Context context, String query, int max) {
         final String q = query == null ? "" : query.trim();
         if (q.isEmpty()) {
             return new Tools.Result("error: pictures of what?", null);
@@ -50,13 +61,20 @@ final class Images {
         final JSONArray found = new JSONArray();
         final Set<String> seen = new HashSet<>();
         final String lang = Locale.getDefault().getLanguage();
+        final String own = lang.isEmpty() ? "en" : lang;
         try {
-            wikipedia(lang.isEmpty() ? "en" : lang, q, found, seen);
-            if (found.length() < 3 && !"en".equals(lang)) {
-                wikipedia("en", q, found, seen);
+            final String article = wikipedia(own, q, found, seen, max, false);
+            if (article != null && found.length() < max) {
+                // Leave room for a few from Commons, for some variety.
+                article(own, article, found, seen, Math.max(1, max - 2));
             }
-            if (found.length() < MAX) {
-                commons(q, found, seen);
+            if (found.length() < 3 && !"en".equals(own)) {
+                // Searched in English a German word finds songs and people named after it
+                // ("Polarlichter" found a singer), so here every hit has to be about it.
+                wikipedia("en", q, found, seen, max, true);
+            }
+            if (found.length() < max) {
+                commons(q, found, seen, max);
             }
         } catch (Exception e) {
             if (found.length() == 0) {
@@ -78,15 +96,16 @@ final class Images {
                 + " do not describe them.", context.getString(R.string.chip_images, q), card);
     }
 
-    private static void wikipedia(String lang, String q, JSONArray found, Set<String> seen)
-            throws Exception {
+    /** Adds the pictures of the matching articles and returns the best match, if any. */
+    private static String wikipedia(String lang, String q, JSONArray found, Set<String> seen,
+            int max, boolean strict) throws Exception {
         final JSONObject json = new JSONObject(get("https://" + lang + ".wikipedia.org/w/api.php"
                 + "?action=query&format=json&generator=search&gsrlimit=8&prop=pageimages"
                 + "&piprop=thumbnail&pithumbsize=960&gsrsearch=" + URLEncoder.encode(q, "UTF-8")));
         final JSONObject pages = json.optJSONObject("query") == null ? null
                 : json.getJSONObject("query").optJSONObject("pages");
         if (pages == null) {
-            return;
+            return null;
         }
         // In the order of the search, not of the page ids.
         final JSONObject[] ordered = new JSONObject[16];
@@ -97,25 +116,92 @@ final class Images {
                 ordered[index] = p;
             }
         }
+        String best = null;
         for (JSONObject p : ordered) {
-            final JSONObject thumb = p == null ? null : p.optJSONObject("thumbnail");
+            if (p == null) {
+                continue;
+            }
             // The best match always; the others only when they are about it ("Axolotl
             // Roadkill", a novel, brought its author's photo).
-            if (thumb == null || found.length() >= MAX
-                    || (p.optInt("index") > 1 && !about(p.optString("title"), q))) {
+            if ((strict || p.optInt("index") > 1) && !about(p.optString("title"), q)) {
+                continue;
+            }
+            if (best == null) {
+                best = p.optString("title");
+            }
+            final JSONObject thumb = p.optJSONObject("thumbnail");
+            if (thumb == null || found.length() >= max) {
                 continue;
             }
             final String full = thumb.optString("source");
             // A video or a document has a still too, but it is no picture of the thing.
-            if (!photo(full) || !seen.add(full)) {
+            if (!photo(full) || !seen.add(key(full))) {
                 continue;
             }
             found.put(new JSONObject().put("full", full).put("thumb", smaller(full))
                     .put("title", p.optString("title")).put("source", "Wikipedia"));
         }
+        return best;
     }
 
-    private static void commons(String q, JSONArray found, Set<String> seen) throws Exception {
+    /** The photos inside an article, in the order they stand there, with their captions. */
+    private static void article(String lang, String title, JSONArray found, Set<String> seen,
+            int max) throws Exception {
+        final JSONArray items = new JSONObject(get("https://" + lang + ".wikipedia.org/api/rest_v1"
+                + "/page/media-list/" + URLEncoder.encode(title.replace(' ', '_'), "UTF-8")))
+                .optJSONArray("items");
+        if (items == null) {
+            return;
+        }
+        final List<String> files = new ArrayList<>();
+        final Map<String, String> captions = new HashMap<>();
+        for (int i = 0; i < items.length() && files.size() < 16; i++) {
+            final JSONObject it = items.getJSONObject(i);
+            final String file = it.optString("title").replace('_', ' ');
+            // Maps, coats of arms and diagrams are PNG or SVG; only photos.
+            if (!"image".equals(it.optString("type")) || !it.optBoolean("showInGallery", true)
+                    || !file.matches("(?i).*\\.(jpe?g|webp)") || files.contains(file)) {
+                continue;
+            }
+            files.add(file);
+            final JSONObject caption = it.optJSONObject("caption");
+            final String text = caption == null ? "" : caption.optString("text").trim();
+            if (!text.isEmpty() && text.length() <= 140) {
+                captions.put(file, text);
+            }
+        }
+        if (files.isEmpty()) {
+            return;
+        }
+        final JSONObject json = new JSONObject(get("https://" + lang + ".wikipedia.org/w/api.php"
+                + "?action=query&format=json&prop=imageinfo&iiprop=url&iiurlwidth=960&titles="
+                + URLEncoder.encode(TextUtils.join("|", files), "UTF-8")));
+        final JSONObject pages = json.optJSONObject("query") == null ? null
+                : json.getJSONObject("query").optJSONObject("pages");
+        if (pages == null) {
+            return;
+        }
+        final Map<String, String> urls = new HashMap<>();
+        for (Iterator<String> it = pages.keys(); it.hasNext(); ) {
+            final JSONObject p = pages.getJSONObject(it.next());
+            final JSONArray info = p.optJSONArray("imageinfo");
+            if (info != null && info.length() > 0) {
+                urls.put(p.optString("title"), info.getJSONObject(0).optString("thumburl"));
+            }
+        }
+        for (String file : files) {
+            final String full = urls.get(file);
+            if (found.length() >= max || full == null || !photo(full) || !seen.add(key(full))) {
+                continue;
+            }
+            final String caption = captions.get(file);
+            found.put(new JSONObject().put("full", full).put("thumb", smaller(full))
+                    .put("title", caption != null ? caption : title).put("source", "Wikipedia"));
+        }
+    }
+
+    private static void commons(String q, JSONArray found, Set<String> seen, int max)
+            throws Exception {
         final JSONObject json = new JSONObject(get("https://commons.wikimedia.org/w/api.php"
                 + "?action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=12"
                 + "&prop=imageinfo&iiprop=url&iiurlwidth=960&gsrsearch="
@@ -135,13 +221,12 @@ final class Images {
         }
         for (JSONObject p : ordered) {
             final JSONArray info = p == null ? null : p.optJSONArray("imageinfo");
-            if (info == null || info.length() == 0 || found.length() >= MAX
+            if (info == null || info.length() == 0 || found.length() >= max
                     || !about(p.optString("title"), q)) {
                 continue;
             }
             final String full = info.getJSONObject(0).optString("thumburl");
-            if (full.isEmpty() || !photo(full)
-                    || !seen.add(full)) {
+            if (full.isEmpty() || !photo(full) || !seen.add(key(full))) {
                 continue;
             }
             found.put(new JSONObject().put("full", full).put("thumb", smaller(full))
@@ -166,17 +251,26 @@ final class Images {
     }
 
     /**
-     * A photo with a scaled copy: JPEG or WebP under /thumb/. Maps, coats of arms and
-     * diagrams (PNG, SVG), videos and documents are left out, and so are originals Wikimedia
-     * does not hand out in a smaller size.
+     * A photo: JPEG or WebP, scaled under /thumb/ or an original that is small already (then
+     * Wikimedia hands out no scaled copy). Maps, coats of arms and diagrams (PNG, SVG), videos
+     * and documents are left out.
      */
     private static boolean photo(String url) {
-        return url.contains("/thumb/") && url.matches("(?i).*\\.(jpe?g|webp)/.*");
+        final String path = url.replaceFirst("\\?.*", "");
+        // For a scaled copy the original's name counts: a video's still is a .jpg as well.
+        return path.contains("/thumb/") ? path.matches("(?i).*\\.(jpe?g|webp)/[^/]*")
+                : path.matches("(?i).*\\.(jpe?g|webp)");
     }
 
     /** The same thumbnail, 500 wide (one of the widths Wikimedia makes), for the row. */
     private static String smaller(String url) {
-        return url.replaceFirst("/(\\d+)px-", "/500px-");
+        return url.contains("/thumb/") ? url.replaceFirst("/(\\d+)px-", "/500px-") : url;
+    }
+
+    /** The file behind a picture address, whatever its size, so it is shown only once. */
+    private static String key(String url) {
+        return url.replaceFirst("\\?.*", "").replaceFirst("/\\d+px-[^/]*$", "")
+                .replace("/thumb/", "/").replaceFirst("^https?://[^/]+", "");
     }
 
     private static String get(String address) throws IOException {

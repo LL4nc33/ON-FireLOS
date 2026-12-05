@@ -108,7 +108,7 @@ final class Info {
                 Log.w(TAG, "info picture: " + e);
             }
         }
-        final Tools.Result found = Images.search(context, query);
+        final Tools.Result found = Images.search(context, query, 1);
         if (found.card != null) {
             final JSONArray images = found.card.optJSONArray("images");
             final JSONObject first = images == null ? null : images.optJSONObject(0);
