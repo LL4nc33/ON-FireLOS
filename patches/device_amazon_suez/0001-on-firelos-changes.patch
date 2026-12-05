@@ -15618,14 +15618,13 @@ index 3b095ea..d437adc 100644
  
  # OMX
 diff --git a/rootdir/etc/fstab.mt8173 b/rootdir/etc/fstab.mt8173
-index 36defa3..9cec843 100644
+index 36defa3..5692d43 100644
 --- a/rootdir/etc/fstab.mt8173
 +++ b/rootdir/etc/fstab.mt8173
-@@ -3,7 +3,32 @@
+@@ -3,6 +3,38 @@
  # The filesystem that contains the filesystem checker binary (typically /system) cannot
  # specify MF_CHECK, and must come before any filesystems that do specify MF_CHECK
  
--/dev/block/platform/mtk-msdc.0/by-name/userdata   /data        ext4   noatime,nosuid,nodev,noauto_da_alloc    wait,check,encryptable=/dev/block/platform/mtk-msdc.0/by-name/metadata
 +# /data on f2fs instead of ext4.
 +#
 +# f2fs is designed for flash storage: it writes log-structured instead of
@@ -15652,10 +15651,16 @@ index 36defa3..9cec843 100644
 +# option string, so flush_merge and inline_xattr never took effect either.
 +# inline_data is left out: in 3.18 it was new and still being fixed.
 +/dev/block/platform/mtk-msdc.0/by-name/userdata   /data        f2fs   noatime,nosuid,nodev,discard,inline_xattr,flush_merge    wait,formattable,encryptable=/dev/block/platform/mtk-msdc.0/by-name/metadata
++# ON-FireLOS: an ext4 /data is mounted as well, as the second choice. TWRP for
++# this device knows no f2fs, so its wipe and its Format Data both leave a fresh
++# ext4 behind. formattable only acts on a partition whose first 4096 bytes are
++# zero, so without this line the f2fs mount failed, and encryptable made Android
++# ask for a password that does not exist. fs_mgr tries the lines in order; an
++# empty partition is still formatted with f2fs, as the first line says.
+ /dev/block/platform/mtk-msdc.0/by-name/userdata   /data        ext4   noatime,nosuid,nodev,noauto_da_alloc    wait,check,encryptable=/dev/block/platform/mtk-msdc.0/by-name/metadata
  /dev/block/platform/mtk-msdc.0/by-name/cache      /cache       ext4   noatime,nosuid,nodev,noauto_da_alloc    wait,check
  
- 
-@@ -18,3 +43,8 @@
+@@ -18,3 +50,8 @@
  /dev/block/platform/mtk-msdc.0/by-name/recovery      /recovery       emmc  defaults defaults
  /dev/block/platform/mtk-msdc.0/by-name/tee1          /tee1           emmc  defaults defaults
  /dev/block/platform/mtk-msdc.0/by-name/tee2          /tee2           emmc  defaults defaults
