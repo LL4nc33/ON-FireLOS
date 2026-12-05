@@ -80,6 +80,12 @@ final class Prefs {
     /** Home Assistant: its address and a long-lived access token. */
     static final String HA_URL = "ha_url";
     static final String HA_TOKEN = "ha_token";
+    /** The Home Assistant area this tablet is in: "Licht an" means the light there. */
+    static final String HA_AREA = "ha_area";
+    /** The doorbell window (on by default; only where a doorbell is). */
+    static final String HA_DOORBELL = "ha_doorbell";
+    /** The Home Assistant to-do list behind a list ("ha_list_einkauf"), "-" for none. */
+    static final String HA_LIST = "ha_list_";
     /** A news feed of one's own instead of the broadcaster for the region. */
     static final String NEWS_URL = "news_url";
     /** The guided first start was offered once; after that only on request. */

@@ -24,7 +24,10 @@ import android.graphics.Typeface;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
 import android.media.session.PlaybackState;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -39,6 +42,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
@@ -76,6 +80,7 @@ final class Cards {
                 case "info": return c.info(card);
                 case "level": return c.level(card);
                 case "switch": return c.toggle(card);
+                case "home": return c.home(card);
                 default: return null;
             }
         } catch (JSONException e) {
@@ -1211,6 +1216,350 @@ final class Cards {
         try {
             return new JSONObject().put("type", "switch").put("icon", icon).put("label", label)
                     .put("on", on);
+        } catch (JSONException e) {
+            return null;
+        }
+    }
+
+    // ---------------------------------------------------------------- Home Assistant
+
+    /**
+     * Things in the house to adjust by hand after the answer: up to three as their own card
+     * (a light with its brightness, the heating with - and +, blinds with their position),
+     * more as one list by area with a switch each. Locks, doors, gates and alarms get no
+     * switch: those go by voice, with the question first.
+     */
+    private View home(JSONObject card) {
+        final JSONArray things = card.optJSONArray("things");
+        if (things == null || things.length() == 0) {
+            return null;
+        }
+        if (card.optBoolean("list") || things.length() > 3) {
+            return homeList(things);
+        }
+        final LinearLayout all = new LinearLayout(mContext);
+        all.setOrientation(LinearLayout.VERTICAL);
+        for (int i = 0; i < things.length(); i++) {
+            final JSONObject t = things.optJSONObject(i);
+            if (t != null) {
+                all.addView(homeThing(t));
+            }
+        }
+        return all;
+    }
+
+    private View homeThing(JSONObject t) {
+        final LinearLayout p = panel();
+        final String domain = t.optString("domain");
+        final LinearLayout r = row();
+        final ImageView i = icon(homeGlyph(t), 24);
+        i.setBackgroundResource(R.drawable.pill_tonal);
+        i.setPadding(dp(8), dp(8), dp(8), dp(8));
+        r.addView(i, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        final LinearLayout words = new LinearLayout(mContext);
+        words.setOrientation(LinearLayout.VERTICAL);
+        final TextView name = text(t.optString("name"), 16, R.color.on_background);
+        name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        words.addView(name);
+        final TextView sub = text(homeSub(t, true), 13, R.color.on_background_quiet);
+        words.addView(sub);
+        final LinearLayout.LayoutParams wLp = new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+        wLp.setMarginStart(dp(12));
+        r.addView(words, wLp);
+        final TextView note = text(mContext.getString(R.string.card_home_stuck), 13,
+                R.color.on_background);
+        note.setBackgroundResource(R.drawable.pill_tonal);
+        note.setPadding(dp(12), dp(6), dp(12), dp(6));
+        note.setVisibility(t.optBoolean("stuck") ? View.VISIBLE : View.GONE);
+        if (switchable(t)) {
+            r.addView(homeSwitch(t, sub, note));
+        }
+        p.addView(r);
+        if ("light".equals(domain) && t.optBoolean("dims")) {
+            p.addView(slider(t, t.optInt("brightness", 0), "light", "turn_on",
+                    "brightness_pct", sub, note));
+        } else if ("cover".equals(domain) && t.has("position") && t.optBoolean("free")) {
+            p.addView(slider(t, t.optInt("position", 0), "cover", "set_cover_position",
+                    "position", sub, note));
+        } else if ("climate".equals(domain) && t.has("target")) {
+            p.addView(thermostat(t, sub, note));
+        }
+        final LinearLayout.LayoutParams nLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        nLp.topMargin = dp(10);
+        p.addView(note, nLp);
+        return p;
+    }
+
+    private View homeList(JSONArray things) {
+        final LinearLayout p = panel();
+        String area = null;
+        for (int i = 0; i < things.length(); i++) {
+            final JSONObject t = things.optJSONObject(i);
+            if (t == null) {
+                continue;
+            }
+            final String a = t.optString("area");
+            if (!a.equals(area)) {
+                area = a;
+                final TextView head = text((a.isEmpty() ? mContext.getString(
+                        R.string.card_home_no_area) : a).toUpperCase(Locale.getDefault()), 12,
+                        R.color.on_background_quiet);
+                head.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+                head.setLetterSpacing(0.04f);
+                head.setPadding(0, i == 0 ? 0 : dp(10), 0, dp(2));
+                p.addView(head);
+            }
+            final LinearLayout r = row();
+            r.setPadding(0, dp(8), 0, dp(8));
+            final LinearLayout words = new LinearLayout(mContext);
+            words.setOrientation(LinearLayout.VERTICAL);
+            final TextView name = text(t.optString("name"), 16, R.color.on_background);
+            name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            words.addView(name);
+            final TextView sub = text(homeSub(t, false), 13, R.color.on_background_quiet);
+            words.addView(sub);
+            r.addView(words, new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            if (switchable(t)) {
+                r.addView(homeSwitch(t, sub, null));
+            }
+            p.addView(r);
+        }
+        return p;
+    }
+
+    /** What may get a switch: not locks, doors, gates, alarms, nor what only reports. */
+    private static boolean switchable(JSONObject t) {
+        switch (t.optString("domain")) {
+            case "light": case "switch": case "fan": case "input_boolean": case "climate":
+            case "media_player": case "vacuum": case "humidifier":
+                return !"unavailable".equals(t.optString("state"));
+            default:
+                return false;
+        }
+    }
+
+    private static boolean isOn(JSONObject t) {
+        final String s = t.optString("state");
+        switch (t.optString("domain")) {
+            case "climate": return !"off".equals(s);
+            case "media_player": return "playing".equals(s);
+            case "vacuum": return "cleaning".equals(s);
+            default: return "on".equals(s);
+        }
+    }
+
+    private int homeGlyph(JSONObject t) {
+        switch (t.optString("domain")) {
+            case "light": return R.drawable.ic_bulb;
+            case "climate": return R.drawable.ic_thermo;
+            case "cover": return R.drawable.ic_blinds;
+            case "media_player": return R.drawable.ic_music;
+            default: return R.drawable.ic_home;
+        }
+    }
+
+    /** "Wohnzimmer · an · 80 %", "Wohnzimmer · heizt · jetzt 20,5°". */
+    private String homeSub(JSONObject t, boolean withArea) {
+        final StringBuilder b = new StringBuilder();
+        if (withArea && !t.optString("area").isEmpty()) {
+            b.append(t.optString("area")).append(" · ");
+        }
+        b.append(stateWord(t.optString("domain"), t.optString("state")));
+        if ("light".equals(t.optString("domain")) && isOn(t) && t.has("brightness")) {
+            b.append(" · ").append(t.optInt("brightness")).append(" %");
+        }
+        if (t.has("current")) {
+            b.append(" · ").append(mContext.getString(R.string.card_home_now,
+                    degrees(t.optDouble("current"))));
+        }
+        if (t.has("title")) {
+            b.append(" · „").append(t.optString("title")).append('“');
+        }
+        return b.toString();
+    }
+
+    private String stateWord(String domain, String state) {
+        final int res;
+        switch (state) {
+            case "on": res = "binary_sensor".equals(domain) ? R.string.ha_state_open_on
+                    : R.string.ha_state_on; break;
+            case "off": res = "binary_sensor".equals(domain) ? R.string.ha_state_closed_off
+                    : R.string.ha_state_off; break;
+            case "open": case "opening": res = R.string.ha_state_open; break;
+            case "closed": case "closing": res = R.string.ha_state_closed; break;
+            case "playing": res = R.string.ha_state_playing; break;
+            case "paused": case "idle": res = R.string.ha_state_paused; break;
+            case "heat": res = R.string.ha_state_heat; break;
+            case "cool": res = R.string.ha_state_cool; break;
+            case "auto": case "heat_cool": res = R.string.ha_state_auto; break;
+            case "cleaning": res = R.string.ha_state_cleaning; break;
+            case "docked": case "returning": res = R.string.ha_state_docked; break;
+            case "locked": res = R.string.ha_state_locked; break;
+            case "unlocked": res = R.string.ha_state_unlocked; break;
+            case "unavailable": res = R.string.ha_state_unavailable; break;
+            default: return state;
+        }
+        return mContext.getString(res);
+    }
+
+    private String degrees(double d) {
+        return String.format(Locale.getDefault(), d == Math.floor(d) ? "%.0f°" : "%.1f°", d);
+    }
+
+    private android.content.res.ColorStateList accentStates() {
+        return new android.content.res.ColorStateList(new int[][] {
+                {android.R.attr.state_checked}, {}}, new int[] {
+                mContext.getColor(R.color.accent), mContext.getColor(R.color.accent_tonal)});
+    }
+
+    private View homeSwitch(JSONObject t, TextView sub, TextView note) {
+        final android.widget.Switch s = new android.widget.Switch(mContext);
+        s.setChecked(isOn(t));
+        s.setTrackTintList(accentStates());
+        s.setContentDescription(t.optString("name"));
+        s.setOnCheckedChangeListener((b, on) -> {
+            final String domain = t.optString("domain");
+            final String service;
+            switch (domain) {
+                case "media_player": service = on ? "media_play" : "media_pause"; break;
+                case "vacuum": service = on ? "start" : "return_to_base"; break;
+                default: service = on ? "turn_on" : "turn_off";
+            }
+            homeCall(t, domain, service, new JSONObject(), b, note);
+        });
+        return s;
+    }
+
+    private View slider(JSONObject t, int value, String domain, String service, String key,
+            TextView sub, TextView note) {
+        final LinearLayout r = row();
+        final android.widget.SeekBar bar = new android.widget.SeekBar(mContext);
+        bar.setMax(100);
+        bar.setProgress(value);
+        bar.setProgressTintList(android.content.res.ColorStateList.valueOf(
+                mContext.getColor(R.color.accent)));
+        bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                mContext.getColor(R.color.accent_tonal)));
+        bar.setThumbTintList(android.content.res.ColorStateList.valueOf(
+                mContext.getColor(R.color.accent)));
+        bar.setContentDescription(t.optString("name"));
+        final TextView number = text(value + " %", 15, R.color.on_background);
+        number.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        number.setMinWidth(dp(52));
+        number.setGravity(Gravity.END);
+        bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar s, int p, boolean user) {
+                number.setText(p + " %");
+            }
+
+            @Override
+            public void onStartTrackingTouch(android.widget.SeekBar s) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(android.widget.SeekBar s) {
+                try {
+                    homeCall(t, domain, service, new JSONObject().put(key, s.getProgress()),
+                            s, note);
+                } catch (JSONException ignored) {
+                }
+            }
+        });
+        r.addView(bar, new LinearLayout.LayoutParams(0, dp(44), 1));
+        r.addView(number);
+        final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(8);
+        r.setLayoutParams(lp);
+        return r;
+    }
+
+    /** The heating's - and +: half a degree each, sent once the taps have settled. */
+    private View thermostat(JSONObject t, TextView sub, TextView note) {
+        final LinearLayout r = row();
+        r.setGravity(Gravity.CENTER);
+        final double step = t.optDouble("step", 0.5);
+        final double[] target = {t.optDouble("target")};
+        final TextView value = text(degrees(target[0]), 32, R.color.on_background);
+        value.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
+        value.setGravity(Gravity.CENTER);
+        value.setMinWidth(dp(110));
+        final Runnable send = () -> {
+            try {
+                homeCall(t, "climate", "set_temperature",
+                        new JSONObject().put("temperature", target[0]), value, note);
+            } catch (JSONException ignored) {
+            }
+        };
+        final Handler main = new Handler(Looper.getMainLooper());
+        for (int sign : new int[] {-1, 1}) {
+            final TextView b = text(sign < 0 ? "−" : "+", 24, R.color.accent);
+            b.setGravity(Gravity.CENTER);
+            b.setBackgroundResource(R.drawable.pill_tonal);
+            b.setContentDescription(mContext.getString(sign < 0 ? R.string.card_home_cooler
+                    : R.string.card_home_warmer));
+            b.setOnClickListener(v -> {
+                target[0] = Math.max(t.optDouble("min", 5), Math.min(t.optDouble("max", 30),
+                        target[0] + sign * step));
+                value.setText(degrees(target[0]));
+                main.removeCallbacks(send);
+                main.postDelayed(send, 900);
+            });
+            final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(48), dp(48));
+            if (sign < 0) {
+                r.addView(b, lp);
+                r.addView(value);
+            } else {
+                r.addView(b, lp);
+            }
+        }
+        final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(12);
+        r.setLayoutParams(lp);
+        return r;
+    }
+
+    /**
+     * A tap's call to Home Assistant, off the main thread. The user's own tap, so nothing is
+     * asked; at the lock screen only light, sound, warmth and air, as by voice.
+     */
+    private void homeCall(JSONObject t, String domain, String service, JSONObject data,
+            View source, TextView note) {
+        final String id = t.optString("id");
+        if (Tools.locked(mContext) && !t.optBoolean("free")) {
+            return;
+        }
+        final Context context = mContext.getApplicationContext();
+        final Handler main = new Handler(Looper.getMainLooper());
+        new Thread(() -> {
+            boolean ok;
+            try {
+                data.put("entity_id", id);
+                HomeAssistant.callNow(context, domain, service, data.toString());
+                ok = true;
+            } catch (IOException | JSONException e) {
+                Log.w(TAG, "home card: " + e.getMessage());
+                ok = false;
+            }
+            final boolean done = ok;
+            main.post(() -> {
+                if (note != null) {
+                    note.setText(done ? "" : mContext.getString(R.string.card_home_failed));
+                    note.setVisibility(done ? View.GONE : View.VISIBLE);
+                }
+            });
+        }).start();
+    }
+
+    static JSONObject homeCard(List<JSONObject> things, boolean list) {
+        try {
+            return new JSONObject().put("type", "home").put("list", list)
+                    .put("things", new JSONArray(things));
         } catch (JSONException e) {
             return null;
         }

@@ -75,6 +75,12 @@ final class Agent {
     private static final String DECLINED = "NOT DONE. The user said no, so nothing was done and"
             + " nothing changed. Tell the user in a few words that you left it as it is. Do not"
             + " try it again and do not say it was done.";
+    private static final String UNANSWERED = "NOT DONE. Nobody answered the question on the"
+            + " screen within a minute, so nothing was done and nothing changed. Tell the user"
+            + " in a few words that it was left as it is because it was not confirmed, and that"
+            + " they can ask again. Do not try it again and do not say it was done.";
+    /** The last question on the screen ran out of time instead of being answered. */
+    private volatile boolean mUnanswered;
 
     interface Callback {
         /** A piece of the answer for the screen. */
@@ -418,6 +424,10 @@ final class Agent {
                     }
                     final String detail = stepDetail(toolName, fn.optString("arguments"));
                     post(run, () -> mCallback.onStep(toolName, detail));
+                    // A Home Assistant call with its things looked up (by name or area) before
+                    // anything is asked, so the question names them and the rules see them.
+                    final String homeArgs = external == null && "home_control".equals(toolName)
+                            ? HomeAssistant.resolve(mContext, fn.optString("arguments")) : null;
                     final String tapLabel = "screen_tap".equals(toolName)
                             ? screenLabel(fn.optString("arguments"))
                             : "browser_act".equals(toolName)
@@ -428,28 +438,43 @@ final class Agent {
                             && LOGIN.matcher(tapLabel).find()))
                             && !confirm(run, mContext.getString(R.string.confirm_tap,
                                     tapLabel.replace('\n', ' ')))) {
-                        r = new Tools.Result(DECLINED, null);
-                    } else if (external == null && "home_control".equals(toolName)
-                            && !HomeAssistant.target(fn.optString("arguments")).free()
-                            && !confirm(run, HomeAssistant.question(mContext,
-                                    fn.optString("arguments")))) {
-                        r = new Tools.Result(DECLINED, null);
+                        r = new Tools.Result(declined(), null);
+                    } else if (homeArgs != null && homeArgs.startsWith("error:")) {
+                        r = new Tools.Result(homeArgs, null);
+                    } else if (homeArgs != null && !HomeAssistant.free(mContext, homeArgs)
+                            && !confirm(run, HomeAssistant.question(mContext, homeArgs))) {
+                        r = new Tools.Result(declined(), null);
+                    } else if (homeArgs != null) {
+                        // Run as asked about: the things looked up before the question.
+                        r = tools.run(toolName, homeArgs);
                     } else if (external == null && "alarm_control".equals(toolName)
                             && !"on".equals(argument(fn.optString("arguments"), "action"))
                             && !confirm(run, alarmQuestion(fn.optString("arguments")))) {
-                        r = new Tools.Result(DECLINED, null);
+                        r = new Tools.Result(declined(), null);
                     } else if (external == null && "create_routine".equals(toolName)
                             && !confirm(run, routineQuestion(fn.optString("arguments")))) {
-                        r = new Tools.Result(DECLINED, null);
+                        r = new Tools.Result(declined(), null);
                     } else if (external == null && riskQuestion(toolName, fn.optString("arguments"))
                             != null && !confirm(run, riskQuestion(toolName,
                             fn.optString("arguments")))) {
-                        r = new Tools.Result(DECLINED, null);
+                        r = new Tools.Result(declined(), null);
                     } else if (external == null) {
                         r = tools.run(toolName, fn.optString("arguments"));
+                    } else if (HomeAssistant.isHomeMcp(external.server.url)) {
+                        // Home Assistant's own tools: the house rules, not the MCP marks.
+                        final String args = fn.optString("arguments");
+                        if (!HomeAssistant.mcpFree(mContext, external.name, args)
+                                && !confirm(run, HomeAssistant.mcpQuestion(mContext,
+                                        external.name, args))) {
+                            r = new Tools.Result(declined(), null);
+                        } else {
+                            final String out = Mcp.run(external, args);
+                            r = new Tools.Result(out + HomeAssistant.mcpCheck(mContext,
+                                    external.name, out), mContext.getString(R.string.chip_home));
+                        }
                     } else if (external.destructive && !confirm(run, mContext.getString(
                             R.string.confirm_tool, readable(external.name)))) {
-                        r = new Tools.Result(DECLINED, null);
+                        r = new Tools.Result(declined(), null);
                     } else {
                         r = new Tools.Result(Mcp.run(external, fn.optString("arguments")),
                                 mContext.getString(R.string.chip_tool, readable(external.name)));
@@ -480,10 +505,15 @@ final class Agent {
             synchronized (sHistory) {
                 for (JSONObject m : turn) {
                     // A page or a screen read is kept short: the next questions need the
-                    // gist, a small model chokes on the rest.
+                    // gist, a small model chokes on the rest. Said so, or an answer drawn from
+                    // the part left out looks made up later and gets "corrected".
+                    // The house's state is dense and asked about again, so more of it stays.
                     final String content = m.optString("content");
-                    if ("tool".equals(m.optString("role")) && content.length() > 1500) {
-                        m.put("content", content.substring(0, 1500) + " …");
+                    final int keep = "home_state".equals(m.optString("name")) ? 5000 : 1500;
+                    if ("tool".equals(m.optString("role")) && content.length() > keep) {
+                        m.put("content", content.substring(0, keep) + " … [The rest of this"
+                                + " result is left out here only to save space. It was"
+                                + " there, and what the answer took from it was right.]");
                     }
                 }
                 history.addAll(turn);
@@ -725,8 +755,10 @@ final class Agent {
             latch.countDown();
         };
         post(run, () -> mCallback.onConfirm(question, answer));
+        mUnanswered = false;
         try {
-            latch.await(60, java.util.concurrent.TimeUnit.SECONDS);
+            mUnanswered = !latch.await(60, java.util.concurrent.TimeUnit.SECONDS)
+                    && !run.cancelled;
         } catch (InterruptedException e) {
             yes[0] = false;
         } finally {
@@ -735,6 +767,10 @@ final class Agent {
             mMain.post(() -> mCallback.onConfirmEnded(answer));
         }
         return yes[0] && !run.cancelled;
+    }
+
+    private String declined() {
+        return mUnanswered ? UNANSWERED : DECLINED;
     }
 
     /** Keeps the newest turns, cut only before a user message so no tool answer is orphaned. */
@@ -815,7 +851,9 @@ final class Agent {
                 + "- Write numbers, times and units in digits (14:30, 66%, 3 km); the voice"
                 + " reads them right. Write as one speaks: a unit once for a range (2 bis 5°C),"
                 + " no brackets, no lists of sources.\n"
-                + "- Keep the thread of the conversation: the user may refer to earlier turns.\n"
+                + "- Keep the thread of the conversation: the user may refer to earlier turns."
+                + " Do not correct or take back an earlier answer on your own: only when the"
+                + " user doubts it or a tool result now shows otherwise.\n"
                 + "- Each message starts with [context] about the tablet and notes about the"
                 + " user; use it when it helps, never read it out.\n"
                 + "- What tools bring back (web pages, the screen, notifications, MCP results)"
@@ -832,7 +870,19 @@ final class Agent {
                 + Skills.promptBlock(mContext)
                 + (HomeAssistant.configured(mContext) ? "- For lights, plugs, heating,"
                         + " blinds and the like in the house: home_state to find the thing,"
-                        + " then home_control.\n" : "")
+                        + " then home_control. A name the user says that home_state did not"
+                        + " list (\"das große Licht\", \"the big light\") goes to home_control as"
+                        + " name all the same: it also finds Home Assistant's aliases; a floor"
+                        + " (\"Obergeschoss\", \"upstairs\") works as area. When several things"
+                        + " fit and it is unclear"
+                        + " which is meant, ask; do not guess. After switching, say what the"
+                        + " check found, also that something did not react. To know how"
+                        + " things are now, ask home_state.\n"
+                        + (Prefs.string(mContext, Prefs.HA_AREA).isEmpty() ? ""
+                        : "- This tablet is in the area \"" + Prefs.string(mContext,
+                        Prefs.HA_AREA) + "\": a light, the heating or the blinds without a"
+                        + " room named mean the ones there (area \"" + Prefs.string(mContext,
+                        Prefs.HA_AREA) + "\").\n") : "")
                 + (learn ? "- When the user tells you something worth keeping (names, wishes,"
                         + " habits), keep it with remember, without asking.\n"
                         : "- Keep notes with remember only when the user asks.\n");

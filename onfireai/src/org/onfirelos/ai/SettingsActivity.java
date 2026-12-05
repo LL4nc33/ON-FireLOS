@@ -67,6 +67,8 @@ public class SettingsActivity extends Activity {
     private TextView mHaUrl;
     private TextView mHaToken;
     private TextView mHaTest;
+    private TextView mHaArea;
+    private TextView mHaLists;
     private Page.Status mStatus;
     private android.widget.Button mSetup;
     /** Counts the checks, so an old answer does not overwrite a newer one. */
@@ -228,6 +230,7 @@ public class SettingsActivity extends Activity {
                     Prefs.put(this, Prefs.HA_URL, text);
                     refresh();
                     testHome();
+                    HomeWatch.apply(this);
                 }));
         mHaToken = mPage.row(getString(R.string.pref_ha_token), "", true, v -> ask(
                 R.string.pref_ha_token, getString(R.string.pref_ha_token_help),
@@ -236,8 +239,18 @@ public class SettingsActivity extends Activity {
                     Prefs.put(this, Prefs.HA_TOKEN, text);
                     refresh();
                     testHome();
+                    HomeWatch.apply(this);
                 }));
         mHaTest = mPage.row(getString(R.string.pref_ha_test), "", false, v -> testHome());
+        mHaArea = mPage.row(getString(R.string.pref_ha_area), "", true, v -> pickArea());
+        mPage.toggle(getString(R.string.pref_ha_doorbell),
+                getString(R.string.pref_ha_doorbell_summary),
+                Prefs.flag(this, Prefs.HA_DOORBELL, true),
+                (b, on) -> {
+                    Prefs.put(this, Prefs.HA_DOORBELL, on);
+                    HomeWatch.apply(this);
+                });
+        mHaLists = mPage.row(getString(R.string.pref_ha_lists), "", true, v -> pickLists());
 
         mPage.section(R.string.section_tools);
         mSearch = mPage.row(getString(R.string.pref_search), "", true, v -> editSearch());
@@ -287,8 +300,11 @@ public class SettingsActivity extends Activity {
             final TextView summary = mPage.row(server.url,
                     getString(server.on ? R.string.testing : R.string.mcp_off), server.on,
                     v -> editServer(index));
-            if (server.on) {
+            if (server.on && !HomeAssistant.isFullHomeMcp(server.url)) {
                 countTools(server, index + 1, summary);
+            } else if (HomeAssistant.isFullHomeMcp(server.url)) {
+                // Its full server may reach things never exposed to voice assistants.
+                Page.setSummary(summary, getString(R.string.mcp_home_full));
             }
         }
         mPage.row(getString(R.string.mcp_add), "", false, v -> editServer(-1));
@@ -448,6 +464,10 @@ public class SettingsActivity extends Activity {
         if (!HomeAssistant.configured(this)) {
             Page.setSummary(mHaTest, getString(R.string.ha_not_set));
         }
+        final String haArea = Prefs.string(this, Prefs.HA_AREA);
+        Page.setSummary(mHaArea, haArea.isEmpty() ? getString(R.string.ha_area_none) : haArea);
+        Page.setSummary(mHaLists, getString(R.string.ha_lists_summary,
+                listLink("einkauf"), listLink("todo")));
         final boolean eleven = Prefs.elevenLabs(this);
         Page.setSummary(mVoiceProvider, getString(eleven ? R.string.voice_elevenlabs
                 : R.string.voice_openai));
@@ -665,12 +685,118 @@ public class SettingsActivity extends Activity {
         new Thread(() -> {
             String text;
             try {
-                text = getString(R.string.ha_ok, HomeAssistant.count(this));
+                HomeIndex.stale();
+                final int things = HomeIndex.all(this).size();
+                final int areas = HomeIndex.areas(this).size();
+                text = getString(R.string.ha_ok_areas, things, areas)
+                        + (HomeIndex.viaMcp() ? getString(R.string.ha_ok_exposed) : "");
+                final int bells = HomeWatch.doorbells(this).size();
+                if (bells > 0) {
+                    text += getString(R.string.ha_ok_doorbells, bells);
+                }
             } catch (Exception e) {
                 text = LlmClient.describe(this, e);
             }
             final String shown = text;
             mMain.post(() -> Page.setSummary(mHaTest, shown));
+        }).start();
+    }
+
+    /** Where a list is kept, as the settings say it: the Home Assistant list or the tablet. */
+    private String listLink(String list) {
+        final String kept = Prefs.string(this, Prefs.HA_LIST + list);
+        if (!HomeAssistant.configured(this) || kept.isEmpty() || "-".equals(kept)) {
+            return getString(kept.isEmpty() && HomeAssistant.configured(this)
+                    ? R.string.ha_list_auto : R.string.ha_list_tablet);
+        }
+        return kept;
+    }
+
+    /** Which Home Assistant to-do list the shopping and the to-do list are. */
+    private void pickLists() {
+        if (!HomeAssistant.configured(this)) {
+            Page.setSummary(mHaTest, getString(R.string.ha_not_set));
+            return;
+        }
+        final String[] which = { "einkauf", "todo" };
+        final String[] names = { getString(R.string.list_shopping),
+                getString(R.string.list_todo) };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.pref_ha_lists)
+                .setItems(names, (d, i) -> pickList(which[i], names[i]))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void pickList(String list, String title) {
+        new Thread(() -> {
+            java.util.List<HomeTodo.TodoList> lists;
+            try {
+                HomeTodo.stale();
+                lists = HomeTodo.lists(this);
+            } catch (Exception e) {
+                final String error = LlmClient.describe(this, e);
+                mMain.post(() -> Page.setSummary(mHaLists, error));
+                return;
+            }
+            final String[] names = new String[lists.size() + 1];
+            names[0] = getString(R.string.ha_list_tablet);
+            final String kept = Prefs.string(this, Prefs.HA_LIST + list);
+            int checked = 0;
+            for (int i = 0; i < lists.size(); i++) {
+                names[i + 1] = lists.get(i).name;
+                if (lists.get(i).id.equals(kept)) {
+                    checked = i + 1;
+                }
+            }
+            final int current = checked;
+            mMain.post(() -> new AlertDialog.Builder(this)
+                    .setTitle(title)
+                    .setSingleChoiceItems(names, current, (d, which) -> {
+                        Prefs.put(this, Prefs.HA_LIST + list, which == 0 ? "-"
+                                : lists.get(which - 1).id);
+                        d.dismiss();
+                        refresh();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show());
+        }).start();
+    }
+
+    /** Where this tablet stands, from Home Assistant's areas: "Licht an" means there. */
+    private void pickArea() {
+        if (!HomeAssistant.configured(this)) {
+            Page.setSummary(mHaTest, getString(R.string.ha_not_set));
+            return;
+        }
+        new Thread(() -> {
+            java.util.List<String> areas;
+            try {
+                areas = HomeIndex.areas(this);
+            } catch (Exception e) {
+                final String error = LlmClient.describe(this, e);
+                mMain.post(() -> Page.setSummary(mHaTest, error));
+                return;
+            }
+            final String[] names = new String[areas.size() + 1];
+            names[0] = getString(R.string.ha_area_none);
+            int checked = 0;
+            for (int i = 0; i < areas.size(); i++) {
+                names[i + 1] = areas.get(i);
+                if (areas.get(i).equals(Prefs.string(this, Prefs.HA_AREA))) {
+                    checked = i + 1;
+                }
+            }
+            final int current = checked;
+            mMain.post(() -> new AlertDialog.Builder(this)
+                    .setTitle(R.string.pref_ha_area)
+                    .setSingleChoiceItems(names, current, (d, which) -> {
+                        Prefs.put(this, Prefs.HA_AREA, which == 0 ? "" : names[which]);
+                        d.dismiss();
+                        refresh();
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show());
         }).start();
     }
 

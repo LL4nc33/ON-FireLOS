@@ -52,7 +52,17 @@ final class Chime {
                 0.12), "ONFireAI-chime").start();
     }
 
+    /** The doorbell: ding-dong, slow fading, on the ringtone's volume. */
+    static void doorbell() {
+        new Thread(() -> render(new float[][] { { 659.3f, 0.55f }, { 523.3f, 1.1f } }, 0.5,
+                2.6, AudioAttributes.USAGE_NOTIFICATION_RINGTONE), "ONFireAI-chime").start();
+    }
+
     private static void render(float[][] notes, double loudness) {
+        render(notes, loudness, 9.0, AudioAttributes.USAGE_ASSISTANT);
+    }
+
+    private static void render(float[][] notes, double loudness, double decay, int usage) {
         int total = 0;
         for (float[] n : notes) {
             total += Math.round(n[1] * RATE);
@@ -64,7 +74,7 @@ final class Chime {
             for (int i = 0; i < length; i++) {
                 final double t = (double) i / RATE;
                 final double attack = Math.min(1.0, t / 0.006);
-                final double fade = Math.exp(-t * 9.0);
+                final double fade = Math.exp(-t * decay);
                 final double wave = Math.sin(2 * Math.PI * n[0] * t)
                         + 0.18 * Math.sin(4 * Math.PI * n[0] * t);
                 pcm[at + i] = (short) (wave * attack * fade * loudness * Short.MAX_VALUE);
@@ -75,7 +85,7 @@ final class Chime {
         try {
             track = new AudioTrack.Builder()
                     .setAudioAttributes(new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                            .setUsage(usage)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                             .build())
                     .setAudioFormat(new AudioFormat.Builder()

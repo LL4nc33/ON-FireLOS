@@ -17,6 +17,7 @@
 package org.onfirelos.ai;
 
 import android.content.Context;
+import android.graphics.Canvas;
 import android.util.AttributeSet;
 import android.widget.ScrollView;
 
@@ -40,5 +41,18 @@ public class MaxScrollView extends ScrollView {
             heightMeasureSpec = MeasureSpec.makeMeasureSpec(mMaxHeight, MeasureSpec.AT_MOST);
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
+    /**
+     * The sheet lets its children draw past their bounds (the mic's level ring needs that),
+     * so the scrolled messages are clipped here, or they show above the header and the glow.
+     */
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        canvas.save();
+        canvas.clipRect(getScrollX(), getScrollY(), getScrollX() + getWidth(),
+                getScrollY() + getHeight());
+        super.dispatchDraw(canvas);
+        canvas.restore();
     }
 }

@@ -175,10 +175,12 @@ final class Router {
 
     private static final Pattern ENGLISH = Pattern.compile("(?i)\\b(the|what|what's|how|who"
             + "|when|where|which|is|are|my|me|you|your|please|can|could|will|would|tell|show"
-            + "|thanks|thank|it|of|to|in|for|and|today|tomorrow)\\b");
+            + "|thanks|thank|it|of|to|in|for|and|today|tomorrow|on|off|turn|switch|set|lights?"
+            + "|start|stop|open|close|all)\\b");
     private static final Pattern GERMAN = Pattern.compile("(?iu)\\b(der|die|das|was|wie|wer"
             + "|wann|wo|welche\\w*|ist|sind|mein|meine|mir|mich|du|dir|bitte|kannst|danke"
-            + "|und|heute|morgen|es|ein|eine|nicht|mit|auf|für)\\b");
+            + "|und|heute|morgen|es|ein|eine|nicht|mit|auf|für|an|aus|mach|schalte?|licht\\w*"
+            + "|starte|stopp|alle)\\b");
 
     /** Whether the user spoke English (the answer then is English too). */
     static boolean english(String question) {

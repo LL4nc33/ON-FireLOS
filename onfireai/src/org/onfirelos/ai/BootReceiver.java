@@ -45,6 +45,7 @@ public class BootReceiver extends BroadcastReceiver {
             () -> Sounds.restore(context),
             () -> Proactive.schedule(context),
             () -> Ambient.becomeDefault(context),
+            () -> HomeWatch.apply(context),
         };
         for (Runnable step : steps) {
             try {

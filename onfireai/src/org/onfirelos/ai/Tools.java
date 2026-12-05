@@ -271,22 +271,42 @@ final class Tools {
                                             .put("delete"))),
                     "id", "action"));
             if (HomeAssistant.configured(context)) {
-                tools.put(tool("home_state", "Home Assistant: the state of things in the house"
-                                + " (lights, plugs, heating, windows, sensors) with their"
-                                + " entity ids. Filter by domain and words.",
+                tools.put(tool("home_state", "Home Assistant: the things in the house"
+                                + " (lights, plugs, heating, blinds, windows, locks, sensors)"
+                                + " by area, with entity ids and state. active=true for what"
+                                + " is still on, open or running (\"was ist noch an\", \"sind"
+                                + " alle Fenster zu\").",
                         props().put("domain", string("e.g. light, switch, climate, sensor,"
-                                        + " binary_sensor, cover, media_player; optional"))
-                                .put("search", string("Words of the name, e.g. wohnzimmer;"
-                                        + " optional"))));
-                tools.put(tool("home_control", "Home Assistant: call a service, e.g. light"
-                                + " turn_on with brightness_pct, climate set_temperature,"
-                                + " scene turn_on. Find the entity with home_state first.",
-                        props().put("domain", string("e.g. light, switch, climate, scene"))
+                                        + " binary_sensor, cover, lock, media_player, vacuum;"
+                                        + " optional"))
+                                .put("area", string("An area or floor, e.g. Küche,"
+                                        + " Obergeschoss; optional"))
+                                .put("search", string("Words of the name, e.g. stehlampe;"
+                                        + " optional"))
+                                .put("active", new JSONObject().put("type", "boolean")
+                                        .put("description", "Only what is on, open,"
+                                                + " unlocked or running; optional"))));
+                tools.put(tool("home_control", "Home Assistant: call a service on things,"
+                                + " by entity_id, or by name and/or area (all lights in an"
+                                + " area: domain light, area). E.g. light turn_on with data"
+                                + " brightness_pct, color_name or color_temp_kelvin; climate"
+                                + " set_temperature with data temperature; cover"
+                                + " set_cover_position with data position; scene turn_on;"
+                                + " media_player media_pause; vacuum start, return_to_base."
+                                + " delay_minutes does it later (\"in 10 Minuten aus\").",
+                        props().put("domain", string("e.g. light, switch, climate, cover,"
+                                        + " scene, media_player, vacuum"))
                                 .put("service", string("e.g. turn_on, turn_off, toggle,"
-                                        + " set_temperature"))
-                                .put("entity_id", string("The entity id"))
+                                        + " set_temperature, set_cover_position"))
+                                .put("entity_id", string("The entity id(s), comma separated;"
+                                        + " or name/area instead"))
+                                .put("name", string("A thing's name or alias, if no"
+                                        + " entity_id"))
+                                .put("area", string("An area or floor, if no entity_id"))
                                 .put("data", new JSONObject().put("type", "object")
-                                        .put("description", "More service data, optional")),
+                                        .put("description", "More service data, optional"))
+                                .put("delay_minutes", integer("Do it this many minutes from"
+                                        + " now; optional")),
                         "domain", "service"));
             }
             tools.put(tool("set_wakeup", "Wake the user at a time with a radio station"
@@ -337,7 +357,7 @@ final class Tools {
             tools.put(tool("list_routines", "The routines kept.", props()));
             tools.put(tool("delete_routine", "Delete a routine.",
                     props().put("name", string("Its name")), "name"));
-            tools.put(tool("add_to_list", "Put items on a list kept on the tablet: shopping"
+            tools.put(tool("add_to_list", "Put items on a list (on the tablet, or the to-do list in Home Assistant where there is one): shopping"
                             + " (the default), to do, or any list the user names.",
                     props().put("list", string("shopping, todo or another name"))
                             .put("items", new JSONObject().put("type", "array")

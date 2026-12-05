@@ -223,6 +223,22 @@
             android:name=".ProactiveReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".HomeLater"
+            android:exported="false" />
+
+        <!-- Home Assistant's doorbells: a live connection while one is there. -->
+        <service
+            android:name=".HomeWatch"
+            android:exported="false" />
+        <activity
+            android:name=".DoorbellActivity"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.Page" />
+
         <!-- Makes it the assistant on first start, when none is chosen; puts alarms back. -->
         <receiver android:name=".BootReceiver">
             <intent-filter>

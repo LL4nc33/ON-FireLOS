@@ -204,6 +204,11 @@ final class Mcp {
 
     /** Runs a tool and gives its text back for the model. */
     static String run(Tool tool, String arguments) {
+        return run(tool, arguments, 6000);
+    }
+
+    /** The same, cut after max characters (Home Assistant's whole house needs more). */
+    static String run(Tool tool, String arguments, int max) {
         try {
             final JSONObject args = arguments == null || arguments.trim().isEmpty()
                     ? new JSONObject() : new JSONObject(arguments);
@@ -221,8 +226,8 @@ final class Mcp {
                 }
             }
             String text = out.toString().trim();
-            if (text.length() > 6000) {
-                text = text.substring(0, 6000) + "…";
+            if (text.length() > max) {
+                text = text.substring(0, max) + "…";
             }
             return (result.optBoolean("isError") ? "error: " : "") + text;
         } catch (IOException | JSONException e) {

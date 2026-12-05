@@ -58,8 +58,9 @@ calendar, no alarms, no operating the screen, no opening apps, no MCP servers.
 Asked for those, it says to unlock first; the settings button asks to unlock, too.
 
 - Lists: "put milk on the list" works, but the list itself does not show.
-- Smart home: only lights, media players, heating and fans are switched, and only
-  sensors besides those are read; doors, locks, switches and who is home stay out.
+- Smart home: only lights, media players, heating, fans, blinds and the vacuum are
+  switched, and only sensors besides those are read; doors, locks, switches and who
+  is home stay out.
 - A reminder's notification shows only that there is one.
 - When the tablet locks while the sheet is open, the sheet clears as it comes up
   again over the lock screen, and an answer still being given stops.
@@ -168,13 +169,18 @@ gist:
 - videos: up to 6 YouTube suggestions side by side with picture, length,
   title, channel and views; a tap opens one in the YouTube web app, "das
   zweite" by voice too
+- Home Assistant: up to 3 things as their own card (a light with a switch and its
+  brightness, the heating with - and +, blinds with their position), more as a
+  list by room with a switch each; "did not react" when a thing stayed as it was.
+  Locks, doors, gates and alarms get no switch: those only go by voice, with the
+  question first
 
 ## What it can do (tools)
 
 | Tool | Does |
 |---|---|
 | timer, alarm | the clock app, without opening it; timers listed with the time left, paused, resumed, a minute more, stopped, deleted; alarms listed, on, off, deleted (through a small interface ON-FireLOS gives the clock app, open only to apps signed like the system) |
-| lists | shopping (the default), to do, or any list one names: several items at once, ticked off, cleared |
+| lists | shopping (the default), to do, or any list one names: several items at once, ticked off, cleared; kept in Home Assistant's to-do lists where there are some (see [Home Assistant](#home-assistant)) |
 | routines | "when I say good morning, tell me the weather and my reminders": kept by voice; the phrase then runs it, an instruction the model carries out with all its tools, not a fixed list of steps; optionally on its own at a time of day on chosen weekdays. Before one is kept, it says what it will do and asks ("Routine „Guten Morgen“ anlegen: ...?"). Run at its time, with no one perhaps there, it does not operate the screen, open web pages, use MCP servers or make routines |
 | reminders | "remind me at six to ...": a notification and said aloud at the time, after a soft chime; listed and deleted by voice; they outlast a restart |
 | calendar | what is coming up (from every calendar on the tablet), new appointments; without an account they go into a calendar "Tablet" on the device, which the calendar app shows too; the next appointment within 12 hours goes with each question |
@@ -202,7 +208,7 @@ gist:
 | memory | keep, find and delete notes; search earlier conversations |
 | notifications | read and sum up what is new (when turned on; Android asks once for notification access) |
 | screen | operate apps (when turned on, see below) |
-| smart home | Home Assistant straight through its API (address and a long-lived token in the settings): what lights, heating, windows, sensors are like, and switching them. Lights, media players, heating and fans switch straight away; everything else (switches, scripts, scenes, doors, locks, alarm systems - a garage opener is often just a switch) asks first with the thing's own name ("Garagentor einschalten?", "Haustür aufsperren?") and does nothing at the lock screen |
+| smart home | Home Assistant: what is on, open or running by room, switching, dimming, colours, heating, blinds, the vacuum, also later ("in 10 Minuten aus"); see [Home Assistant](#home-assistant) |
 | MCP | the tools of your MCP servers |
 
 ## Skills
@@ -341,12 +347,106 @@ noise at 15, speech not to be seen (measured on my device). ON-FireAI records fr
 the raw input (`UNPROCESSED`), which hears speech at 1000-2000, for both the
 wake word and Whisper.
 
+## Home Assistant
+
+Settings > System > ON-FireAI > Smart home: the address of your Home Assistant
+(e.g. `http://homeassistant.local:8123`) and a long-lived access token (in Home
+Assistant: your profile, Security, Long-lived access tokens). "Connection" then
+says how many things in how many areas it found. "This tablet is in" picks the
+room it stands in: "Licht an" or "lights on" then means the lights there.
+
+What it does, in German and English alike:
+
+- What is on: "Was ist noch an?", "Sind alle Fenster zu?", "Which lights are on in
+  the living room?" get a short answer by room.
+- Finding things: by name, by room or floor ("Licht im Obergeschoss aus"), and by
+  the aliases set up in Home Assistant; "Kueche" finds "Küche". When several things
+  fit ("die Lampe im Wohnzimmer"), it asks which one instead of guessing.
+- Switching: on and off, brightness, colour and colour temperature, heating
+  temperature, blinds to a position, scenes, media in a room, the vacuum.
+- Later: "Schalte die Stehlampe in 10 Minuten aus" (kept until then; a restart of
+  the tablet in between drops it).
+- Checking: Home Assistant says done once it has passed a call on, not once the
+  lamp is on. ON-FireAI looks again 1.5s later and says so when a thing did not
+  react (offline, no power).
+
+What asks first: lights, heating, fans, media, the vacuum and blinds switch at
+once. Switches, scripts, scenes, doors, locks, garage doors, gates and alarm
+systems ask first with the thing's own name ("Haustür aufsperren?", "Unlock Front
+door?"); a garage opener is often just a switch. At the lock screen only the
+first kind works at all.
+
+Which Home Assistant:
+
+- Any version with the REST API works for states and switching.
+- Rooms and floors come from a template, which Home Assistant only renders for an
+  administrator's token; floors need 2024.1 or later.
+- Where Home Assistant's own MCP server answers over Streamable HTTP (added in
+  2025; the first versions from 2025.2 only spoke SSE), ON-FireAI also asks it for
+  the voice assistant (`/api/mcp/assist`, same token). With it, ON-FireAI knows the
+  aliases and keeps to the things exposed to voice assistants (Settings > Voice
+  assistants > Expose in Home Assistant), as other assistants do; rooms then come
+  from there too, also without an admin token. "Connection" says "only those
+  exposed to voice assistants" when this works. Nothing needs to be set up for it
+  in ON-FireAI.
+
+Home Assistant's full MCP server (`/api/mcp`) is not needed and is better not
+entered under MCP servers: for an admin's token it can reach things never exposed
+to voice assistants, and the settings warn about it. Entered anyway (or
+`/api/mcp/assist` by hand), its tools follow the rules above instead of the MCP
+marks: Home Assistant marks all of its tools as destructive, which would ask
+before every light.
+
+Doorbell: when a doorbell rings, a window comes up at once, also over the lock
+screen and from the screen saver: "Es klingelt" / "Someone is at the door", the
+bell's name, and the picture of the camera in the same room (or one sharing a word
+of the bell's name, "Haustür"), renewed every 2s. A ding-dong sounds, not from 22
+to 7 and not with "do not disturb". It closes by itself after a minute. Nothing in
+it opens a door: locks only go by voice, with the question first, and never at the
+lock screen.
+
+- Doorbells are event entities of the doorbell class (Home Assistant 2023.8 on:
+  Ring, Reolink, UniFi Protect, Doorbird and others), and binary sensors named
+  like one ("Klingel", "doorbell", "ding").
+- For it ON-FireAI keeps a live connection to Home Assistant (its WebSocket API,
+  as Home Assistant's own app does), only while a doorbell is there, and is told
+  only about the doorbells. It shows as "Waiting for the doorbell", a silent
+  notification at the bottom of the list. Settings > Smart home > Doorbell turns
+  it off; "Connection" says how many doorbells it found.
+
+Lists: with Home Assistant set up, the shopping and the to-do list are its to-do
+lists where it has fitting ones (`todo.shopping_list`, or a name like "Einkauf",
+"Shopping", "To-do", "Aufgaben"); any other list by its name in Home Assistant
+("Was steht auf der Baumarktliste?"). A list kept there lives only there: what is
+said goes there, what someone adds in Home Assistant's app is read from there,
+ticked off means "completed" there, and clearing removes the completed items.
+Without an answer from Home Assistant, ON-FireAI says so and keeps nothing aside,
+so there are never two lists. When a list is linked, what was open on the
+tablet's own list goes over once. Settings > Smart home > Lists shows or changes
+which list is which, or keeps one on the tablet. Reading the items needs Home
+Assistant 2024.8 or later.
+
+Testing without a house: `onfireai/test/ha-stand-in.py` plays a small home (rooms
+on 2 floors, aliases, a light named like its room, a lock, a garage door, an open
+window, a light that does not react, one not exposed, a doorbell with a camera
+beside it, 2 to-do lists), in German or with `--en` in English. It answers the
+REST API, the template, the MCP server and the live connection, only on
+127.0.0.1; `adb reverse tcp:8768 tcp:8768` and the address
+`http://127.0.0.1:8768` with the token `test` connect the tablet to it, and
+`curl -X POST -H 'Authorization: Bearer test' http://127.0.0.1:8768/test/ring`
+rings. Besides this stand-in, ON-FireAI was tested against a real Home Assistant
+2026.12 with its demo devices (English names, many more things than the stand-in):
+the doorbell with the screen off, switching, dimming, blinds, the lock asked
+about, and its to-do list, in German and English. Reports from real houses are
+welcome.
+
 ## MCP servers
 
 Settings > System > ON-FireAI > MCP servers: the address of an MCP server
 (Streamable HTTP) and an optional key. Its tools are lent to the model next to the
 built-in ones. As the MCP spec has it, a tool asks before it runs unless the server
-marks it read-only or not destructive. A server that does not answer is left alone
+marks it read-only or not destructive (Home Assistant's own: see
+[Home Assistant](#home-assistant)). A server that does not answer is left alone
 for 2 minutes, so it does not slow every question.
 
 ## Its own voice
