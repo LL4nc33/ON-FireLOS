@@ -19,7 +19,8 @@ later.
 - **No Amazon:** no apps, no lock screen ads
 - **System updates** built in with what's new and a version history, tested on my device
 - **Fast:** boots in 25s, 1GB compressed RAM
-- Game controllers, edge swipes, double tap to wake, battery protection, an optional [assistant](docs/ONFIREAI.md)
+- **Assistant (optional):** [ON-FireAI](docs/ONFIREAI.md) with wake word, Home Assistant control and a doorbell window
+- Game controllers, edge swipes, double tap to wake, battery protection
 
 <details>
 <summary>What was tuned under the hood</summary>
@@ -77,7 +78,8 @@ later.
 
 1. Download the ROM from [Releases](../../releases).
 2. TWRP: *Wipe → Advanced Wipe → Data* (erases everything). TWRP leaves an
-   ext4 there, so empty the start of the partition for Android to set up f2fs:
+   ext4 there; from 1.27 on the ROM starts with it. For f2fs, which the ROM
+   sets up on an empty partition, empty its start after the wipe:
    `adb shell "umount /sdcard /data; dd if=/dev/zero of=/dev/block/platform/mtk-msdc.0/by-name/userdata bs=4096 count=256"`
 3. `adb push ON-FireLOS-<version>-suez.zip /tmp/`, then *Install* it.
 4. Reboot. The first start takes 5–10min.
