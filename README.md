@@ -114,6 +114,10 @@ that memory stays free for your apps.
   the PowerVR driver, not fixable in the ROM.
 - Untested: USB OTG.
 
+## Discussion
+
+Questions, feedback and bug reports: [XDA thread](https://xdaforums.com/t/rom-9-unofficial-on-firelos-lineageos-16-0-for-amazon-fire-hd-10-7th-gen-2017-suez.4811719/) or a GitHub issue.
+
 ## Build it yourself
 
 Ubuntu 22.04, as root, source tree at `/root/los16`. Create your own signing
