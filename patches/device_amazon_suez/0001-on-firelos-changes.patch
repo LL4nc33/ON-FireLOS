@@ -1,5 +1,5 @@
 diff --git a/BoardConfig.mk b/BoardConfig.mk
-index 0134616..0a32d3f 100644
+index 0134616..7e1ad66 100644
 --- a/BoardConfig.mk
 +++ b/BoardConfig.mk
 @@ -1,4 +1,26 @@
@@ -89,7 +89,20 @@ index 0134616..0a32d3f 100644
  BOARD_KERNEL_IMAGE_NAME := Image.gz-dtb
  TARGET_KERNEL_SOURCE := $(KERNEL)
  TARGET_KERNEL_CROSS_COMPILE_PREFIX := $(shell pwd)/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/bin/aarch64-linux-android-
-@@ -102,7 +159,29 @@ USE_OPENGL_RENDERER := true
+@@ -62,6 +119,12 @@ BOARD_HAS_MTK_HARDWARE := true
+ BOARD_USES_MTK_HARDWARE := true
+ MTK_HARDWARE := true
+ BOARD_USES_LEGACY_MTK_AV_BLOB := true
++
++# Re-read the output crop after the decoder is reconfigured to a new
++# resolution. Without it MTK decoders keep the old crop on adaptive
++# resolution switches and the picture is zoomed in.
++TARGET_OMX_LEGACY_RESCALING := true
++
+ BOARD_USES_MTK_AUDIO := true
+ 
+ # Suppress MTK audio blob error message flag
+@@ -102,7 +165,29 @@ USE_OPENGL_RENDERER := true
  # Use SurfaceFlinger HWC 2On1 Adaptor
  TARGET_USES_HWC2 := true
  TARGET_USES_HWC2ON1ADAPTER := true
@@ -120,7 +133,7 @@ index 0134616..0a32d3f 100644
  TARGET_RUNNING_WITHOUT_SYNC_FRAMEWORK := true
  
  # System's VSYNC phase offsets in nanoseconds
-@@ -166,5 +245,19 @@ BOARD_PLAT_PRIVATE_SEPOLICY_DIR += \
+@@ -166,5 +251,19 @@ BOARD_PLAT_PRIVATE_SEPOLICY_DIR += \
  # Disable API check
  WITHOUT_CHECK_API := true
  
