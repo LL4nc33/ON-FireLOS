@@ -1,0 +1,24 @@
+diff --git a/drivers/misc/mediatek/connectivity/wlan/gen3/mgmt/rsn.c b/drivers/misc/mediatek/connectivity/wlan/gen3/mgmt/rsn.c
+index 67fad56d..fa346449 100644
+--- a/drivers/misc/mediatek/connectivity/wlan/gen3/mgmt/rsn.c
++++ b/drivers/misc/mediatek/connectivity/wlan/gen3/mgmt/rsn.c
+@@ -1163,8 +1163,17 @@ BOOLEAN rsnPerformPolicySelection(IN P_ADAPTER_T prAdapter, IN P_BSS_DESC_T prBs
+ 		}
+ 	} else {
+ 		if (prBssRsnInfo->fgRsnCapPresent && prBssRsnInfo->u2RsnCap) {
+-			if (/* (prBssRsnInfo->u2RsnCap & ELEM_WPA_CAP_MFPR) || */
+-				   (prBssRsnInfo->u2RsnCap & ELEM_WPA_CAP_MFPC)) {
++			/*
++			 * ON-FireLOS: wpa_supplicant did not ask for management frame
++			 * protection, so only turn it on when the access point requires
++			 * it (MFPR). Turning it on as soon as the AP merely offers it
++			 * (MFPC, every WPA2/WPA3 mixed network) breaks block ack: every
++			 * session the AP sets up is torn down within a second, so no
++			 * A-MPDU and about a quarter of the throughput. The MT6630
++			 * firmware sends at least its SA Query answer unprotected, so it
++			 * seems not to protect robust action frames such as ADDBA.
++			 */
++			if ((prBssRsnInfo->u2RsnCap & ELEM_WPA_CAP_MFPR)) {
+ 				prAdapter->rWifiVar.rAisSpecificBssInfo.fgMgmtProtection = TRUE;
+ 				prAdapter->prGlueInfo->rWpaInfo.u4Mfp = RSN_AUTH_MFP_OPTIONAL;
+ 			}
