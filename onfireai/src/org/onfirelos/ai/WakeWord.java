@@ -171,6 +171,7 @@ public class WakeWord extends Service {
     public void onCreate() {
         super.onCreate();
         sInstance = this;
+        Proactive.ensure(this);
         // One card in the shade with the doorbell's, see Ongoing.
         startForeground(Ongoing.ID, Ongoing.build(this));
         Ongoing.refresh(this);
@@ -497,8 +498,11 @@ public class WakeWord extends Service {
     private static final int GATE_PREROLL_CHUNKS = 5;   // 0.5 s
     private static final int GATE_FLOOR_CHUNKS = 100;   // 10 s
     private static final int GATE_START_CHUNKS = 3;
-    /** Open over this whatever the floor: speech at a normal level reaches 43-46 dB on
-     *  this microphone from across a room, a quiet room 30-38. */
+    /** Open over this while there is no floor yet (the first second): speech at a normal
+     *  level reaches 43-46 dB on this microphone from across a room, a quiet room 30-38.
+     *  Once there is a floor only the floor counts: a room that is louder than this all
+     *  the time (53-54 dB measured, nothing playing) kept the gate open for good and the
+     *  spotter busy at 41% of a big core. */
     private static final float GATE_ALWAYS_DB = 42f;
 
     private void listen(KeywordSpotter spotter, OnlineStream stream, OnlineStream late) {
@@ -576,6 +580,9 @@ public class WakeWord extends Service {
                     }
                     record.startRecording();
                     startChunks = GATE_START_CHUNKS;
+                    // The room may have changed while the microphone was off: learn its
+                    // noise floor anew instead of gating against the old one.
+                    floorCount = 0;
                     spotter.reset(stream);
                     spotter.reset(late);
                     java.util.Arrays.fill(delayed, 0f);
@@ -619,7 +626,7 @@ public class WakeWord extends Service {
                 } else {
                     floorLevels[floorCount++ % GATE_FLOOR_CHUNKS] = level;
                 }
-                if (!louder && floorCount >= 10) {
+                if (floorCount >= 10) {
                     final int k = Math.min(floorCount, GATE_FLOOR_CHUNKS);
                     System.arraycopy(floorLevels, 0, sorted, 0, k);
                     java.util.Arrays.sort(sorted, 0, k);

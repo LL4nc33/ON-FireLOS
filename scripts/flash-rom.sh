@@ -8,7 +8,7 @@
 # /system/addon.d/ and restores them.
 #
 # With --wipe-data, /data is wiped. That was necessary on the first flash in
-# October, because Fire OS's packages.xml sent system_server into a crash loop
+# October 2026, because Fire OS's packages.xml sent system_server into a crash loop
 # (PackageSignatures.readXml, null pointer). Between two LineageOS 16 builds it
 # is normally not needed - but if the device does not boot all the way after
 # the flash, it is the first thing to try.
@@ -66,9 +66,13 @@ if broken:
     print(f"  [FAIL] damaged entry: {broken}"); sys.exit(1)
 names = z.namelist()
 print(f"         {len(names)} entries, table of contents OK")
+missing = 0
 for required in ("META-INF/com/google/android/update-binary",
                  "META-INF/com/google/android/updater-script"):
     print(f"         {'present' if required in names else 'MISSING'}: {required}")
+    missing += required not in names
+if missing:
+    print("  [FAIL] not an installable ROM zip"); sys.exit(1)
 # Read the build properties from the image, if available
 for n in names:
     if n.endswith("build.prop") or n == "system/build.prop":

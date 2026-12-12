@@ -9,13 +9,16 @@ Every script explains itself in its first lines. This is the map.
 | `setup-buildenv.sh` | Packages, ccache, git-lfs on the build host |
 | `sync-sources.sh` | Shallow LineageOS 16 sync |
 | `apply-patches.sh` | This project's patches onto the tree |
-| `apply-device-patches.sh` | The device tree's own patches, idempotent |
+| `apply-device-patches.sh` | The device tree's own patches, idempotent (two broad microG signature-spoofing patches are deliberately left out) |
 | `extract-blobs.sh` | Vendor blobs from your own device |
 | `build-skia-stub.sh` | The 2 libskia stubs the camera blobs need |
 | `fetch-androidx-webkit.sh`, `fetch-exoplayer.sh`, `fetch-store-apps.sh`, `fetch-onfireai-kws.sh` | Third-party parts, each checked against a pinned SHA-256 |
 | `strip-type-annotations.py` | Strips the Java 8 attributes from ExoPlayer and Guava that Gallery2's jarjar fails on |
 | `onfireai-into-tree.sh` | Puts `onfireai/` into the tree as packages/apps/ONFireAI |
 | `make-ota-json.sh` | The updater's JSON for a finished ZIP |
+| `make-apps-json.sh` | The list for the updater's *Apps* section (`apps.json`) |
+| `fetch-public-suffix-list.sh` | Refreshes the Public Suffix List bundled for Jelly's passkeys |
+| `jelly-passkey-tests.sh` | Host tests of Jelly's passkey classes (plain Java) |
 
 **Install and check the device**
 
@@ -32,7 +35,7 @@ Every script explains itself in its first lines. This is the map.
 | Script | Does |
 |---|---|
 | `measure-performance.sh`, `compare-measurements.py` | Snapshot of the device state; diff of 2 snapshots |
-| `measure-overclock.sh` | Which clock holds after 3 minutes of load |
+| `measure-overclock.sh` | Which clock holds after 3 minutes of load (only for kernels built with `ONFIRELOS_CPU_OVERCLOCK`, which releases are not) |
 | `memory-stress.sh` | Repeatable app round, counts what the system killed |
 
 **Porting analysis** (how the camera stack was brought over; see [CAMERA.md](../docs/CAMERA.md))
@@ -42,5 +45,5 @@ Every script explains itself in its first lines. This is the map.
 | `sdat2img.py` | system.img from a stock OTA |
 | `analyze-deps.py` | DT_NEEDED closure of the camera blobs |
 | `find-dlopen.py` | Libraries the blobs load at runtime |
-| `symbol-diff.py` | Symbols the Android 5.1 blobs miss on Android 9: the shim list |
+| `symbol-diff.py` | Symbols the Android 5.1 blobs import that Android 9 no longer exports: the shim list |
 | `rom-gap-check.py` | What an unpacked ROM still lacks for the camera stack |

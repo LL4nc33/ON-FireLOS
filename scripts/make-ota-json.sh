@@ -27,7 +27,8 @@ NOTES=${3:-}
 NAME=$(basename "$ZIP")
 
 # The build time the updater compares with ro.build.date.utc.
-TIMESTAMP=$(unzip -p "$ZIP" META-INF/com/android/metadata | sed -n 's/^post-timestamp=//p')
+# (|| true: without the metadata the check below reports it, set -e would stop silently.)
+TIMESTAMP=$(unzip -p "$ZIP" META-INF/com/android/metadata 2>/dev/null | sed -n 's/^post-timestamp=//p' || true)
 SIZE=$(stat -c %s "$ZIP")
 ID=$(sha256sum "$ZIP" | cut -d' ' -f1)
 # ON-FireLOS-16.0-20261104-UNOFFICIAL-suez.zip
@@ -42,7 +43,8 @@ fi
 # The release's name and notes as JSON strings ("" without notes).
 EXTRA=""
 if [ -n "$NOTES" ]; then
-    PY=$(command -v python3 || command -v python)
+    PY=$(command -v python3 || command -v python || true)
+    [ -n "$PY" ] || { echo "python3 is needed for the release notes" >&2; exit 1; }
     EXTRA=$("$PY" - "$NOTES" "${TAG#v}" <<'PYEOF'
 import json, sys
 notes = open(sys.argv[1], encoding='utf-8').read().splitlines()

@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Measures what the overclock really gains under sustained load.
 #
+# Kept for kernels built with ONFIRELOS_CPU_OVERCLOCK. The released ROM no
+# longer is: at "1989 MHz" the big cluster's PLL reads back 1001 MHz
+# (/proc/cpufreq/MT_CPU_DVFS_BIG/cpufreq_freq, 2026-12-09). The reported
+# clock below is therefore not the real one; check that file as well.
+#
 # The deciding question is not which clock is in the table, but which one is
 # still applied after three minutes of load. A clock the device leaves again
 # after 90 seconds is no gain.
@@ -19,6 +24,10 @@ export MSYS_NO_PATHCONV=1
 
 ADB="${ADB:-./tools/platform-tools/adb.exe}"
 DURATION="${1:-180}"
+case "$DURATION" in
+    ""|*[!0-9]*) echo "duration in seconds, at least 10" >&2; exit 2 ;;
+esac
+[ "$DURATION" -ge 10 ] || { echo "duration in seconds, at least 10" >&2; exit 2; }
 OUT="findings/measurements"
 mkdir -p "$OUT"
 FILE="$OUT/overclock-$(date +%Y%m%d-%H%M%S).txt"
@@ -117,7 +126,8 @@ run_pass() {
         [ "$FB" -gt "$MAXF" ] && MAXF=$FB
         [ "$FB" -lt "$MINF" ] && MINF=$FB
         [ "$T" -gt "$MAXT" ] && MAXT=$T
-        HISTORY="$HISTORY$(printf '  %4ds  big %7s  little %7s  %3s C\n' "$((i*10))" "$FB" "${FL:-?}" "$((T/1000))")"
+        # $(...) drops a trailing newline, so it is added outside.
+        HISTORY="$HISTORY$(printf '  %4ds  big %7s  little %7s  %3s C' "$((i*10))" "$FB" "${FL:-?}" "$((T/1000))")"$'\n'
         sleep 10
     done
 
@@ -149,6 +159,15 @@ printf '# Load duration per pass: %s s\n' "$DURATION"
 } > "$FILE"
 
 r 'svc power stayon usb' >/dev/null 2>&1
+# Whatever ends the run (Ctrl-C, a failed step): load off, stock limits back.
+restore() {
+    trap - EXIT INT TERM
+    load_off
+    r "echo 1404000 > $P_LITTLE; echo 1807000 > $P_BIG" >/dev/null 2>&1
+    r 'svc power stayon false' >/dev/null 2>&1
+}
+trap restore EXIT
+trap 'exit 130' INT TERM
 # Interleaved order.
 #
 # Three passes in a row were not comparable: despite a cool-down phase each

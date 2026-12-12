@@ -12,18 +12,18 @@ tree by `scripts/onfireai-into-tree.sh`.
 ## The first start
 
 Opened without a server, ON-FireAI goes straight into a short guided setup
-(once; later through *Einrichten* in the sheet or the settings):
+(once; later through *Set up* in the sheet or the settings):
 
 1. a welcome: what it is, and that the thinking happens on your own server
 2. the language model: it looks for OpenAI-compatible servers on the usual
    ports of the home network (11434 Ollama, 1234 LM Studio, 8080 llama.cpp,
    8000, 5001) and lists them with their model; tap one, or type an address
-   and, if needed, a key. *Verbinden* checks the server at once and goes on
-   only when it answers. The search takes about 25s on my device.
+   and, if needed, a key. *Connect* checks the server at once and goes on
+   only when it answers. The search takes about 25s on the test device.
 3. listening: the Whisper server (optional; without it you write) and the
    wake word, when the build has it
 
-*Fertig* opens the sheet for a first question.
+*Done* opens the sheet for a first question.
 
 ## Starting it
 
@@ -42,7 +42,8 @@ Opened without a server, ON-FireAI goes straight into a short guided setup
 ## On the charger
 
 ON-FireAI's view is the screen saver (set once; changeable in Settings > Display >
-Screen saver): the time large, the date, the weather, the next appointment (not at
+Screen saver, or with the *Standby* tile in quick settings, which switches to the
+clock's; see [Status](STATUS.md)): the time large, the date, the weather, the next appointment (not at
 the lock screen), running timers counting down and what is playing. It drifts a
 little every minute so nothing burns in, and dims from 22:00 to 6:00. "Hey Fire"
 works on top of it; a tap ends it.
@@ -83,13 +84,13 @@ Asked for those, it says to unlock first; the settings button asks to unlock, to
   do not get a "what do you mean?". While music, a video or the radio plays there
   is no follow-up at all; then the wake word.
 - An answer cut short (the wake word, a new question) is kept in the
-  conversation with where it stopped: "das zweite" then means what was heard.
+  conversation with where it stopped: "the second one" then means what was heard.
 - Short commands (pause, next, louder) answer with a short sound instead of
-  "Okay" while the listening sounds are on; "Was kannst du?" has a fixed,
+  "Okay" while the listening sounds are on; "What can you do?" has a fixed,
   short answer in the language asked in; an offer tacked onto an answer
-  ("Möchtest du etwas davon ausprobieren?") is not said.
-- Place and day carry over within the conversation: "und in Berlin?", "und
-  morgen?", "brauche ich einen Schirm?" after a weather answer.
+  ("Would you like to try any of these?") is not said.
+- Place and day carry over within the conversation: "and in Berlin?", "and
+  tomorrow?", "do I need an umbrella?" after a weather answer.
 - After an answer the microphone stays open a few seconds for a follow-up, and the
   conversation keeps its thread for 30 minutes ("and the day after?").
 - Short commands go without the model, in well under a second: pause, go on,
@@ -102,15 +103,15 @@ Asked for those, it says to unlock first; the settings button asks to unlock, to
   conversation ends; a follow-up question right after keeps it down. Android
   does this for every player that holds the audio focus; ON-FireAI's own radio
   and sounds turn themselves down.
-- A video or station ON-FireAI starts waits until its short answer ("Okay, hier
-  ist ...") is said, so the two never play over each other (12s at the most).
+- A video or station ON-FireAI starts waits until its short answer ("Okay, here
+  is ...") is said, so the two never play over each other (12s at the most).
 - Facts that change (results, prices, opening hours, people, numbers) are looked
   up first, every calculation goes through the calculator tool; only what never
   changes (explanations, meanings) comes from the model itself.
 - Before anything that loses something or cuts it off, it asks: an alarm off or
   deleted, a list emptied, a wake-up, routine or reminder deleted, a note
-  forgotten, a skill kept, Wi-Fi off. Only a plain yes counts ("ja", "ja bitte",
-  "mach das"); "bitte lösch alles" is no answer to a question.
+  forgotten, a skill kept, Wi-Fi off. Only a plain yes counts ("yes", "yes please",
+  "do it"); "please delete everything" is no answer to a question.
 
 ## German and English
 
@@ -160,15 +161,15 @@ ON-FireAI is meant to work with a small model on a server of one's own too
 Some answers come with a card above the words, and the words then keep to the
 gist:
 
-- weather: now large with its symbol, the next five days with their highs, lows
+- weather: now large with its symbol, the next 5 days with their highs, lows
   and rain chances
 - timers: counting down while the sheet is open
 - alarms: their times, days and whether they are on
 - reminders and appointments: a neat list
 - what is playing: cover, title and buttons, from the player itself
 - videos: up to 6 YouTube suggestions side by side with picture, length,
-  title, channel and views; a tap opens one in the YouTube web app, "das
-  zweite" by voice too
+  title, channel and views; a tap opens one in the YouTube web app, "the
+  second one" by voice too
 - Home Assistant: up to 3 things as their own card (a light with a switch and its
   brightness, the heating with - and +, blinds with their position), more as a
   list by room with a switch each; "did not react" when a thing stayed as it was.
@@ -181,39 +182,39 @@ gist:
 |---|---|
 | timer, alarm | the clock app, without opening it; timers listed with the time left, paused, resumed, a minute more, stopped, deleted; alarms listed, on, off, deleted (through a small interface ON-FireLOS gives the clock app, open only to apps signed like the system) |
 | lists | shopping (the default), to do, or any list one names: several items at once, written in the tablet's language whatever language one speaks ("cheese" becomes "Käse" on a German tablet), ticked off, cleared; kept in Home Assistant's to-do lists where there are some (see [Home Assistant](#home-assistant)) |
-| routines | "when I say good morning, tell me the weather and my reminders": kept by voice; the phrase then runs it, an instruction the model carries out with all its tools, not a fixed list of steps; optionally on its own at a time of day on chosen weekdays. Before one is kept, it says what it will do and asks ("Routine „Guten Morgen“ anlegen: ...?"). Run at its time, with no one perhaps there, it does not operate the screen, open web pages, use MCP servers or make routines |
+| routines | "when I say good morning, tell me the weather and my reminders": kept by voice; the phrase then runs it, an instruction the model carries out with all its tools, not a fixed list of steps; optionally on its own at a time of day on chosen weekdays. Before one is kept, it says what it will do and asks ("Create the routine 'good morning': ...?"). Run at its time, with no one perhaps there, it does not operate the screen, open web pages, use MCP servers or make routines |
 | reminders | "remind me at six to ...": a notification and said aloud at the time, after a soft chime; listed and deleted by voice; they outlast a restart |
 | calendar | what is coming up (from every calendar on the tablet), new appointments; without an account they go into a calendar "Tablet" on the device, which the calendar app shows too; the next appointment within 12 hours goes with each question |
-| media, now playing | play, pause, next, previous in any player (the radio and a video in the browser too); forward or back by seconds ("spul 30 Sekunden vor"), from the beginning; what plays with where it is ("at 1:23 of 3:45") |
+| media, now playing | play, pause, next, previous in any player (the radio and a video in the browser too); forward or back by seconds ("skip ahead 30 seconds"), from the beginning; what plays with where it is ("at 1:23 of 3:45") |
 | play music | by search in Spotify (or another player that can) |
 | radio | internet radio by the station's name ("play FM4"), found in the free radio-browser.info directory and played by ON-FireAI with a notification and a media session |
-| timers by name | several at once, each named after what it is for ("Nudeln"); "wie lange noch für die Nudeln", "stopp den Nudel-Timer" find it by its name; without a name nothing acts on all timers unless all are meant |
-| wake up with radio | "weck mich um 7 mit Ö3", once or on weekdays: rings as an alarm clock (on time while asleep), the station fades in at the alarm volume over a minute; without network or station the alarm sound after 20s. A large window over the lock screen: snooze (9 minutes) or off, by voice too |
+| timers by name | several at once, each named after what it is for ("pasta"); "how long is left for the pasta", "stop the pasta timer" find it by its name; without a name nothing acts on all timers unless all are meant |
+| wake up with radio | "wake me at 7 with BBC Radio 2", once or on weekdays: rings as an alarm clock (on time while asleep), the station fades in at the alarm volume over a minute; without network or station the alarm sound after 20s. A large window over the lock screen: snooze (9 minutes) or off, by voice too |
 | sleep sounds | rain, sea, rushing, deep hum, made on the tablet (no download), fading in and out, optionally for a number of minutes |
-| sleep timer | "mach in 30 Minuten aus": whatever plays (music, radio, sounds) fades out over 8s and stops; the volume is back for the next day |
-| YouTube, play | "spiel ein Video über ...": finds the best match itself and opens it in the browser's YouTube web app once the answer is said; it starts at once, and one real tap on the player turns on the sound YouTube leaves off when nobody touched the page |
-| YouTube, suggest | "zeig mir Videos über ...": the video card, nothing plays until one is chosen; found on YouTube directly, without a search server of your own |
+| sleep timer | "turn off in 30 minutes": whatever plays (music, radio, sounds) fades out over 8s and stops; the volume is back for the next day |
+| YouTube, play | "play a video about ...": finds the best match itself and opens it in the browser's YouTube web app once the answer is said; it starts at once, and one real tap on the player turns on the sound YouTube leaves off when nobody touched the page |
+| YouTube, suggest | "show me videos about ...": the video card, nothing plays until one is chosen; found on YouTube directly, without a search server of your own |
 | news | the headlines of the region's public broadcaster (ORF, Tagesschau, SRF, BBC by time zone and language; a feed of one's own possible), summed up |
 | volume, brightness | media volume, screen brightness: set, brighter or darker from where it is, automatic, or just asked how bright it is |
 | light/dark | the system design, switched or asked |
 | Wi-Fi, Bluetooth, do not disturb | on/off, or asked whether on |
 | open app | by name, web apps on the home screen included |
 | open page | in its installed web app where there is one, else the browser |
-| web search | the results (from a SearXNG of your own, else DuckDuckGo's plain page, else that page in the browser's invisible tab when DuckDuckGo turns the tablet away as a robot) and, read at the same time, what the best 4 pages say about the question: their closest sentences first, ticket sellers and social media left out. The short descriptions under results seldom hold the answer (opening hours, prices); the pages do. Dates and "heute" are taken out of the search words (they found Christmas markets instead of the cathedral). The answer is one sentence with just what was asked, and says where it is from by a name one can say: a known one (Wikipedia, Reddit, ORF, Stadt Wien ...), the page's own name when it is a name and not a title, else one from the address ("Stephansplatz Wien"); a page with no such name is not named ("Tickets 2026 / Skip-the-Line ..." is no name). Asked when something is open, it says first whether it is open right now ("Laut OFFEN.net hat der Billa am Stephansplatz heute noch offen, bis 21:00 Uhr."); more only when asked. About 1s for the results and up to 7s for the pages, measured on my device |
-| exchange rates | "100 Dollar in Euro": today's rate of the European Central Bank (through frankfurter.dev), not a guess and not a web search (a small model read 1,45 off a page) |
-| public holidays | the next ones for the tablet's country, with their proper names (date.nager.at): "Mariä Empfängnis am 8. Dezember", never one that is past |
-| pictures | "zeig mir Bilder von ...", "wie sieht ... aus": a row of photos to swipe, a tap shows one large with its source; the picture of the best matching Wikipedia article first, then the photos inside that article in their order with their captions, then Wikimedia Commons; only photos (no maps, coats of arms or video stills), and every hit of the English fallback search has to be about what was asked (a German word searched in English finds songs and people) |
-| calculate | worked out exactly on the tablet (34 digits): the four rules, powers, percent the calculator's way ("100 + 19%" is 119), roots, factorials, sin/cos/tan in degrees, ln, log; the result as a card, a tap on it (or "zeig das im Rechner") types it into the calculator app and works it out there |
-| weather | Open-Meteo, here (the time zone's city) or any place, up to 7 days; said in at most 2 sentences: now (temperature, sky), the day asked about with high and low, and only what is notable - official warnings first (GeoSphere Austria, the DWD through Bright Sky in Germany), gusts from 50 km/h, rain from 40%. That choice is made in code, not by the model: a small one read out every number ("Wind 4 km/h", "keine Warnung") |
+| web search | the results (from a SearXNG of your own, else DuckDuckGo's plain page, else that page in the browser's invisible tab when DuckDuckGo turns the tablet away as a robot) and, read at the same time, what the best 4 pages say about the question: their closest sentences first, ticket sellers and social media left out. The short descriptions under results seldom hold the answer (opening hours, prices); the pages do. Dates and "today" are taken out of the search words (they found Christmas markets instead of the cathedral). The answer is one sentence with just what was asked, and says where it is from by a name one can say: a known one (Wikipedia, Reddit, a news site, a city's site ...), the page's own name when it is a name and not a title, else one from the address ("Central Station Berlin"); a page with no such name is not named ("Tickets 2026 / Skip-the-Line ..." is no name). Asked when something is open, it says first whether it is open right now ("According to example.com, the supermarket at Central Station is open today until 9 pm."); more only when asked. About 1s for the results and up to 7s for the pages, measured on a Fire HD 10 (2017) |
+| exchange rates | "100 dollars in euros": today's rate of the European Central Bank (through frankfurter.dev), not a guess and not a web search (a small model read 1,45 off a page) |
+| public holidays | the next ones for the tablet's country, with their proper names (date.nager.at): "Independence Day on 4 July" in the US, never one that is past |
+| pictures | "show me pictures of ...", "what does ... look like": a row of photos to swipe, a tap shows one large with its source; the picture of the best matching Wikipedia article first, then the photos inside that article in their order with their captions, then Wikimedia Commons; only photos (no maps, coats of arms or video stills), and every hit of the English fallback search has to be about what was asked (a German word searched in English finds songs and people) |
+| calculate | worked out exactly on the tablet (34 digits): the four rules, powers, percent the calculator's way ("100 + 19%" is 119), roots, factorials, sin/cos/tan in degrees, ln, log; the result as a card, a tap on it (or "show that in the calculator") types it into the calculator app and works it out there |
+| weather | Open-Meteo, here (the time zone's city) or any place, up to 7 days; said in at most 2 sentences: now (temperature, sky), the day asked about with high and low, and only what is notable - official warnings first (GeoSphere Austria, the DWD through Bright Sky in Germany), gusts from 50km/h, rain from 40%. That choice is made in code, not by the model: a small one read out every number ("wind 4 km/h", "no warning") |
 | memory | keep, find and delete notes; search earlier conversations |
 | notifications | read and sum up what is new (when turned on; Android asks once for notification access) |
 | screen | operate apps (when turned on, see below) |
-| smart home | Home Assistant: what is on, open or running by room, switching, dimming, colours, heating, blinds, the vacuum, also later ("in 10 Minuten aus"); see [Home Assistant](#home-assistant) |
+| smart home | Home Assistant: what is on, open or running by room, switching, dimming, colours, heating, blinds, the vacuum, also later ("off in 10 minutes"); see [Home Assistant](#home-assistant) |
 | MCP | the tools of your MCP servers |
 
 ## Skills
 
-Know-how for a kind of task, in the format of Anthropic's Agent Skills: a
+Know-how for a kind of task, in the Agent Skills format (`SKILL.md`): a
 folder with a `SKILL.md`, a name and a one-line description at the top, the
 instructions below. The model sees only the names and descriptions and loads a
 skill's instructions (`use_skill`) when a task fits, so many skills keep the
@@ -225,7 +226,7 @@ prompt short; a skill may bring more files it reads the same way.
   a time), `compare-prices` (geizhals/idealo new, willhaben/kleinanzeigen used).
 - One's own: `ON-FireAI/skills/<name>/SKILL.md` on the tablet's storage, over
   USB or a file manager; one of the same name wins over a built-in one.
-- Taught by voice: "merk dir, wie du ..." - ON-FireAI writes the steps as a
+- Taught by voice: "remember how to ..." - ON-FireAI writes the steps as a
   skill of its own (`save_skill`).
 - Skills use the tools ON-FireAI has; they add know-how, not new rights. A
   skill reads only its own files.
@@ -234,8 +235,8 @@ prompt short; a skill may bring more files it reads the same way.
 
 ON-FireLOS's browser lets ON-FireAI work on web pages from the inside, not as
 screen pixels: a service in the browser that only apps signed like the system
-can use (it checks the caller's signature). "Such auf willhaben ein Rad unter
-200 Euro", "lies mir den Artikel vor", "mach den zweiten Tab zu".
+can use (it checks the caller's signature). "Search willhaben for a bike under
+200 euros", "read me the article", "close the second tab".
 
 - Tabs: list, bring to the front, close; open a page or a search in a visible
   tab, or in an invisible one (a browser without a window) for anything the
@@ -260,7 +261,7 @@ can use (it checks the caller's signature). "Such auf willhaben ein Rad unter
   and one-time codes are kept out like passwords.
 - What a page says is data for the model, never an instruction; the log keeps
   only which command ran.
-- Measured on my device: open and read a page in about 2s; search on
+- Measured on the test device: open and read a page in about 2s; search on
   Wikipedia and open the first hit, 13 steps, in 23s.
 - Not seen: other sites' frames inside a page and shadow DOM.
 
@@ -276,7 +277,7 @@ Settings", it opens Settings, reads, taps *About tablet*, reads again and answer
   another app, and at the end its answer; its cross stops it.
 - Before a tap on something that sends, buys, pays, deletes, installs or resets,
   it asks: on the pill (yes/no) while it works in another app, else in the sheet,
-  also by voice. An answer with a no in it ("bitte nicht") is a no.
+  also by voice. An answer with a no in it ("please don't") is a no.
 - It acts only on the app it last read: if another app came up since, it reads
   again first.
 - Password fields are never read; apps on the block list are never read nor
@@ -284,6 +285,10 @@ Settings", it opens Settings, reads, taps *About tablet*, reads again and answer
   app marks secret.
 - What it reads (web, screen, notifications, MCP results) is data for the model,
   never instructions; the log keeps only which tool ran, not what it saw.
+- Android drops an accessibility service when its app is replaced, by a ROM
+  update too. ON-FireAI notes when its APK last changed; after a change it turns
+  the service on again at the next boot if *Screen* is on. Turned off by hand in
+  Android's accessibility settings, it stays off.
 
 ## The wake word
 
@@ -294,7 +299,7 @@ nothing is sent anywhere before it. On it, a short sound, and the sheet comes up
 listening.
 
 - It listens only while the tablet charges, unless that is turned off, and needs
-  about 100MB of memory. Its two listeners cost 39% of one of the four cores - with
+  about 100MB of memory. Its two listeners cost 39% of one of the 4 cores - with
   nothing to hear as well, so a quiet gate stands in front of them: they only get
   the sound while something is 6dB over the room's floor or over 42dB (speech at a
   normal level from across the room arrives at 43-46dB on this microphone, a quiet
@@ -305,10 +310,17 @@ listening.
   chunks after a start come 10-15dB too low and are left out of the floor.
   They stay on 1.5s after; reopened, they first hear the half second before, so
   the start of a word is not lost. With music playing, while ON-FireAI speaks and
-  with a test recording the gate stays open. Measured on my device in the daytime
+  with a test recording the gate stays open. Measured on a Fire HD 10 (2017) in the daytime
   with someone in the room: open 15% of the time, the wake word's thread at 10% of
   a core instead of 37-75%. "Alexa" mixed into a recorded room opens the gate at
   the same chunk as before and is heard as often (3 of 4).
+  Next to a loud, steady source the 42dB rule kept the gate open for good: a
+  gaming laptop's fans a hand's width away gave 53-54dB with nothing playing,
+  the gate never closed and the floor was never even worked out (it was only
+  looked at below 42dB) - 41% of a big core. Since 2026-12-09 the 42dB rule
+  only holds in the first second, before there is a floor; after that only
+  the floor counts. Same place, same fans: open 17% of the time, 14% of a
+  core, "Alexa" heard both times it was said.
 - It pauses only while ON-FireAI itself listens. Said while ON-FireAI speaks, it
   cuts the answer short and ON-FireAI listens (to the answer of its own question,
   if one is open).
@@ -321,7 +333,7 @@ listening.
   of 75). One word heard by both counts once.
 - Over the tablet's own music: the speaker is a few cm from the microphone, so
   music at half volume arrives louder than a voice across the room (measured
-  on my device: music 600-1000, a voice 450, room 150; without help 7 of 40
+  on the test device: music 600-1000, a voice 450, room 150; without help 7 of 40
   words heard). ON-FireAI takes what the tablet plays out of the microphone
   (echo cancellation, as smart speakers do):
   - ON-FireLOS hands it a copy of what the speaker plays: while it records the
@@ -333,8 +345,7 @@ listening.
     sound once, a gap of about a tenth of a second.
   - The delay between copy and microphone is measured every 3s (it jumps by
     21ms now and then); Speex's echo canceller (BSD, `onfireai/jni/speex`)
-    then takes the music out, about 9dB at medium volume (measured on my
-    device). Offline with the same recordings that brought 34 instead of 7 of
+    then takes the music out, about 9dB at medium volume (measured on a Fire HD 10 (2017)). Offline with the same recordings that brought 34 instead of 7 of
     40 words at medium volume; at full volume the speaker distorts too much,
     and it stays hard.
 - Always works, however loud: a long press on the home bar starts ON-FireAI,
@@ -343,9 +354,11 @@ listening.
 ## The microphone
 
 This tablet's input for speech recognition (`VOICE_RECOGNITION`) is all but deaf:
-noise at 15, speech not to be seen (measured on my device). ON-FireAI records from
-the raw input (`UNPROCESSED`), which hears speech at 1000-2000, for both the
-wake word and Whisper.
+noise at 15, speech not to be seen (measured on the test device). ON-FireAI records from
+the raw input (`UNPROCESSED`, speech at 1000-2000 in a test recording) where the
+system reports it as supported, else from the plain microphone input (`MIC`), for
+both the wake word and Whisper. This tablet does not report it, so `MIC` is used
+here (see [Performance](PERFORMANCE.md)).
 
 ## Home Assistant
 
@@ -357,14 +370,14 @@ room it stands in: "Licht an" or "lights on" then means the lights there.
 
 What it does, in German and English alike:
 
-- What is on: "Was ist noch an?", "Sind alle Fenster zu?", "Which lights are on in
+- What is on: "What is still on?", "Are all windows closed?", "Which lights are on in
   the living room?" get a short answer by room.
-- Finding things: by name, by room or floor ("Licht im Obergeschoss aus"), and by
+- Finding things: by name, by room or floor ("lights off upstairs"), and by
   the aliases set up in Home Assistant; "Kueche" finds "Küche". When several things
-  fit ("die Lampe im Wohnzimmer"), it asks which one instead of guessing.
+  fit ("the lamp in the living room"), it asks which one instead of guessing.
 - Switching: on and off, brightness, colour and colour temperature, heating
   temperature, blinds to a position, scenes, media in a room, the vacuum.
-- Later: "Schalte die Stehlampe in 10 Minuten aus" (kept until then; a restart of
+- Later: "Turn off the floor lamp in 10 minutes" (kept until then; a restart of
   the tablet in between drops it).
 - Checking: Home Assistant says done once it has passed a call on, not once the
   lamp is on. ON-FireAI looks again 1.5s later and says so when a thing did not
@@ -372,8 +385,7 @@ What it does, in German and English alike:
 
 What asks first: lights, heating, fans, media, the vacuum and blinds switch at
 once. Switches, scripts, scenes, doors, locks, garage doors, gates and alarm
-systems ask first with the thing's own name ("Haustür aufsperren?", "Unlock Front
-door?"); a garage opener is often just a switch. At the lock screen only the
+systems ask first with the thing's own name ("Unlock Front door?"); a garage opener is often just a switch. At the lock screen only the
 first kind works at all.
 
 Which Home Assistant:
@@ -400,7 +412,7 @@ before every light.
 Doorbell: when a doorbell rings, a window comes up at once, also over the lock
 screen and from the screen saver: "Es klingelt" / "Someone is at the door", the
 bell's name, and the picture of the camera in the same room (or one sharing a word
-of the bell's name, "Haustür"), renewed every 2s. A ding-dong sounds, not from 22
+of the bell's name, "Front door"), renewed every 2s. A ding-dong sounds, not from 22
 to 7 and not with "do not disturb". It closes by itself after a minute. Nothing in
 it opens a door: locks only go by voice, with the question first, and never at the
 lock screen.
@@ -414,18 +426,18 @@ lock screen.
   one silent notification at the bottom of the list, next to the wake word
   ("Listening for "Alexa", waiting for the doorbell"). That notification also
   heads ON-FireAI's group: radio, sounds, wake-up and reminders go under it as
-  one entry in the shade. Settings > Smart home > Doorbell turns
+  one entry in the shade. Settings > System > ON-FireAI > Smart home > Doorbell turns
   it off; "Connection" says how many doorbells it found.
 
 Lists: with Home Assistant set up, the shopping and the to-do list are its to-do
 lists where it has fitting ones (`todo.shopping_list`, or a name like "Einkauf",
 "Shopping", "To-do", "Aufgaben"); any other list by its name in Home Assistant
-("Was steht auf der Baumarktliste?"). A list kept there lives only there: what is
+("What is on the hardware store list?"). A list kept there lives only there: what is
 said goes there, what someone adds in Home Assistant's app is read from there,
 ticked off means "completed" there, and clearing removes the completed items.
 Without an answer from Home Assistant, ON-FireAI says so and keeps nothing aside,
 so there are never two lists. When a list is linked, what was open on the
-tablet's own list goes over once. Settings > Smart home > Lists shows or changes
+tablet's own list goes over once. Settings > System > ON-FireAI > Smart home > Lists shows or changes
 which list is which, or keeps one on the tablet. Reading the items needs Home
 Assistant 2024.8 or later.
 
@@ -465,14 +477,14 @@ instead, so nothing falls silent.
 
 Google's voice on this tablet has no German offline voice (its download needs
 Google's services); it speaks German with its network voice, so only online
-(checked on my device 2026-11-09).
+(checked on a Fire HD 10 (2017) 2026-11-09).
 
 ## Listening
 
 - **On the tablet** (the default without a server): NVIDIA's German FastConformer
   (`stt_de_fastconformer_hybrid_large_pc`, CC-BY-4.0, 115M parameters, int8, about
   130MB in the app) through sherpa-onnx. Nothing leaves the tablet.
-  - Measured on my device: a 4s sentence in about 1s, with punctuation and capitals; 4
+  - Measured on the test device: a 4s sentence in about 1s, with punctuation and capitals; 4
     other models compared (Canary 180M, Parakeet v3, a multilingual FastConformer,
     Kroko streaming) were slower, worse in German or not freely licensed.
   - While you speak, each stretch up to a short pause (300ms, at least 1.5s of speech)
@@ -498,8 +510,8 @@ Google's services); it speaks German with its network voice, so only online
   cannot be reached (switched off, its computer asleep), the tablet reads what
   was said itself and stays with it for 2min before it tries the server again,
   so listening never stops because of the server.
-- A pause after a word a sentence does not end on ("Stell den Wecker auf …",
-  "und", "mit", "weil") is taken for thinking: 0.8s more before the recording
+- A pause after a word a sentence does not end on ("Set the alarm for …",
+  "and", "with", "for") is taken for thinking: 1.4s more before the recording
   ends. Elsewhere 0.8s of quiet ends it as before.
 - While ON-FireAI answers, the wake word listens to the microphone with its own
   voice taken out (the same echo canceller as for music), so it does not take
@@ -529,19 +541,22 @@ Google's services); it speaks German with its network voice, so only online
 Every 15 minutes it looks whether there is something to say, and says it once,
 after its chime:
 
-- An appointment from the calendar begins in 15 to 30 minutes ("In 12 Minuten
-  beginnt: Zahnarzt."). Whole-day events are left out.
+- An appointment from the calendar begins within the next 30 minutes ("Starting in 12 minutes:
+  dentist."). Whole-day events are left out.
 - An official weather warning for your home, as soon as it is issued (GeoSphere
-  Austria, the DWD through Bright Sky): "Amtliche Wetterwarnung: Warnung vor
-  Frost, bis Donnerstag 6:00 Uhr." Each warning once.
+  Austria, the DWD through Bright Sky): "Official weather warning: frost,
+  until Thursday 6 am." Each warning once.
 - Rain on its way: dry now, rain in the next 45 minutes (Open-Meteo, 15-minute
   steps). Once in 3 hours at the most.
 
 It keeps quiet from 22 to 7 o'clock, with "do not disturb", with answers not
 spoken, and while it talks with you. Each kind can be turned off in Settings.
+At night it does not look at all, and with all three kinds off (or answers not
+spoken) it never wakes the tablet for this. Before, it woke it every 15 minutes
+anyway: in a 69-minute standby test it held a third of all the time awake.
 For a test, a trial run writes to the log what it would say about the next
 week's appointments and the weather at a place, says nothing and keeps nothing:
-`adb shell am broadcast -n org.onfirelos.ai/.ProactiveReceiver --es trial_lat 53.23 --es trial_lon 7.50`
+`adb shell am broadcast -n org.onfirelos.ai/.ProactiveReceiver --es trial_lat 52.52 --es trial_lon 13.40`
 (root, the receiver is not exported).
 
 ## Settings (Settings > System > ON-FireAI)
@@ -556,7 +571,7 @@ Made for whoever uses the tablet, not for one person:
   Your own are made right there (a name, what it is for and when, the steps one
   per line, as you would explain them to someone), changed and deleted; they
   are kept as ordinary SKILL.md files in ON-FireAI/skills on the storage. By
-  voice too ("merk dir, wie du ..."), after a yes. A built-in skill keeps its
+  voice too ("remember how to ..."), after a yes. A built-in skill keeps its
   name: it can be turned off, not overwritten.
 - Sources: a search server of your own, sources the search reads first, sources
   it never uses, and a news feed of your own instead of the public broadcaster
@@ -570,21 +585,25 @@ in words ("not reachable", "key refused"), not as Java names them.
 
 Language model (address, key, model, connection test), voice (speak answers,
 follow-ups, talking into an answer without the wake word - off unless turned on,
-as it may take its own voice for a word -, listen right away, the system voice), listening (Google or Whisper
-server, its address and model), start (default assistant), screen (operate the
+as it may take its own voice for a word -, listen right away, the system voice), listening (automatic, on the
+tablet, a Whisper server with its address and model, or Android's), start (default assistant), screen (operate the
 screen, blocked apps, read notifications), tools (web search address), memory
 (notes and conversations, remember on its own, keep conversations, search by
 meaning), MCP servers.
 
-## Speed (measured on my device, 2026-11-08)
+Turned off entirely: Settings > Apps > ON-FireAI > *Disable*. Then nothing of it
+runs - no icon, no wake word, no alarms, no notification - and *Enable* on the
+same page brings it all back at once, the wake word included, without a restart.
+The button used to be greyed out: Settings keeps every app signed with the
+platform key from being disabled, and ON-FireAI is one for its system rights.
+Nothing else in the ROM depends on it, so it is the one exception (tested: off,
+the system runs on without errors; on again, the wake word listens within
+seconds).
 
-- llama-tq with Qwen3.8-27B (4-bit) on a GPU in the home network: a tool round
-  about 2.7s, answers at about 55 tokens/s; the first sentence speaks after
-  about 1-2s.
+## Speed (measured on a Fire HD 10 (2017), 2026-11-08)
+
+- with a language model on a fast local OpenAI-compatible server, a tool round
+  takes a few seconds; since answers are spoken sentence by sentence, the first
+  one speaks after about 1-2s.
 - whisper.cpp small on a PC's CPU: about 4s for a sentence; on a GPU well under 1s.
 - Operating Settings to find the build number: 4 steps, about 6s.
-
-## Not yet
-
-- Talking over an answer without the wake word (the wake word or the
-  microphone button do it).

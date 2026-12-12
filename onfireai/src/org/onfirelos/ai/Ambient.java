@@ -195,6 +195,9 @@ public class Ambient extends DreamService {
     private TextView row(int icon, int sp, int color) {
         final TextView t = text(sp, color);
         t.setPadding(0, dp(22), 0, 0);
+        // Flush left beside its icon, like the date and the weather above; centred,
+        // the text drifted away from the icon at the column's edge.
+        t.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         t.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
         t.setCompoundDrawablePadding(dp(12));
         t.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(mQuiet));
@@ -350,7 +353,8 @@ public class Ambient extends DreamService {
                         && meta != null) {
                     final String title = meta.getString(MediaMetadata.METADATA_KEY_TITLE);
                     final String artist = meta.getString(MediaMetadata.METADATA_KEY_ARTIST);
-                    shown = "♪  " + (title == null ? "" : title)
+                    // The row has its note icon already.
+                    shown = (title == null ? "" : title)
                             + (TextUtils.isEmpty(artist) ? "" : " · " + artist);
                     break;
                 }

@@ -13,7 +13,7 @@ index 5a94894..d7e688e 100644
  
  
 diff --git a/AndroidManifest-common.xml b/AndroidManifest-common.xml
-index 211e1ff..f5436b0 100644
+index 211e1ff..0f33b67 100644
 --- a/AndroidManifest-common.xml
 +++ b/AndroidManifest-common.xml
 @@ -43,6 +43,8 @@
@@ -25,6 +25,24 @@ index 211e1ff..f5436b0 100644
  
      <application
          android:backupAgent="com.android.launcher3.LauncherBackupAgent"
+@@ -65,6 +67,17 @@
+             </intent-filter>
+         </receiver>
+ 
++        <!-- ON-FireLOS: a web app that comes with the ROM, from the browser; pinned and
++             placed without asking (WebAppPinReceiver). -->
++        <receiver
++            android:name="com.android.launcher3.WebAppPinReceiver"
++            android:exported="true"
++            android:permission="com.android.launcher.permission.INSTALL_SHORTCUT">
++            <intent-filter>
++                <action android:name="org.onfirelos.launcher.action.PIN_WEBAPP" />
++            </intent-filter>
++        </receiver>
++
+         <!-- Intent received when a session is committed -->
+         <receiver
+             android:name="com.android.launcher3.SessionCommitReceiver" >
 diff --git a/AndroidManifest.xml b/AndroidManifest.xml
 index 9ac632f..727b80b 100644
 --- a/AndroidManifest.xml
@@ -415,6 +433,24 @@ index 8b5e832..e6dc8d6 100644
 +                top + mHandleHeight, mHandleHeight / 2, mHandleHeight / 2, mPaint);
      }
  }
+diff --git a/res/drawable/ic_open_in_browser_no_shadow.xml b/res/drawable/ic_open_in_browser_no_shadow.xml
+new file mode 100644
+index 0000000..d8ba54d
+--- /dev/null
++++ b/res/drawable/ic_open_in_browser_no_shadow.xml
+@@ -0,0 +1,12 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- ON-FireLOS: "open in browser" in a web app's long-press menu (Material icon). -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++        android:width="24dp"
++        android:height="24dp"
++        android:viewportWidth="24.0"
++        android:viewportHeight="24.0"
++        android:tint="?android:attr/textColorPrimary" >
++    <path
++        android:fillColor="#FFFFFFFF"
++        android:pathData="M19,4H5c-1.11,0-2,0.9-2,2v12c0,1.1,0.89,2,2,2h4v-2H5V8h14v10h-4v2h4c1.1,0,2-0.9,2-2V6C21,4.9,20.11,4,19,4z M12,10l-4,4h3v6h2v-6h3L12,10z" />
++</vector>
 diff --git a/res/drawable/ic_options_system_monitor.xml b/res/drawable/ic_options_system_monitor.xml
 new file mode 100644
 index 0000000..28016db
@@ -1136,10 +1172,10 @@ index 0000000..c3effb9
 +</resources>
 diff --git a/res/values-af/onfirelos_strings.xml b/res/values-af/onfirelos_strings.xml
 new file mode 100644
-index 0000000..b5fb102
+index 0000000..23b2214
 --- /dev/null
 +++ b/res/values-af/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1149,6 +1185,9 @@ index 0000000..b5fb102
 +    <string name="system_monitor_storage">Berging</string>
 +    <string name="webapp_uninstall_message">Die webprogram en sy ikone word verwyder. Wat die werf gestoor het, bly in die blaaier.</string>
 +    <string name="webapp_uninstall_title">Deïnstalleer %1$s?</string>
++    <string name="webapp_open_in_browser">Maak in blaaier oop</string>
++    <string name="system_monitor_case">Omhulsel</string>
++    <string name="system_monitor_throttled">Deur hitte vertraag</string>
 +</resources>
 diff --git a/res/values-am/onfirelos_drawer_strings.xml b/res/values-am/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1165,10 +1204,10 @@ index 0000000..92031d6
 +</resources>
 diff --git a/res/values-am/onfirelos_strings.xml b/res/values-am/onfirelos_strings.xml
 new file mode 100644
-index 0000000..76932e0
+index 0000000..db2612c
 --- /dev/null
 +++ b/res/values-am/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1178,6 +1217,9 @@ index 0000000..76932e0
 +    <string name="system_monitor_storage">ማከማቻ</string>
 +    <string name="webapp_uninstall_message">የድር መተግበሪያው እና አዶዎቹ ይወገዳሉ። ጣቢያው ያስቀመጠው በአሳሹ ውስጥ ይቆያል።</string>
 +    <string name="webapp_uninstall_title">%1$s ይራገፍ?</string>
++    <string name="webapp_open_in_browser">በአሳሽ ውስጥ ክፈት</string>
++    <string name="system_monitor_case">መያዣ</string>
++    <string name="system_monitor_throttled">በሙቀት ምክንያት ቀንሷል</string>
 +</resources>
 diff --git a/res/values-ar/onfirelos_drawer_strings.xml b/res/values-ar/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1194,10 +1236,10 @@ index 0000000..978ce07
 +</resources>
 diff --git a/res/values-ar/onfirelos_strings.xml b/res/values-ar/onfirelos_strings.xml
 new file mode 100644
-index 0000000..b3d0d2f
+index 0000000..49cbcd1
 --- /dev/null
 +++ b/res/values-ar/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1207,6 +1249,9 @@ index 0000000..b3d0d2f
 +    <string name="system_monitor_storage">مساحة التخزين</string>
 +    <string name="webapp_uninstall_message">ستتم إزالة تطبيق الويب ورموزه. تبقى البيانات التي حفظها الموقع في المتصفح.</string>
 +    <string name="webapp_uninstall_title">هل تريد إلغاء تثبيت %1$s؟</string>
++    <string name="webapp_open_in_browser">فتح في المتصفح</string>
++    <string name="system_monitor_case">الهيكل</string>
++    <string name="system_monitor_throttled">مقيَّد بسبب الحرارة</string>
 +</resources>
 diff --git a/res/values-as/onfirelos_drawer_strings.xml b/res/values-as/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1223,10 +1268,10 @@ index 0000000..94a8f86
 +</resources>
 diff --git a/res/values-as/onfirelos_strings.xml b/res/values-as/onfirelos_strings.xml
 new file mode 100644
-index 0000000..dc0b887
+index 0000000..3f5be5e
 --- /dev/null
 +++ b/res/values-as/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1236,6 +1281,9 @@ index 0000000..dc0b887
 +    <string name="system_monitor_storage">ষ্ট’ৰেজ</string>
 +    <string name="webapp_uninstall_message">ৱেব এপটো আৰু ইয়াৰ চিহ্নসমূহ আঁতৰোৱা হ’ব। ছাইটটোৱে ছেভ কৰা বস্তুবোৰ ব্ৰাউজাৰত থাকি যাব।</string>
 +    <string name="webapp_uninstall_title">%1$s আনইনষ্টল কৰিবনে?</string>
++    <string name="webapp_open_in_browser">ব্ৰাউজাৰত খোলক</string>
++    <string name="system_monitor_case">আৱৰণ</string>
++    <string name="system_monitor_throttled">উত্তাপৰ বাবে লেহেমীয়া</string>
 +</resources>
 diff --git a/res/values-az/onfirelos_drawer_strings.xml b/res/values-az/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1252,10 +1300,10 @@ index 0000000..cd4e6a9
 +</resources>
 diff --git a/res/values-az/onfirelos_strings.xml b/res/values-az/onfirelos_strings.xml
 new file mode 100644
-index 0000000..b37e424
+index 0000000..044b585
 --- /dev/null
 +++ b/res/values-az/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1265,6 +1313,9 @@ index 0000000..b37e424
 +    <string name="system_monitor_storage">Yaddaş</string>
 +    <string name="webapp_uninstall_message">Veb tətbiq və onun ikonaları silinir. Saytın yadda saxladıqları brauzerdə qalır.</string>
 +    <string name="webapp_uninstall_title">%1$s sistemdən silinsin?</string>
++    <string name="webapp_open_in_browser">Brauzerdə açın</string>
++    <string name="system_monitor_case">Korpus</string>
++    <string name="system_monitor_throttled">İstiliyə görə yavaşladılıb</string>
 +</resources>
 diff --git a/res/values-be/onfirelos_drawer_strings.xml b/res/values-be/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1281,10 +1332,10 @@ index 0000000..dd81bea
 +</resources>
 diff --git a/res/values-be/onfirelos_strings.xml b/res/values-be/onfirelos_strings.xml
 new file mode 100644
-index 0000000..dfbf9a8
+index 0000000..7c6df2b
 --- /dev/null
 +++ b/res/values-be/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1294,6 +1345,9 @@ index 0000000..dfbf9a8
 +    <string name="system_monitor_storage">Сховішча</string>
 +    <string name="webapp_uninstall_message">Вэб-праграма і яе значкі будуць выдалены. Тое, што захаваў сайт, застанецца ў браўзеры.</string>
 +    <string name="webapp_uninstall_title">Выдаліць праграму «%1$s»?</string>
++    <string name="webapp_open_in_browser">Адкрыць у браўзеры</string>
++    <string name="system_monitor_case">Корпус</string>
++    <string name="system_monitor_throttled">Запаволена з-за нагрэву</string>
 +</resources>
 diff --git a/res/values-bg/onfirelos_drawer_strings.xml b/res/values-bg/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1310,10 +1364,10 @@ index 0000000..678b2a6
 +</resources>
 diff --git a/res/values-bg/onfirelos_strings.xml b/res/values-bg/onfirelos_strings.xml
 new file mode 100644
-index 0000000..7f4ad48
+index 0000000..41ba5b5
 --- /dev/null
 +++ b/res/values-bg/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1323,6 +1377,9 @@ index 0000000..7f4ad48
 +    <string name="system_monitor_storage">Хранилище</string>
 +    <string name="webapp_uninstall_message">Уеб приложението и иконите му ще бъдат премахнати. Запазеното от сайта остава в браузъра.</string>
 +    <string name="webapp_uninstall_title">Да се деинсталира ли „%1$s“?</string>
++    <string name="webapp_open_in_browser">Отваряне в браузъра</string>
++    <string name="system_monitor_case">Корпус</string>
++    <string name="system_monitor_throttled">Забавено поради нагряване</string>
 +</resources>
 diff --git a/res/values-bn/onfirelos_drawer_strings.xml b/res/values-bn/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1339,10 +1396,10 @@ index 0000000..e85dbbf
 +</resources>
 diff --git a/res/values-bn/onfirelos_strings.xml b/res/values-bn/onfirelos_strings.xml
 new file mode 100644
-index 0000000..eed35fa
+index 0000000..2d96e6d
 --- /dev/null
 +++ b/res/values-bn/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1352,6 +1409,9 @@ index 0000000..eed35fa
 +    <string name="system_monitor_storage">স্টোরেজ</string>
 +    <string name="webapp_uninstall_message">ওয়েব অ্যাপ ও এর আইকনগুলি সরিয়ে দেওয়া হবে। সাইটটি যা সেভ করেছে তা ব্রাউজারে থেকে যাবে।</string>
 +    <string name="webapp_uninstall_title">%1$s আনইনস্টল করবেন?</string>
++    <string name="webapp_open_in_browser">ব্রাউজারে খুলুন</string>
++    <string name="system_monitor_case">কেস</string>
++    <string name="system_monitor_throttled">তাপের কারণে ধীর</string>
 +</resources>
 diff --git a/res/values-bs/onfirelos_drawer_strings.xml b/res/values-bs/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1368,10 +1428,10 @@ index 0000000..1b4cdbf
 +</resources>
 diff --git a/res/values-bs/onfirelos_strings.xml b/res/values-bs/onfirelos_strings.xml
 new file mode 100644
-index 0000000..958e0db
+index 0000000..0ab5754
 --- /dev/null
 +++ b/res/values-bs/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1381,6 +1441,9 @@ index 0000000..958e0db
 +    <string name="system_monitor_storage">Pohrana</string>
 +    <string name="webapp_uninstall_message">Web aplikacija i njene ikone se uklanjaju. Ono što je stranica sačuvala ostaje u pregledniku.</string>
 +    <string name="webapp_uninstall_title">Deinstalirati aplikaciju %1$s?</string>
++    <string name="webapp_open_in_browser">Otvori u pregledniku</string>
++    <string name="system_monitor_case">Kućište</string>
++    <string name="system_monitor_throttled">Usporeno zbog toplote</string>
 +</resources>
 diff --git a/res/values-ca/onfirelos_drawer_strings.xml b/res/values-ca/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1397,10 +1460,10 @@ index 0000000..b93c6e9
 +</resources>
 diff --git a/res/values-ca/onfirelos_strings.xml b/res/values-ca/onfirelos_strings.xml
 new file mode 100644
-index 0000000..b527dc7
+index 0000000..edafe62
 --- /dev/null
 +++ b/res/values-ca/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1410,6 +1473,9 @@ index 0000000..b527dc7
 +    <string name="system_monitor_storage">Emmagatzematge</string>
 +    <string name="webapp_uninstall_message">Se suprimiran l\'aplicació web i les seves icones. El que hagi desat el lloc es mantindrà al navegador.</string>
 +    <string name="webapp_uninstall_title">Vols desinstal·lar %1$s?</string>
++    <string name="webapp_open_in_browser">Obre al navegador</string>
++    <string name="system_monitor_case">Carcassa</string>
++    <string name="system_monitor_throttled">Limitat per la calor</string>
 +</resources>
 diff --git a/res/values-cs/onfirelos_drawer_strings.xml b/res/values-cs/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1426,10 +1492,10 @@ index 0000000..1f18051
 +</resources>
 diff --git a/res/values-cs/onfirelos_strings.xml b/res/values-cs/onfirelos_strings.xml
 new file mode 100644
-index 0000000..0e06bce
+index 0000000..5b5a59a
 --- /dev/null
 +++ b/res/values-cs/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1439,6 +1505,9 @@ index 0000000..0e06bce
 +    <string name="system_monitor_storage">Úložiště</string>
 +    <string name="webapp_uninstall_message">Webová aplikace a její ikony budou odstraněny. Data uložená webem zůstanou v prohlížeči.</string>
 +    <string name="webapp_uninstall_title">Odinstalovat aplikaci %1$s?</string>
++    <string name="webapp_open_in_browser">Otevřít v prohlížeči</string>
++    <string name="system_monitor_case">Pouzdro</string>
++    <string name="system_monitor_throttled">Zpomaleno kvůli teplu</string>
 +</resources>
 diff --git a/res/values-da/onfirelos_drawer_strings.xml b/res/values-da/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1455,10 +1524,10 @@ index 0000000..3908d89
 +</resources>
 diff --git a/res/values-da/onfirelos_strings.xml b/res/values-da/onfirelos_strings.xml
 new file mode 100644
-index 0000000..54d91e8
+index 0000000..76fe109
 --- /dev/null
 +++ b/res/values-da/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1468,6 +1537,9 @@ index 0000000..54d91e8
 +    <string name="system_monitor_storage">Lagerplads</string>
 +    <string name="webapp_uninstall_message">Webappen og dens ikoner fjernes. Det, websitet har gemt, forbliver i browseren.</string>
 +    <string name="webapp_uninstall_title">Vil du afinstallere %1$s?</string>
++    <string name="webapp_open_in_browser">Åbn i browser</string>
++    <string name="system_monitor_case">Kabinet</string>
++    <string name="system_monitor_throttled">Neddroslet pga. varme</string>
 +</resources>
 diff --git a/res/values-de/onfirelos_drawer_strings.xml b/res/values-de/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1496,10 +1568,10 @@ index 0000000..13e195e
 +</resources>
 diff --git a/res/values-de/onfirelos_strings.xml b/res/values-de/onfirelos_strings.xml
 new file mode 100644
-index 0000000..e986f46
+index 0000000..29762f4
 --- /dev/null
 +++ b/res/values-de/onfirelos_strings.xml
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,28 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 The ON-FireLOS Project
 +
@@ -1524,6 +1596,9 @@ index 0000000..e986f46
 +    <string name="system_monitor_ram">RAM</string>
 +    <string name="system_monitor_gpu">GPU</string>
 +    <string name="system_monitor_storage">Speicher</string>
++    <string name="system_monitor_case">Gehäuse</string>
++    <string name="system_monitor_throttled">Wegen Wärme gedrosselt</string>
++    <string name="webapp_open_in_browser">Im Browser öffnen</string>
 +</resources>
 diff --git a/res/values-el/onfirelos_drawer_strings.xml b/res/values-el/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1540,10 +1615,10 @@ index 0000000..16c4650
 +</resources>
 diff --git a/res/values-el/onfirelos_strings.xml b/res/values-el/onfirelos_strings.xml
 new file mode 100644
-index 0000000..fda52a4
+index 0000000..914ad2a
 --- /dev/null
 +++ b/res/values-el/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1553,6 +1628,9 @@ index 0000000..fda52a4
 +    <string name="system_monitor_storage">Αποθηκευτικός χώρος</string>
 +    <string name="webapp_uninstall_message">Η εφαρμογή ιστού και τα εικονίδιά της καταργούνται. Ό,τι αποθήκευσε ο ιστότοπος παραμένει στο πρόγραμμα περιήγησης.</string>
 +    <string name="webapp_uninstall_title">Απεγκατάσταση %1$s;</string>
++    <string name="webapp_open_in_browser">Άνοιγμα σε πρόγραμμα περιήγησης</string>
++    <string name="system_monitor_case">Περίβλημα</string>
++    <string name="system_monitor_throttled">Περιορισμός λόγω θερμότητας</string>
 +</resources>
 diff --git a/res/values-es-rUS/onfirelos_drawer_strings.xml b/res/values-es-rUS/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1569,10 +1647,10 @@ index 0000000..eccf678
 +</resources>
 diff --git a/res/values-es-rUS/onfirelos_strings.xml b/res/values-es-rUS/onfirelos_strings.xml
 new file mode 100644
-index 0000000..e184808
+index 0000000..c971a0b
 --- /dev/null
 +++ b/res/values-es-rUS/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1582,6 +1660,9 @@ index 0000000..e184808
 +    <string name="system_monitor_storage">Almacenamiento</string>
 +    <string name="webapp_uninstall_message">Se quitarán la app web y sus íconos. Lo que haya guardado el sitio permanecerá en el navegador.</string>
 +    <string name="webapp_uninstall_title">¿Quieres desinstalar %1$s?</string>
++    <string name="webapp_open_in_browser">Abrir en el navegador</string>
++    <string name="system_monitor_case">Carcasa</string>
++    <string name="system_monitor_throttled">Limitado por el calor</string>
 +</resources>
 diff --git a/res/values-es/onfirelos_drawer_strings.xml b/res/values-es/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1598,10 +1679,10 @@ index 0000000..5043c98
 +</resources>
 diff --git a/res/values-es/onfirelos_strings.xml b/res/values-es/onfirelos_strings.xml
 new file mode 100644
-index 0000000..77e7fa4
+index 0000000..9169e43
 --- /dev/null
 +++ b/res/values-es/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1611,6 +1692,9 @@ index 0000000..77e7fa4
 +    <string name="system_monitor_storage">Almacenamiento</string>
 +    <string name="webapp_uninstall_message">Se eliminarán la aplicación web y sus iconos. Lo que haya guardado el sitio se conservará en el navegador.</string>
 +    <string name="webapp_uninstall_title">¿Desinstalar %1$s?</string>
++    <string name="webapp_open_in_browser">Abrir en el navegador</string>
++    <string name="system_monitor_case">Carcasa</string>
++    <string name="system_monitor_throttled">Limitado por el calor</string>
 +</resources>
 diff --git a/res/values-et/onfirelos_drawer_strings.xml b/res/values-et/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1627,10 +1711,10 @@ index 0000000..4eff281
 +</resources>
 diff --git a/res/values-et/onfirelos_strings.xml b/res/values-et/onfirelos_strings.xml
 new file mode 100644
-index 0000000..b81860a
+index 0000000..98858d5
 --- /dev/null
 +++ b/res/values-et/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1640,6 +1724,9 @@ index 0000000..b81860a
 +    <string name="system_monitor_storage">Salvestusruum</string>
 +    <string name="webapp_uninstall_message">Veebirakendus ja selle ikoonid eemaldatakse. Saidi salvestatud andmed jäävad brauserisse.</string>
 +    <string name="webapp_uninstall_title">Kas desinstallida %1$s?</string>
++    <string name="webapp_open_in_browser">Ava brauseris</string>
++    <string name="system_monitor_case">Korpus</string>
++    <string name="system_monitor_throttled">Kuumuse tõttu aeglustatud</string>
 +</resources>
 diff --git a/res/values-eu/onfirelos_drawer_strings.xml b/res/values-eu/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1656,10 +1743,10 @@ index 0000000..43285e4
 +</resources>
 diff --git a/res/values-eu/onfirelos_strings.xml b/res/values-eu/onfirelos_strings.xml
 new file mode 100644
-index 0000000..bd84871
+index 0000000..84895c7
 --- /dev/null
 +++ b/res/values-eu/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1669,6 +1756,9 @@ index 0000000..bd84871
 +    <string name="system_monitor_storage">Memoria</string>
 +    <string name="webapp_uninstall_message">Web-aplikazioa eta haren ikonoak kendu egingo dira. Webguneak gordetakoa arakatzailean geratuko da.</string>
 +    <string name="webapp_uninstall_title">%1$s desinstalatu nahi duzu?</string>
++    <string name="webapp_open_in_browser">Ireki arakatzailean</string>
++    <string name="system_monitor_case">Karkasa</string>
++    <string name="system_monitor_throttled">Beroagatik mugatuta</string>
 +</resources>
 diff --git a/res/values-fa/onfirelos_drawer_strings.xml b/res/values-fa/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1685,10 +1775,10 @@ index 0000000..5e5626d
 +</resources>
 diff --git a/res/values-fa/onfirelos_strings.xml b/res/values-fa/onfirelos_strings.xml
 new file mode 100644
-index 0000000..ea2db84
+index 0000000..d9658bb
 --- /dev/null
 +++ b/res/values-fa/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1698,6 +1788,9 @@ index 0000000..ea2db84
 +    <string name="system_monitor_storage">فضای ذخیره‌سازی</string>
 +    <string name="webapp_uninstall_message">برنامه وب و نمادهای آن حذف می‌شوند. آنچه سایت ذخیره کرده است در مرورگر باقی می‌ماند.</string>
 +    <string name="webapp_uninstall_title">%1$s حذف نصب شود؟</string>
++    <string name="webapp_open_in_browser">باز کردن در مرورگر</string>
++    <string name="system_monitor_case">بدنه</string>
++    <string name="system_monitor_throttled">به‌دلیل گرما کُند شده</string>
 +</resources>
 diff --git a/res/values-fi/onfirelos_drawer_strings.xml b/res/values-fi/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1714,10 +1807,10 @@ index 0000000..f3156df
 +</resources>
 diff --git a/res/values-fi/onfirelos_strings.xml b/res/values-fi/onfirelos_strings.xml
 new file mode 100644
-index 0000000..60d172b
+index 0000000..235a3b6
 --- /dev/null
 +++ b/res/values-fi/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1727,6 +1820,9 @@ index 0000000..60d172b
 +    <string name="system_monitor_storage">Tallennustila</string>
 +    <string name="webapp_uninstall_message">Verkkosovellus ja sen kuvakkeet poistetaan. Sivuston tallentamat tiedot jäävät selaimeen.</string>
 +    <string name="webapp_uninstall_title">Poistetaanko %1$s?</string>
++    <string name="webapp_open_in_browser">Avaa selaimessa</string>
++    <string name="system_monitor_case">Kotelo</string>
++    <string name="system_monitor_throttled">Hidastettu kuumuuden vuoksi</string>
 +</resources>
 diff --git a/res/values-fr-rCA/onfirelos_drawer_strings.xml b/res/values-fr-rCA/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1743,10 +1839,10 @@ index 0000000..5e02915
 +</resources>
 diff --git a/res/values-fr-rCA/onfirelos_strings.xml b/res/values-fr-rCA/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d51f885
+index 0000000..c9e955a
 --- /dev/null
 +++ b/res/values-fr-rCA/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1756,6 +1852,9 @@ index 0000000..d51f885
 +    <string name="system_monitor_storage">Stockage</string>
 +    <string name="webapp_uninstall_message">L\'appli Web et ses icônes seront supprimées. Les données enregistrées par le site restent dans le navigateur.</string>
 +    <string name="webapp_uninstall_title">Désinstaller %1$s?</string>
++    <string name="webapp_open_in_browser">Ouvrir dans le navigateur</string>
++    <string name="system_monitor_case">Boîtier</string>
++    <string name="system_monitor_throttled">Ralenti par la chaleur</string>
 +</resources>
 diff --git a/res/values-fr/onfirelos_drawer_strings.xml b/res/values-fr/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1772,10 +1871,10 @@ index 0000000..865dfcf
 +</resources>
 diff --git a/res/values-fr/onfirelos_strings.xml b/res/values-fr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..27244b5
+index 0000000..0f2777d
 --- /dev/null
 +++ b/res/values-fr/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1785,6 +1884,9 @@ index 0000000..27244b5
 +    <string name="system_monitor_storage">Stockage</string>
 +    <string name="webapp_uninstall_message">L\'application Web et ses icônes seront supprimées. Les données enregistrées par le site restent dans le navigateur.</string>
 +    <string name="webapp_uninstall_title">Désinstaller %1$s ?</string>
++    <string name="webapp_open_in_browser">Ouvrir dans le navigateur</string>
++    <string name="system_monitor_case">Boîtier</string>
++    <string name="system_monitor_throttled">Ralenti par la chaleur</string>
 +</resources>
 diff --git a/res/values-gl/onfirelos_drawer_strings.xml b/res/values-gl/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1801,10 +1903,10 @@ index 0000000..1e9489c
 +</resources>
 diff --git a/res/values-gl/onfirelos_strings.xml b/res/values-gl/onfirelos_strings.xml
 new file mode 100644
-index 0000000..83f92ee
+index 0000000..c8a6344
 --- /dev/null
 +++ b/res/values-gl/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1814,6 +1916,9 @@ index 0000000..83f92ee
 +    <string name="system_monitor_storage">Almacenamento</string>
 +    <string name="webapp_uninstall_message">Quitaranse a aplicación web e as súas iconas. O que gardou o sitio permanece no navegador.</string>
 +    <string name="webapp_uninstall_title">Queres desinstalar %1$s?</string>
++    <string name="webapp_open_in_browser">Abrir no navegador</string>
++    <string name="system_monitor_case">Carcasa</string>
++    <string name="system_monitor_throttled">Limitado pola calor</string>
 +</resources>
 diff --git a/res/values-gu/onfirelos_drawer_strings.xml b/res/values-gu/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1830,10 +1935,10 @@ index 0000000..e5cc738
 +</resources>
 diff --git a/res/values-gu/onfirelos_strings.xml b/res/values-gu/onfirelos_strings.xml
 new file mode 100644
-index 0000000..283ca5d
+index 0000000..4ba67ac
 --- /dev/null
 +++ b/res/values-gu/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1843,6 +1948,9 @@ index 0000000..283ca5d
 +    <string name="system_monitor_storage">સ્ટોરેજ</string>
 +    <string name="webapp_uninstall_message">વેબ ઍપ અને તેના આઇકન કાઢી નાખવામાં આવશે. સાઇટે સાચવેલો ડેટા બ્રાઉઝરમાં રહે છે.</string>
 +    <string name="webapp_uninstall_title">%1$s અનઇન્સ્ટૉલ કરીએ?</string>
++    <string name="webapp_open_in_browser">બ્રાઉઝરમાં ખોલો</string>
++    <string name="system_monitor_case">કેસ</string>
++    <string name="system_monitor_throttled">ગરમીને કારણે ધીમું</string>
 +</resources>
 diff --git a/res/values-hi/onfirelos_drawer_strings.xml b/res/values-hi/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1859,10 +1967,10 @@ index 0000000..edda4b0
 +</resources>
 diff --git a/res/values-hi/onfirelos_strings.xml b/res/values-hi/onfirelos_strings.xml
 new file mode 100644
-index 0000000..997676d
+index 0000000..47a32c8
 --- /dev/null
 +++ b/res/values-hi/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1872,6 +1980,9 @@ index 0000000..997676d
 +    <string name="system_monitor_storage">स्टोरेज</string>
 +    <string name="webapp_uninstall_message">वेब ऐप्लिकेशन और उसके आइकॉन हटा दिए जाएंगे. साइट ने जो डेटा सेव किया है वह ब्राउज़र में रहता है.</string>
 +    <string name="webapp_uninstall_title">%1$s को अनइंस्टॉल करें?</string>
++    <string name="webapp_open_in_browser">ब्राउज़र में खोलें</string>
++    <string name="system_monitor_case">केस</string>
++    <string name="system_monitor_throttled">गर्मी के कारण धीमा</string>
 +</resources>
 diff --git a/res/values-hr/onfirelos_drawer_strings.xml b/res/values-hr/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1888,10 +1999,10 @@ index 0000000..1b4cdbf
 +</resources>
 diff --git a/res/values-hr/onfirelos_strings.xml b/res/values-hr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..7020201
+index 0000000..a00066c
 --- /dev/null
 +++ b/res/values-hr/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1901,6 +2012,9 @@ index 0000000..7020201
 +    <string name="system_monitor_storage">Pohrana</string>
 +    <string name="webapp_uninstall_message">Web-aplikacija i njezine ikone uklonit će se. Ono što je web-lokacija spremila ostaje u pregledniku.</string>
 +    <string name="webapp_uninstall_title">Deinstalirati %1$s?</string>
++    <string name="webapp_open_in_browser">Otvori u pregledniku</string>
++    <string name="system_monitor_case">Kućište</string>
++    <string name="system_monitor_throttled">Usporeno zbog topline</string>
 +</resources>
 diff --git a/res/values-hu/onfirelos_drawer_strings.xml b/res/values-hu/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1917,10 +2031,10 @@ index 0000000..2a8e563
 +</resources>
 diff --git a/res/values-hu/onfirelos_strings.xml b/res/values-hu/onfirelos_strings.xml
 new file mode 100644
-index 0000000..5c9df16
+index 0000000..c4e8bda
 --- /dev/null
 +++ b/res/values-hu/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1930,6 +2044,9 @@ index 0000000..5c9df16
 +    <string name="system_monitor_storage">Tárhely</string>
 +    <string name="webapp_uninstall_message">A webalkalmazás és ikonjai eltávolításra kerülnek. Amit a webhely tárolt, az a böngészőben marad.</string>
 +    <string name="webapp_uninstall_title">Eltávolítja a következőt: %1$s?</string>
++    <string name="webapp_open_in_browser">Megnyitás böngészőben</string>
++    <string name="system_monitor_case">Ház</string>
++    <string name="system_monitor_throttled">Hő miatt visszafogva</string>
 +</resources>
 diff --git a/res/values-hy/onfirelos_drawer_strings.xml b/res/values-hy/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1946,10 +2063,10 @@ index 0000000..63bd3dc
 +</resources>
 diff --git a/res/values-hy/onfirelos_strings.xml b/res/values-hy/onfirelos_strings.xml
 new file mode 100644
-index 0000000..5751095
+index 0000000..d63e52f
 --- /dev/null
 +++ b/res/values-hy/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1959,6 +2076,9 @@ index 0000000..5751095
 +    <string name="system_monitor_storage">Հիշողություն</string>
 +    <string name="webapp_uninstall_message">Վեբ հավելվածը և դրա պատկերակները կհեռացվեն։ Կայքի պահած տվյալները կմնան դիտարկիչում։</string>
 +    <string name="webapp_uninstall_title">Ապատեղադրե՞լ %1$s հավելվածը</string>
++    <string name="webapp_open_in_browser">Բացել դիտարկիչում</string>
++    <string name="system_monitor_case">Պատյան</string>
++    <string name="system_monitor_throttled">Դանդաղեցված է տաքացման պատճառով</string>
 +</resources>
 diff --git a/res/values-in/onfirelos_drawer_strings.xml b/res/values-in/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -1975,10 +2095,10 @@ index 0000000..969dd13
 +</resources>
 diff --git a/res/values-in/onfirelos_strings.xml b/res/values-in/onfirelos_strings.xml
 new file mode 100644
-index 0000000..40a81be
+index 0000000..82981cd
 --- /dev/null
 +++ b/res/values-in/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -1988,6 +2108,9 @@ index 0000000..40a81be
 +    <string name="system_monitor_storage">Penyimpanan</string>
 +    <string name="webapp_uninstall_message">Aplikasi web dan ikonnya akan dihapus. Data yang disimpan situs tetap ada di browser.</string>
 +    <string name="webapp_uninstall_title">Uninstal %1$s?</string>
++    <string name="webapp_open_in_browser">Buka di browser</string>
++    <string name="system_monitor_case">Casing</string>
++    <string name="system_monitor_throttled">Diperlambat karena panas</string>
 +</resources>
 diff --git a/res/values-is/onfirelos_drawer_strings.xml b/res/values-is/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2004,10 +2127,10 @@ index 0000000..c8a4cf9
 +</resources>
 diff --git a/res/values-is/onfirelos_strings.xml b/res/values-is/onfirelos_strings.xml
 new file mode 100644
-index 0000000..e696f7e
+index 0000000..322dd78
 --- /dev/null
 +++ b/res/values-is/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2017,6 +2140,9 @@ index 0000000..e696f7e
 +    <string name="system_monitor_storage">Geymslurými</string>
 +    <string name="webapp_uninstall_message">Vefforritið og tákn þess verða fjarlægð. Gögn sem vefsvæðið vistaði verða áfram í vafranum.</string>
 +    <string name="webapp_uninstall_title">Fjarlægja %1$s?</string>
++    <string name="webapp_open_in_browser">Opna í vafra</string>
++    <string name="system_monitor_case">Hlíf</string>
++    <string name="system_monitor_throttled">Hægt á vegna hita</string>
 +</resources>
 diff --git a/res/values-it/onfirelos_drawer_strings.xml b/res/values-it/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2033,10 +2159,10 @@ index 0000000..0db41f4
 +</resources>
 diff --git a/res/values-it/onfirelos_strings.xml b/res/values-it/onfirelos_strings.xml
 new file mode 100644
-index 0000000..f406e10
+index 0000000..f3186a8
 --- /dev/null
 +++ b/res/values-it/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2046,6 +2172,9 @@ index 0000000..f406e10
 +    <string name="system_monitor_storage">Archiviazione</string>
 +    <string name="webapp_uninstall_message">L\'app web e le relative icone verranno rimosse. I dati salvati dal sito rimangono nel browser.</string>
 +    <string name="webapp_uninstall_title">Disinstallare %1$s?</string>
++    <string name="webapp_open_in_browser">Apri nel browser</string>
++    <string name="system_monitor_case">Scocca</string>
++    <string name="system_monitor_throttled">Rallentato dal calore</string>
 +</resources>
 diff --git a/res/values-iw/onfirelos_drawer_strings.xml b/res/values-iw/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2062,10 +2191,10 @@ index 0000000..ed465e4
 +</resources>
 diff --git a/res/values-iw/onfirelos_strings.xml b/res/values-iw/onfirelos_strings.xml
 new file mode 100644
-index 0000000..114297b
+index 0000000..191ecfa
 --- /dev/null
 +++ b/res/values-iw/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2075,6 +2204,9 @@ index 0000000..114297b
 +    <string name="system_monitor_storage">אחסון</string>
 +    <string name="webapp_uninstall_message">אפליקציית האינטרנט והסמלים שלה יוסרו. הנתונים שהאתר שמר יישארו בדפדפן.</string>
 +    <string name="webapp_uninstall_title">להסיר את ההתקנה של %1$s?</string>
++    <string name="webapp_open_in_browser">פתיחה בדפדפן</string>
++    <string name="system_monitor_case">מארז</string>
++    <string name="system_monitor_throttled">מואט בגלל חום</string>
 +</resources>
 diff --git a/res/values-ja/onfirelos_drawer_strings.xml b/res/values-ja/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2091,10 +2223,10 @@ index 0000000..8596657
 +</resources>
 diff --git a/res/values-ja/onfirelos_strings.xml b/res/values-ja/onfirelos_strings.xml
 new file mode 100644
-index 0000000..535393c
+index 0000000..ee0732e
 --- /dev/null
 +++ b/res/values-ja/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2104,6 +2236,9 @@ index 0000000..535393c
 +    <string name="system_monitor_storage">ストレージ</string>
 +    <string name="webapp_uninstall_message">ウェブアプリとそのアイコンが削除されます。サイトが保存したデータはブラウザに残ります。</string>
 +    <string name="webapp_uninstall_title">%1$s をアンインストールしますか？</string>
++    <string name="webapp_open_in_browser">ブラウザで開く</string>
++    <string name="system_monitor_case">本体</string>
++    <string name="system_monitor_throttled">発熱のため制限中</string>
 +</resources>
 diff --git a/res/values-ka/onfirelos_drawer_strings.xml b/res/values-ka/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2120,10 +2255,10 @@ index 0000000..5b9330e
 +</resources>
 diff --git a/res/values-ka/onfirelos_strings.xml b/res/values-ka/onfirelos_strings.xml
 new file mode 100644
-index 0000000..dde3d49
+index 0000000..89cb35d
 --- /dev/null
 +++ b/res/values-ka/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2133,6 +2268,9 @@ index 0000000..dde3d49
 +    <string name="system_monitor_storage">მეხსიერება</string>
 +    <string name="webapp_uninstall_message">ვებ-აპი და მისი ხატულები წაიშლება. საიტის მიერ შენახული მონაცემები ბრაუზერში დარჩება.</string>
 +    <string name="webapp_uninstall_title">დეინსტალირდეს %1$s?</string>
++    <string name="webapp_open_in_browser">ბრაუზერში გახსნა</string>
++    <string name="system_monitor_case">კორპუსი</string>
++    <string name="system_monitor_throttled">შენელებულია გადახურების გამო</string>
 +</resources>
 diff --git a/res/values-kk/onfirelos_drawer_strings.xml b/res/values-kk/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2149,10 +2287,10 @@ index 0000000..e91f7b0
 +</resources>
 diff --git a/res/values-kk/onfirelos_strings.xml b/res/values-kk/onfirelos_strings.xml
 new file mode 100644
-index 0000000..2cee995
+index 0000000..9eab892
 --- /dev/null
 +++ b/res/values-kk/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2162,6 +2300,9 @@ index 0000000..2cee995
 +    <string name="system_monitor_storage">Сақтау орны</string>
 +    <string name="webapp_uninstall_message">Веб-қолданба мен оның белгішелері өшіріледі. Сайт сақтаған деректер браузерде қалады.</string>
 +    <string name="webapp_uninstall_title">%1$s жойылсын ба?</string>
++    <string name="webapp_open_in_browser">Браузерде ашу</string>
++    <string name="system_monitor_case">Корпус</string>
++    <string name="system_monitor_throttled">Қызуға байланысты баяулатылды</string>
 +</resources>
 diff --git a/res/values-km/onfirelos_drawer_strings.xml b/res/values-km/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2178,10 +2319,10 @@ index 0000000..26aa6e5
 +</resources>
 diff --git a/res/values-km/onfirelos_strings.xml b/res/values-km/onfirelos_strings.xml
 new file mode 100644
-index 0000000..1ee814d
+index 0000000..6353263
 --- /dev/null
 +++ b/res/values-km/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2191,6 +2332,9 @@ index 0000000..1ee814d
 +    <string name="system_monitor_storage">ទំហំផ្ទុក</string>
 +    <string name="webapp_uninstall_message">កម្មវិធីបណ្ដាញ និងរូបតំណាងរបស់វានឹងត្រូវបានលុប។ ទិន្នន័យដែលគេហទំព័របានរក្សាទុកនៅតែមាននៅក្នុងកម្មវិធីរុករក។</string>
 +    <string name="webapp_uninstall_title">លុបការដំឡើង %1$s?</string>
++    <string name="webapp_open_in_browser">បើកក្នុងកម្មវិធីរុករក</string>
++    <string name="system_monitor_case">តួ</string>
++    <string name="system_monitor_throttled">បន្ថយល្បឿនដោយសារកម្ដៅ</string>
 +</resources>
 diff --git a/res/values-kn/onfirelos_drawer_strings.xml b/res/values-kn/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2207,10 +2351,10 @@ index 0000000..6abf9a2
 +</resources>
 diff --git a/res/values-kn/onfirelos_strings.xml b/res/values-kn/onfirelos_strings.xml
 new file mode 100644
-index 0000000..8918e89
+index 0000000..bb3bf35
 --- /dev/null
 +++ b/res/values-kn/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2220,6 +2364,9 @@ index 0000000..8918e89
 +    <string name="system_monitor_storage">ಸಂಗ್ರಹಣೆ</string>
 +    <string name="webapp_uninstall_message">ವೆಬ್ ಆ್ಯಪ್ ಮತ್ತು ಅದರ ಐಕಾನ್‌ಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ. ಸೈಟ್ ಉಳಿಸಿರುವ ಡೇಟಾ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ.</string>
 +    <string name="webapp_uninstall_title">%1$s ಅನ್ನು ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಬೇಕೇ?</string>
++    <string name="webapp_open_in_browser">ಬ್ರೌಸರ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ</string>
++    <string name="system_monitor_case">ಕೇಸ್</string>
++    <string name="system_monitor_throttled">ಶಾಖದಿಂದ ನಿಧಾನಗೊಳಿಸಲಾಗಿದೆ</string>
 +</resources>
 diff --git a/res/values-ko/onfirelos_drawer_strings.xml b/res/values-ko/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2236,10 +2383,10 @@ index 0000000..581bda3
 +</resources>
 diff --git a/res/values-ko/onfirelos_strings.xml b/res/values-ko/onfirelos_strings.xml
 new file mode 100644
-index 0000000..0e19172
+index 0000000..be52d3a
 --- /dev/null
 +++ b/res/values-ko/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2249,6 +2396,9 @@ index 0000000..0e19172
 +    <string name="system_monitor_storage">저장용량</string>
 +    <string name="webapp_uninstall_message">웹 앱과 아이콘이 삭제됩니다. 사이트에서 저장한 데이터는 브라우저에 남아 있습니다.</string>
 +    <string name="webapp_uninstall_title">%1$s을(를) 제거하시겠습니까?</string>
++    <string name="webapp_open_in_browser">브라우저에서 열기</string>
++    <string name="system_monitor_case">본체</string>
++    <string name="system_monitor_throttled">발열로 인해 제한됨</string>
 +</resources>
 diff --git a/res/values-ky/onfirelos_drawer_strings.xml b/res/values-ky/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2265,10 +2415,10 @@ index 0000000..7176b4a
 +</resources>
 diff --git a/res/values-ky/onfirelos_strings.xml b/res/values-ky/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d76327d
+index 0000000..39419c5
 --- /dev/null
 +++ b/res/values-ky/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2278,6 +2428,9 @@ index 0000000..d76327d
 +    <string name="system_monitor_storage">Сактагыч</string>
 +    <string name="webapp_uninstall_message">Веб-колдонмо жана анын сүрөтчөлөрү өчүрүлөт. Сайт сактаган маалыматтар серепчиде калат.</string>
 +    <string name="webapp_uninstall_title">%1$s чыгарылып салынсынбы?</string>
++    <string name="webapp_open_in_browser">Серепчиде ачуу</string>
++    <string name="system_monitor_case">Корпус</string>
++    <string name="system_monitor_throttled">Ысыктан улам жайлатылды</string>
 +</resources>
 diff --git a/res/values-lo/onfirelos_drawer_strings.xml b/res/values-lo/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2294,10 +2447,10 @@ index 0000000..1b53282
 +</resources>
 diff --git a/res/values-lo/onfirelos_strings.xml b/res/values-lo/onfirelos_strings.xml
 new file mode 100644
-index 0000000..9520220
+index 0000000..21665ec
 --- /dev/null
 +++ b/res/values-lo/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2307,6 +2460,9 @@ index 0000000..9520220
 +    <string name="system_monitor_storage">ບ່ອນຈັດເກັບຂໍ້ມູນ</string>
 +    <string name="webapp_uninstall_message">ເວັບແອັບ ແລະ ໄອຄອນຂອງມັນຈະຖືກລຶບອອກ. ຂໍ້ມູນທີ່ເວັບໄຊບັນທຶກໄວ້ຈະຍັງຢູ່ໃນໂປຣແກຣມທ່ອງເວັບ.</string>
 +    <string name="webapp_uninstall_title">ຖອນການຕິດຕັ້ງ %1$s ບໍ?</string>
++    <string name="webapp_open_in_browser">ເປີດໃນໂປຣແກຣມທ່ອງເວັບ</string>
++    <string name="system_monitor_case">ຕົວເຄື່ອງ</string>
++    <string name="system_monitor_throttled">ຫຼຸດຄວາມໄວຍ້ອນຄວາມຮ້ອນ</string>
 +</resources>
 diff --git a/res/values-lt/onfirelos_drawer_strings.xml b/res/values-lt/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2323,10 +2479,10 @@ index 0000000..e29f528
 +</resources>
 diff --git a/res/values-lt/onfirelos_strings.xml b/res/values-lt/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d11fe8d
+index 0000000..b29da03
 --- /dev/null
 +++ b/res/values-lt/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2336,6 +2492,9 @@ index 0000000..d11fe8d
 +    <string name="system_monitor_storage">Saugykla</string>
 +    <string name="webapp_uninstall_message">Žiniatinklio programa ir jos piktogramos pašalinamos. Svetainės išsaugoti duomenys lieka naršyklėje.</string>
 +    <string name="webapp_uninstall_title">Pašalinti „%1$s“?</string>
++    <string name="webapp_open_in_browser">Atidaryti naršyklėje</string>
++    <string name="system_monitor_case">Korpusas</string>
++    <string name="system_monitor_throttled">Sulėtinta dėl karščio</string>
 +</resources>
 diff --git a/res/values-lv/onfirelos_drawer_strings.xml b/res/values-lv/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2352,10 +2511,10 @@ index 0000000..e5df2a1
 +</resources>
 diff --git a/res/values-lv/onfirelos_strings.xml b/res/values-lv/onfirelos_strings.xml
 new file mode 100644
-index 0000000..2d3ee8f
+index 0000000..500b391
 --- /dev/null
 +++ b/res/values-lv/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2365,6 +2524,9 @@ index 0000000..2d3ee8f
 +    <string name="system_monitor_storage">Krātuve</string>
 +    <string name="webapp_uninstall_message">Tīmekļa lietotne un tās ikonas tiek noņemtas. Vietnes saglabātie dati paliek pārlūkā.</string>
 +    <string name="webapp_uninstall_title">Vai atinstalēt lietotni %1$s?</string>
++    <string name="webapp_open_in_browser">Atvērt pārlūkā</string>
++    <string name="system_monitor_case">Korpuss</string>
++    <string name="system_monitor_throttled">Palēnināts karstuma dēļ</string>
 +</resources>
 diff --git a/res/values-mk/onfirelos_drawer_strings.xml b/res/values-mk/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2381,10 +2543,10 @@ index 0000000..f7c7742
 +</resources>
 diff --git a/res/values-mk/onfirelos_strings.xml b/res/values-mk/onfirelos_strings.xml
 new file mode 100644
-index 0000000..9df5e04
+index 0000000..0412d53
 --- /dev/null
 +++ b/res/values-mk/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2394,6 +2556,9 @@ index 0000000..9df5e04
 +    <string name="system_monitor_storage">Капацитет</string>
 +    <string name="webapp_uninstall_message">Веб-апликацијата и нејзините икони се отстрануваат. Она што сајтот го зачувал останува во прелистувачот.</string>
 +    <string name="webapp_uninstall_title">Да се деинсталира „%1$s“?</string>
++    <string name="webapp_open_in_browser">Отвори во прелистувач</string>
++    <string name="system_monitor_case">Кутија</string>
++    <string name="system_monitor_throttled">Забавено поради топлина</string>
 +</resources>
 diff --git a/res/values-ml/onfirelos_drawer_strings.xml b/res/values-ml/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2410,10 +2575,10 @@ index 0000000..7d0d8be
 +</resources>
 diff --git a/res/values-ml/onfirelos_strings.xml b/res/values-ml/onfirelos_strings.xml
 new file mode 100644
-index 0000000..002a6e6
+index 0000000..69392a6
 --- /dev/null
 +++ b/res/values-ml/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2423,6 +2588,9 @@ index 0000000..002a6e6
 +    <string name="system_monitor_storage">സ്റ്റോറേജ്</string>
 +    <string name="webapp_uninstall_message">വെബ് ആപ്പും അതിന്റെ ഐക്കണുകളും നീക്കം ചെയ്യും. സൈറ്റ് സംഭരിച്ചവ ബ്രൗസറിൽ തന്നെ നിലനിൽക്കും.</string>
 +    <string name="webapp_uninstall_title">%1$s അൺഇൻസ്റ്റാൾ ചെയ്യണോ?</string>
++    <string name="webapp_open_in_browser">ബ്രൗസറിൽ തുറക്കുക</string>
++    <string name="system_monitor_case">കെയ്‌സ്</string>
++    <string name="system_monitor_throttled">ചൂട് കാരണം വേഗത കുറച്ചു</string>
 +</resources>
 diff --git a/res/values-mn/onfirelos_drawer_strings.xml b/res/values-mn/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2439,10 +2607,10 @@ index 0000000..5019f3f
 +</resources>
 diff --git a/res/values-mn/onfirelos_strings.xml b/res/values-mn/onfirelos_strings.xml
 new file mode 100644
-index 0000000..f37e0c5
+index 0000000..4664124
 --- /dev/null
 +++ b/res/values-mn/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2452,6 +2620,9 @@ index 0000000..f37e0c5
 +    <string name="system_monitor_storage">Хадгалах сан</string>
 +    <string name="webapp_uninstall_message">Веб апп болон түүний дүрс тэмдгүүдийг устгана. Сайтын хадгалсан зүйлс хөтөчид үлдэнэ.</string>
 +    <string name="webapp_uninstall_title">%1$s-г устгах уу?</string>
++    <string name="webapp_open_in_browser">Хөтчид нээх</string>
++    <string name="system_monitor_case">Их бие</string>
++    <string name="system_monitor_throttled">Халалтаас болж удаашруулсан</string>
 +</resources>
 diff --git a/res/values-mr/onfirelos_drawer_strings.xml b/res/values-mr/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2468,10 +2639,10 @@ index 0000000..0337cfa
 +</resources>
 diff --git a/res/values-mr/onfirelos_strings.xml b/res/values-mr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..7fe895a
+index 0000000..6a2bf23
 --- /dev/null
 +++ b/res/values-mr/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2481,6 +2652,9 @@ index 0000000..7fe895a
 +    <string name="system_monitor_storage">स्टोरेज</string>
 +    <string name="webapp_uninstall_message">वेब ॲप आणि त्याचे आयकन काढले जातात. साइटने स्टोअर केलेला डेटा ब्राउझरमध्येच राहतो.</string>
 +    <string name="webapp_uninstall_title">%1$s अनइंस्टॉल करायचे?</string>
++    <string name="webapp_open_in_browser">ब्राउझरमध्ये उघडा</string>
++    <string name="system_monitor_case">केस</string>
++    <string name="system_monitor_throttled">उष्णतेमुळे मंदावले</string>
 +</resources>
 diff --git a/res/values-ms/onfirelos_drawer_strings.xml b/res/values-ms/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2497,10 +2671,10 @@ index 0000000..eec77bf
 +</resources>
 diff --git a/res/values-ms/onfirelos_strings.xml b/res/values-ms/onfirelos_strings.xml
 new file mode 100644
-index 0000000..e43f49d
+index 0000000..da160db
 --- /dev/null
 +++ b/res/values-ms/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2510,6 +2684,9 @@ index 0000000..e43f49d
 +    <string name="system_monitor_storage">Storan</string>
 +    <string name="webapp_uninstall_message">Apl web dan ikonnya dialih keluar. Data yang disimpan oleh tapak kekal dalam penyemak imbas.</string>
 +    <string name="webapp_uninstall_title">Nyahpasang %1$s?</string>
++    <string name="webapp_open_in_browser">Buka dalam penyemak imbas</string>
++    <string name="system_monitor_case">Bekas</string>
++    <string name="system_monitor_throttled">Diperlahankan kerana haba</string>
 +</resources>
 diff --git a/res/values-my/onfirelos_drawer_strings.xml b/res/values-my/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2526,10 +2703,10 @@ index 0000000..40273cf
 +</resources>
 diff --git a/res/values-my/onfirelos_strings.xml b/res/values-my/onfirelos_strings.xml
 new file mode 100644
-index 0000000..766a79c
+index 0000000..3097864
 --- /dev/null
 +++ b/res/values-my/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2539,6 +2716,9 @@ index 0000000..766a79c
 +    <string name="system_monitor_storage">သိုလှောင်ခန်း</string>
 +    <string name="webapp_uninstall_message">ဝဘ်အက်ပ်နှင့် ၎င်း၏ သင်္ကေတများကို ဖယ်ရှားမည်။ ဝဘ်ဆိုက်က သိမ်းထားသည့်အရာများ ဘရောင်ဇာတွင် ကျန်ရှိမည်။</string>
 +    <string name="webapp_uninstall_title">%1$s ကို ဖယ်ရှားမလား။</string>
++    <string name="webapp_open_in_browser">ဘရောက်ဇာတွင် ဖွင့်ရန်</string>
++    <string name="system_monitor_case">ကိုယ်ထည်</string>
++    <string name="system_monitor_throttled">အပူကြောင့် နှေးထားသည်</string>
 +</resources>
 diff --git a/res/values-nb/onfirelos_drawer_strings.xml b/res/values-nb/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2555,10 +2735,10 @@ index 0000000..efe7e86
 +</resources>
 diff --git a/res/values-nb/onfirelos_strings.xml b/res/values-nb/onfirelos_strings.xml
 new file mode 100644
-index 0000000..938f18f
+index 0000000..3c2ed3a
 --- /dev/null
 +++ b/res/values-nb/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2568,6 +2748,9 @@ index 0000000..938f18f
 +    <string name="system_monitor_storage">Lagring</string>
 +    <string name="webapp_uninstall_message">Nettappen og ikonene dens fjernes. Det nettstedet har lagret, blir værende i nettleseren.</string>
 +    <string name="webapp_uninstall_title">Vil du avinstallere %1$s?</string>
++    <string name="webapp_open_in_browser">Åpne i nettleseren</string>
++    <string name="system_monitor_case">Kabinett</string>
++    <string name="system_monitor_throttled">Strupet på grunn av varme</string>
 +</resources>
 diff --git a/res/values-ne/onfirelos_drawer_strings.xml b/res/values-ne/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2584,10 +2767,10 @@ index 0000000..2aebdd5
 +</resources>
 diff --git a/res/values-ne/onfirelos_strings.xml b/res/values-ne/onfirelos_strings.xml
 new file mode 100644
-index 0000000..afa67d8
+index 0000000..8843106
 --- /dev/null
 +++ b/res/values-ne/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2597,6 +2780,9 @@ index 0000000..afa67d8
 +    <string name="system_monitor_storage">भण्डारण</string>
 +    <string name="webapp_uninstall_message">वेब एप र यसका आइकनहरू हटाइन्छन्। साइटले भण्डारण गरेका कुराहरू ब्राउजरमै रहन्छन्।</string>
 +    <string name="webapp_uninstall_title">%1$s को स्थापना रद्द गर्ने हो?</string>
++    <string name="webapp_open_in_browser">ब्राउजरमा खोल्नुहोस्</string>
++    <string name="system_monitor_case">केस</string>
++    <string name="system_monitor_throttled">तापका कारण सुस्त</string>
 +</resources>
 diff --git a/res/values-night/onfirelos_drawer_colors.xml b/res/values-night/onfirelos_drawer_colors.xml
 new file mode 100644
@@ -2659,10 +2845,10 @@ index 0000000..7f41a7d
 +</resources>
 diff --git a/res/values-nl/onfirelos_strings.xml b/res/values-nl/onfirelos_strings.xml
 new file mode 100644
-index 0000000..ec3c34a
+index 0000000..b4a283b
 --- /dev/null
 +++ b/res/values-nl/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2672,6 +2858,9 @@ index 0000000..ec3c34a
 +    <string name="system_monitor_storage">Opslag</string>
 +    <string name="webapp_uninstall_message">De web-app en de bijbehorende iconen worden verwijderd. Wat de site heeft opgeslagen, blijft in de browser.</string>
 +    <string name="webapp_uninstall_title">%1$s verwijderen?</string>
++    <string name="webapp_open_in_browser">Openen in browser</string>
++    <string name="system_monitor_case">Behuizing</string>
++    <string name="system_monitor_throttled">Afgeremd door warmte</string>
 +</resources>
 diff --git a/res/values-or/onfirelos_drawer_strings.xml b/res/values-or/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2688,10 +2877,10 @@ index 0000000..9f4af60
 +</resources>
 diff --git a/res/values-or/onfirelos_strings.xml b/res/values-or/onfirelos_strings.xml
 new file mode 100644
-index 0000000..9de0b4f
+index 0000000..3428d1f
 --- /dev/null
 +++ b/res/values-or/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2701,6 +2890,9 @@ index 0000000..9de0b4f
 +    <string name="system_monitor_storage">ଷ୍ଟୋରେଜ୍</string>
 +    <string name="webapp_uninstall_message">ୱେବ୍ ଆପ୍ ଏବଂ ଏହାର ଆଇକନଗୁଡ଼ିକୁ କାଢ଼ି ଦିଆଯାଏ। ସାଇଟ୍ ଯାହା ସେଭ୍ କରିଛି ତାହା ବ୍ରାଉଜରରେ ରହେ।</string>
 +    <string name="webapp_uninstall_title">%1$s ଅନଇନଷ୍ଟଲ୍ କରିବେ?</string>
++    <string name="webapp_open_in_browser">ବ୍ରାଉଜରରେ ଖୋଲନ୍ତୁ</string>
++    <string name="system_monitor_case">କେସ୍</string>
++    <string name="system_monitor_throttled">ଉତ୍ତାପ ଯୋଗୁଁ ଧୀର</string>
 +</resources>
 diff --git a/res/values-pa/onfirelos_drawer_strings.xml b/res/values-pa/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2717,10 +2909,10 @@ index 0000000..b9511dd
 +</resources>
 diff --git a/res/values-pa/onfirelos_strings.xml b/res/values-pa/onfirelos_strings.xml
 new file mode 100644
-index 0000000..df225fb
+index 0000000..305ff06
 --- /dev/null
 +++ b/res/values-pa/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2730,6 +2922,9 @@ index 0000000..df225fb
 +    <string name="system_monitor_storage">ਸਟੋਰੇਜ</string>
 +    <string name="webapp_uninstall_message">ਵੈੱਬ ਐਪ ਅਤੇ ਇਸਦੇ ਪ੍ਰਤੀਕ ਹਟਾ ਦਿੱਤੇ ਜਾਂਦੇ ਹਨ। ਸਾਈਟ ਵੱਲੋਂ ਰੱਖਿਅਤ ਕੀਤਾ ਡਾਟਾ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਹੀ ਰਹਿੰਦਾ ਹੈ।</string>
 +    <string name="webapp_uninstall_title">ਕੀ %1$s ਨੂੰ ਅਣਸਥਾਪਤ ਕਰਨਾ ਹੈ?</string>
++    <string name="webapp_open_in_browser">ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਖੋਲ੍ਹੋ</string>
++    <string name="system_monitor_case">ਕੇਸ</string>
++    <string name="system_monitor_throttled">ਗਰਮੀ ਕਾਰਨ ਹੌਲੀ</string>
 +</resources>
 diff --git a/res/values-pl/onfirelos_drawer_strings.xml b/res/values-pl/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2746,10 +2941,10 @@ index 0000000..f38e9c2
 +</resources>
 diff --git a/res/values-pl/onfirelos_strings.xml b/res/values-pl/onfirelos_strings.xml
 new file mode 100644
-index 0000000..741f39a
+index 0000000..47ff5be
 --- /dev/null
 +++ b/res/values-pl/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2759,6 +2954,9 @@ index 0000000..741f39a
 +    <string name="system_monitor_storage">Pamięć wewnętrzna</string>
 +    <string name="webapp_uninstall_message">Aplikacja internetowa i jej ikony zostaną usunięte. Dane zapisane przez stronę pozostaną w przeglądarce.</string>
 +    <string name="webapp_uninstall_title">Odinstalować %1$s?</string>
++    <string name="webapp_open_in_browser">Otwórz w przeglądarce</string>
++    <string name="system_monitor_case">Obudowa</string>
++    <string name="system_monitor_throttled">Spowolniono z powodu temperatury</string>
 +</resources>
 diff --git a/res/values-pt-rBR/onfirelos_drawer_strings.xml b/res/values-pt-rBR/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2775,10 +2973,10 @@ index 0000000..d6d9537
 +</resources>
 diff --git a/res/values-pt-rBR/onfirelos_strings.xml b/res/values-pt-rBR/onfirelos_strings.xml
 new file mode 100644
-index 0000000..e9916bc
+index 0000000..7c8ae9d
 --- /dev/null
 +++ b/res/values-pt-rBR/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2788,6 +2986,9 @@ index 0000000..e9916bc
 +    <string name="system_monitor_storage">Armazenamento</string>
 +    <string name="webapp_uninstall_message">O app da Web e os ícones dele serão removidos. O que o site armazenou permanece no navegador.</string>
 +    <string name="webapp_uninstall_title">Desinstalar %1$s?</string>
++    <string name="webapp_open_in_browser">Abrir no navegador</string>
++    <string name="system_monitor_case">Carcaça</string>
++    <string name="system_monitor_throttled">Limitado pelo calor</string>
 +</resources>
 diff --git a/res/values-pt-rPT/onfirelos_drawer_strings.xml b/res/values-pt-rPT/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2804,10 +3005,10 @@ index 0000000..083ad9a
 +</resources>
 diff --git a/res/values-pt-rPT/onfirelos_strings.xml b/res/values-pt-rPT/onfirelos_strings.xml
 new file mode 100644
-index 0000000..05dde5f
+index 0000000..9f209cb
 --- /dev/null
 +++ b/res/values-pt-rPT/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2817,6 +3018,9 @@ index 0000000..05dde5f
 +    <string name="system_monitor_storage">Armazenamento</string>
 +    <string name="webapp_uninstall_message">A app Web e os respetivos ícones são removidos. O que o site guardou permanece no navegador.</string>
 +    <string name="webapp_uninstall_title">Desinstalar %1$s?</string>
++    <string name="webapp_open_in_browser">Abrir no navegador</string>
++    <string name="system_monitor_case">Caixa</string>
++    <string name="system_monitor_throttled">Limitado pelo calor</string>
 +</resources>
 diff --git a/res/values-pt/onfirelos_drawer_strings.xml b/res/values-pt/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2833,10 +3037,10 @@ index 0000000..d6d9537
 +</resources>
 diff --git a/res/values-pt/onfirelos_strings.xml b/res/values-pt/onfirelos_strings.xml
 new file mode 100644
-index 0000000..e9916bc
+index 0000000..7c8ae9d
 --- /dev/null
 +++ b/res/values-pt/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2846,6 +3050,9 @@ index 0000000..e9916bc
 +    <string name="system_monitor_storage">Armazenamento</string>
 +    <string name="webapp_uninstall_message">O app da Web e os ícones dele serão removidos. O que o site armazenou permanece no navegador.</string>
 +    <string name="webapp_uninstall_title">Desinstalar %1$s?</string>
++    <string name="webapp_open_in_browser">Abrir no navegador</string>
++    <string name="system_monitor_case">Carcaça</string>
++    <string name="system_monitor_throttled">Limitado pelo calor</string>
 +</resources>
 diff --git a/res/values-ro/onfirelos_drawer_strings.xml b/res/values-ro/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2862,10 +3069,10 @@ index 0000000..37acd82
 +</resources>
 diff --git a/res/values-ro/onfirelos_strings.xml b/res/values-ro/onfirelos_strings.xml
 new file mode 100644
-index 0000000..271b156
+index 0000000..5eb86a0
 --- /dev/null
 +++ b/res/values-ro/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2875,6 +3082,9 @@ index 0000000..271b156
 +    <string name="system_monitor_storage">Stocare</string>
 +    <string name="webapp_uninstall_message">Aplicația web și pictogramele ei sunt eliminate. Ce a stocat site-ul rămâne în browser.</string>
 +    <string name="webapp_uninstall_title">Dezinstalați %1$s?</string>
++    <string name="webapp_open_in_browser">Deschide în browser</string>
++    <string name="system_monitor_case">Carcasă</string>
++    <string name="system_monitor_throttled">Încetinit din cauza căldurii</string>
 +</resources>
 diff --git a/res/values-ru/onfirelos_drawer_strings.xml b/res/values-ru/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2891,10 +3101,10 @@ index 0000000..a873aa2
 +</resources>
 diff --git a/res/values-ru/onfirelos_strings.xml b/res/values-ru/onfirelos_strings.xml
 new file mode 100644
-index 0000000..adef96c
+index 0000000..76652ae
 --- /dev/null
 +++ b/res/values-ru/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2904,6 +3114,9 @@ index 0000000..adef96c
 +    <string name="system_monitor_storage">Хранилище</string>
 +    <string name="webapp_uninstall_message">Веб-приложение и его значки будут удалены. Данные, сохраненные сайтом, останутся в браузере.</string>
 +    <string name="webapp_uninstall_title">Удалить «%1$s»?</string>
++    <string name="webapp_open_in_browser">Открыть в браузере</string>
++    <string name="system_monitor_case">Корпус</string>
++    <string name="system_monitor_throttled">Замедлено из-за нагрева</string>
 +</resources>
 diff --git a/res/values-si/onfirelos_drawer_strings.xml b/res/values-si/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2920,10 +3133,10 @@ index 0000000..884dd20
 +</resources>
 diff --git a/res/values-si/onfirelos_strings.xml b/res/values-si/onfirelos_strings.xml
 new file mode 100644
-index 0000000..668962a
+index 0000000..67cb21f
 --- /dev/null
 +++ b/res/values-si/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2933,6 +3146,9 @@ index 0000000..668962a
 +    <string name="system_monitor_storage">ගබඩාව</string>
 +    <string name="webapp_uninstall_message">වෙබ් යෙදුම සහ එහි නිරූපක ඉවත් කෙරේ. අඩවිය සුරකින ලද දේ බ්‍රවුසරයේ ඉතිරි වේ.</string>
 +    <string name="webapp_uninstall_title">%1$s අස්ථාපනය කරන්නද?</string>
++    <string name="webapp_open_in_browser">බ්‍රවුසරයේ විවෘත කරන්න</string>
++    <string name="system_monitor_case">ආවරණය</string>
++    <string name="system_monitor_throttled">තාපය නිසා මන්දගාමී කර ඇත</string>
 +</resources>
 diff --git a/res/values-sk/onfirelos_drawer_strings.xml b/res/values-sk/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2949,10 +3165,10 @@ index 0000000..f78795f
 +</resources>
 diff --git a/res/values-sk/onfirelos_strings.xml b/res/values-sk/onfirelos_strings.xml
 new file mode 100644
-index 0000000..2f2f486
+index 0000000..a980275
 --- /dev/null
 +++ b/res/values-sk/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2962,6 +3178,9 @@ index 0000000..2f2f486
 +    <string name="system_monitor_storage">Úložisko</string>
 +    <string name="webapp_uninstall_message">Webová aplikácia a jej ikony budú odstránené. Údaje uložené webom zostanú v prehliadači.</string>
 +    <string name="webapp_uninstall_title">Odinštalovať %1$s?</string>
++    <string name="webapp_open_in_browser">Otvoriť v prehliadači</string>
++    <string name="system_monitor_case">Puzdro</string>
++    <string name="system_monitor_throttled">Spomalené kvôli teplu</string>
 +</resources>
 diff --git a/res/values-sl/onfirelos_drawer_strings.xml b/res/values-sl/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -2978,10 +3197,10 @@ index 0000000..5ba6b60
 +</resources>
 diff --git a/res/values-sl/onfirelos_strings.xml b/res/values-sl/onfirelos_strings.xml
 new file mode 100644
-index 0000000..605d5c4
+index 0000000..c213ad9
 --- /dev/null
 +++ b/res/values-sl/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -2991,6 +3210,9 @@ index 0000000..605d5c4
 +    <string name="system_monitor_storage">Shramba</string>
 +    <string name="webapp_uninstall_message">Spletna aplikacija in njene ikone bodo odstranjene. Podatki, ki jih je shranilo spletno mesto, ostanejo v brskalniku.</string>
 +    <string name="webapp_uninstall_title">Želite odstraniti %1$s?</string>
++    <string name="webapp_open_in_browser">Odpri v brskalniku</string>
++    <string name="system_monitor_case">Ohišje</string>
++    <string name="system_monitor_throttled">Upočasnjeno zaradi vročine</string>
 +</resources>
 diff --git a/res/values-sq/onfirelos_drawer_strings.xml b/res/values-sq/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3007,10 +3229,10 @@ index 0000000..78b743f
 +</resources>
 diff --git a/res/values-sq/onfirelos_strings.xml b/res/values-sq/onfirelos_strings.xml
 new file mode 100644
-index 0000000..cf2369f
+index 0000000..2f254dc
 --- /dev/null
 +++ b/res/values-sq/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3020,6 +3242,9 @@ index 0000000..cf2369f
 +    <string name="system_monitor_storage">Hapësira ruajtëse</string>
 +    <string name="webapp_uninstall_message">Aplikacioni i uebit dhe ikonat e tij do të hiqen. Të dhënat që ka ruajtur sajti mbeten në shfletues.</string>
 +    <string name="webapp_uninstall_title">Të çinstalohet %1$s?</string>
++    <string name="webapp_open_in_browser">Hap në shfletues</string>
++    <string name="system_monitor_case">Trupi</string>
++    <string name="system_monitor_throttled">I ngadalësuar nga nxehtësia</string>
 +</resources>
 diff --git a/res/values-sr/onfirelos_drawer_strings.xml b/res/values-sr/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3036,10 +3261,10 @@ index 0000000..7239581
 +</resources>
 diff --git a/res/values-sr/onfirelos_strings.xml b/res/values-sr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..51d152d
+index 0000000..d63227a
 --- /dev/null
 +++ b/res/values-sr/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3049,6 +3274,9 @@ index 0000000..51d152d
 +    <string name="system_monitor_storage">Меморијски простор</string>
 +    <string name="webapp_uninstall_message">Веб-апликација и њене иконе биће уклоњене. Оно што је сајт сачувао остаје у прегледачу.</string>
 +    <string name="webapp_uninstall_title">Желите да деинсталирате %1$s?</string>
++    <string name="webapp_open_in_browser">Отвори у прегледачу</string>
++    <string name="system_monitor_case">Кућиште</string>
++    <string name="system_monitor_throttled">Успорено због топлоте</string>
 +</resources>
 diff --git a/res/values-sv/onfirelos_drawer_strings.xml b/res/values-sv/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3065,10 +3293,10 @@ index 0000000..211458a
 +</resources>
 diff --git a/res/values-sv/onfirelos_strings.xml b/res/values-sv/onfirelos_strings.xml
 new file mode 100644
-index 0000000..59af6b6
+index 0000000..b85cf26
 --- /dev/null
 +++ b/res/values-sv/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3078,6 +3306,9 @@ index 0000000..59af6b6
 +    <string name="system_monitor_storage">Lagring</string>
 +    <string name="webapp_uninstall_message">Webbappen och dess ikoner tas bort. Det som webbplatsen har sparat finns kvar i webbläsaren.</string>
 +    <string name="webapp_uninstall_title">Vill du avinstallera %1$s?</string>
++    <string name="webapp_open_in_browser">Öppna i webbläsaren</string>
++    <string name="system_monitor_case">Hölje</string>
++    <string name="system_monitor_throttled">Strypt på grund av värme</string>
 +</resources>
 diff --git a/res/values-sw/onfirelos_drawer_strings.xml b/res/values-sw/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3094,10 +3325,10 @@ index 0000000..49632af
 +</resources>
 diff --git a/res/values-sw/onfirelos_strings.xml b/res/values-sw/onfirelos_strings.xml
 new file mode 100644
-index 0000000..65187ab
+index 0000000..f7cbe25
 --- /dev/null
 +++ b/res/values-sw/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3107,6 +3338,9 @@ index 0000000..65187ab
 +    <string name="system_monitor_storage">Hifadhi</string>
 +    <string name="webapp_uninstall_message">Programu ya wavuti na aikoni zake zitaondolewa. Data iliyohifadhiwa na tovuti itabaki kwenye kivinjari.</string>
 +    <string name="webapp_uninstall_title">Ungependa kuondoa %1$s?</string>
++    <string name="webapp_open_in_browser">Fungua kwenye kivinjari</string>
++    <string name="system_monitor_case">Kasha</string>
++    <string name="system_monitor_throttled">Imepunguzwa kasi kwa sababu ya joto</string>
 +</resources>
 diff --git a/res/values-sw600dp/onfirelos_widgets_list_dimens.xml b/res/values-sw600dp/onfirelos_widgets_list_dimens.xml
 new file mode 100644
@@ -3135,10 +3369,10 @@ index 0000000..668fd90
 +</resources>
 diff --git a/res/values-ta/onfirelos_strings.xml b/res/values-ta/onfirelos_strings.xml
 new file mode 100644
-index 0000000..6f59dba
+index 0000000..555713d
 --- /dev/null
 +++ b/res/values-ta/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3148,6 +3382,9 @@ index 0000000..6f59dba
 +    <string name="system_monitor_storage">சேமிப்பகம்</string>
 +    <string name="webapp_uninstall_message">இணைய ஆப்ஸும் அதன் ஐகான்களும் அகற்றப்படும். தளம் சேமித்தவை உலாவியிலேயே இருக்கும்.</string>
 +    <string name="webapp_uninstall_title">%1$s ஆப்ஸை நிறுவல் நீக்கவா?</string>
++    <string name="webapp_open_in_browser">உலாவியில் திற</string>
++    <string name="system_monitor_case">உறை</string>
++    <string name="system_monitor_throttled">வெப்பத்தால் வேகம் குறைக்கப்பட்டது</string>
 +</resources>
 diff --git a/res/values-te/onfirelos_drawer_strings.xml b/res/values-te/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3164,10 +3401,10 @@ index 0000000..3367d4e
 +</resources>
 diff --git a/res/values-te/onfirelos_strings.xml b/res/values-te/onfirelos_strings.xml
 new file mode 100644
-index 0000000..c76c0a7
+index 0000000..86e96d0
 --- /dev/null
 +++ b/res/values-te/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3177,6 +3414,9 @@ index 0000000..c76c0a7
 +    <string name="system_monitor_storage">స్టోరేజ్</string>
 +    <string name="webapp_uninstall_message">వెబ్ యాప్, దాని చిహ్నాలు తీసివేయబడతాయి. సైట్ సేవ్ చేసినవి బ్రౌజర్‌లోనే ఉంటాయి.</string>
 +    <string name="webapp_uninstall_title">%1$s‌ను అన్‌ఇన్‌స్టాల్ చేయాలా?</string>
++    <string name="webapp_open_in_browser">బ్రౌజర్‌లో తెరువు</string>
++    <string name="system_monitor_case">కేస్</string>
++    <string name="system_monitor_throttled">వేడి కారణంగా నెమ్మదించింది</string>
 +</resources>
 diff --git a/res/values-th/onfirelos_drawer_strings.xml b/res/values-th/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3193,10 +3433,10 @@ index 0000000..f06303c
 +</resources>
 diff --git a/res/values-th/onfirelos_strings.xml b/res/values-th/onfirelos_strings.xml
 new file mode 100644
-index 0000000..d8020f0
+index 0000000..5e11da9
 --- /dev/null
 +++ b/res/values-th/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3206,6 +3446,9 @@ index 0000000..d8020f0
 +    <string name="system_monitor_storage">พื้นที่เก็บข้อมูล</string>
 +    <string name="webapp_uninstall_message">ระบบจะนำเว็บแอปและไอคอนออก ข้อมูลที่เว็บไซต์จัดเก็บไว้จะยังอยู่ในเบราว์เซอร์</string>
 +    <string name="webapp_uninstall_title">ถอนการติดตั้ง %1$s ไหม</string>
++    <string name="webapp_open_in_browser">เปิดในเบราว์เซอร์</string>
++    <string name="system_monitor_case">ตัวเครื่อง</string>
++    <string name="system_monitor_throttled">ลดความเร็วเพราะความร้อน</string>
 +</resources>
 diff --git a/res/values-tl/onfirelos_drawer_strings.xml b/res/values-tl/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3222,10 +3465,10 @@ index 0000000..e212a15
 +</resources>
 diff --git a/res/values-tl/onfirelos_strings.xml b/res/values-tl/onfirelos_strings.xml
 new file mode 100644
-index 0000000..c6fcb60
+index 0000000..3e53a7c
 --- /dev/null
 +++ b/res/values-tl/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3235,6 +3478,9 @@ index 0000000..c6fcb60
 +    <string name="system_monitor_storage">Storage</string>
 +    <string name="webapp_uninstall_message">Aalisin ang web app at ang mga icon nito. Mananatili sa browser ang data na na-store ng site.</string>
 +    <string name="webapp_uninstall_title">I-uninstall ang %1$s?</string>
++    <string name="webapp_open_in_browser">Buksan sa browser</string>
++    <string name="system_monitor_case">Casing</string>
++    <string name="system_monitor_throttled">Pinabagal dahil sa init</string>
 +</resources>
 diff --git a/res/values-tr/onfirelos_drawer_strings.xml b/res/values-tr/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3251,10 +3497,10 @@ index 0000000..752d110
 +</resources>
 diff --git a/res/values-tr/onfirelos_strings.xml b/res/values-tr/onfirelos_strings.xml
 new file mode 100644
-index 0000000..79bcf02
+index 0000000..df5e730
 --- /dev/null
 +++ b/res/values-tr/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3264,6 +3510,9 @@ index 0000000..79bcf02
 +    <string name="system_monitor_storage">Depolama</string>
 +    <string name="webapp_uninstall_message">Web uygulaması ve simgeleri kaldırılır. Sitenin depoladığı veriler tarayıcıda kalır.</string>
 +    <string name="webapp_uninstall_title">%1$s kaldırılsın mı?</string>
++    <string name="webapp_open_in_browser">Tarayıcıda aç</string>
++    <string name="system_monitor_case">Kasa</string>
++    <string name="system_monitor_throttled">Isı nedeniyle yavaşlatıldı</string>
 +</resources>
 diff --git a/res/values-uk/onfirelos_drawer_strings.xml b/res/values-uk/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3280,10 +3529,10 @@ index 0000000..fa35e32
 +</resources>
 diff --git a/res/values-uk/onfirelos_strings.xml b/res/values-uk/onfirelos_strings.xml
 new file mode 100644
-index 0000000..fd30c5a
+index 0000000..cde16fb
 --- /dev/null
 +++ b/res/values-uk/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3293,6 +3542,9 @@ index 0000000..fd30c5a
 +    <string name="system_monitor_storage">Пам’ять</string>
 +    <string name="webapp_uninstall_message">Веб-додаток і його значки буде видалено. Дані, збережені сайтом, залишаться в браузері.</string>
 +    <string name="webapp_uninstall_title">Видалити «%1$s»?</string>
++    <string name="webapp_open_in_browser">Відкрити в браузері</string>
++    <string name="system_monitor_case">Корпус</string>
++    <string name="system_monitor_throttled">Сповільнено через нагрівання</string>
 +</resources>
 diff --git a/res/values-ur/onfirelos_drawer_strings.xml b/res/values-ur/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3309,10 +3561,10 @@ index 0000000..eb03317
 +</resources>
 diff --git a/res/values-ur/onfirelos_strings.xml b/res/values-ur/onfirelos_strings.xml
 new file mode 100644
-index 0000000..302adbc
+index 0000000..4d5dbe4
 --- /dev/null
 +++ b/res/values-ur/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3322,6 +3574,9 @@ index 0000000..302adbc
 +    <string name="system_monitor_storage">اسٹوریج</string>
 +    <string name="webapp_uninstall_message">ویب ایپ اور اس کے آئیکنز ہٹا دیے جائیں گے۔ سائٹ نے جو کچھ محفوظ کیا ہے وہ براؤزر میں رہے گا۔</string>
 +    <string name="webapp_uninstall_title">%1$s کو اَن انسٹال کریں؟</string>
++    <string name="webapp_open_in_browser">براؤزر میں کھولیں</string>
++    <string name="system_monitor_case">کیس</string>
++    <string name="system_monitor_throttled">حرارت کی وجہ سے سست</string>
 +</resources>
 diff --git a/res/values-uz/onfirelos_drawer_strings.xml b/res/values-uz/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3338,10 +3593,10 @@ index 0000000..22ccbe4
 +</resources>
 diff --git a/res/values-uz/onfirelos_strings.xml b/res/values-uz/onfirelos_strings.xml
 new file mode 100644
-index 0000000..721faf2
+index 0000000..38fb075
 --- /dev/null
 +++ b/res/values-uz/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3351,6 +3606,9 @@ index 0000000..721faf2
 +    <string name="system_monitor_storage">Xotira</string>
 +    <string name="webapp_uninstall_message">Veb ilova va uning belgilari olib tashlanadi. Sayt saqlagan maʼlumotlar brauzerda qoladi.</string>
 +    <string name="webapp_uninstall_title">%1$s o‘chirib tashlansinmi?</string>
++    <string name="webapp_open_in_browser">Brauzerda ochish</string>
++    <string name="system_monitor_case">Korpus</string>
++    <string name="system_monitor_throttled">Qizish sababli sekinlashtirildi</string>
 +</resources>
 diff --git a/res/values-vi/onfirelos_drawer_strings.xml b/res/values-vi/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3367,10 +3625,10 @@ index 0000000..f6eeff1
 +</resources>
 diff --git a/res/values-vi/onfirelos_strings.xml b/res/values-vi/onfirelos_strings.xml
 new file mode 100644
-index 0000000..7fcb3b0
+index 0000000..f3538a2
 --- /dev/null
 +++ b/res/values-vi/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3380,6 +3638,9 @@ index 0000000..7fcb3b0
 +    <string name="system_monitor_storage">Bộ nhớ</string>
 +    <string name="webapp_uninstall_message">Ứng dụng web và các biểu tượng của ứng dụng sẽ bị xóa. Dữ liệu mà trang web đã lưu vẫn còn trong trình duyệt.</string>
 +    <string name="webapp_uninstall_title">Gỡ cài đặt %1$s?</string>
++    <string name="webapp_open_in_browser">Mở trong trình duyệt</string>
++    <string name="system_monitor_case">Vỏ máy</string>
++    <string name="system_monitor_throttled">Bị giảm tốc do nhiệt</string>
 +</resources>
 diff --git a/res/values-zh-rCN/onfirelos_drawer_strings.xml b/res/values-zh-rCN/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3396,10 +3657,10 @@ index 0000000..f80814c
 +</resources>
 diff --git a/res/values-zh-rCN/onfirelos_strings.xml b/res/values-zh-rCN/onfirelos_strings.xml
 new file mode 100644
-index 0000000..8050cf8
+index 0000000..12a6352
 --- /dev/null
 +++ b/res/values-zh-rCN/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3409,6 +3670,9 @@ index 0000000..8050cf8
 +    <string name="system_monitor_storage">存储空间</string>
 +    <string name="webapp_uninstall_message">系统将移除此网页应用及其图标。网站存储的数据会保留在浏览器中。</string>
 +    <string name="webapp_uninstall_title">要卸载“%1$s”吗？</string>
++    <string name="webapp_open_in_browser">在浏览器中打开</string>
++    <string name="system_monitor_case">机身</string>
++    <string name="system_monitor_throttled">因发热而降频</string>
 +</resources>
 diff --git a/res/values-zh-rHK/onfirelos_drawer_strings.xml b/res/values-zh-rHK/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3425,10 +3689,10 @@ index 0000000..1e4f458
 +</resources>
 diff --git a/res/values-zh-rHK/onfirelos_strings.xml b/res/values-zh-rHK/onfirelos_strings.xml
 new file mode 100644
-index 0000000..ab6f823
+index 0000000..1a11555
 --- /dev/null
 +++ b/res/values-zh-rHK/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3438,6 +3702,9 @@ index 0000000..ab6f823
 +    <string name="system_monitor_storage">儲存空間</string>
 +    <string name="webapp_uninstall_message">系統將移除此網頁應用程式及其圖示。網站儲存的資料會保留在瀏覽器中。</string>
 +    <string name="webapp_uninstall_title">要解除安裝「%1$s」嗎？</string>
++    <string name="webapp_open_in_browser">在瀏覽器中開啟</string>
++    <string name="system_monitor_case">機身</string>
++    <string name="system_monitor_throttled">因發熱而降頻</string>
 +</resources>
 diff --git a/res/values-zh-rTW/onfirelos_drawer_strings.xml b/res/values-zh-rTW/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3454,10 +3721,10 @@ index 0000000..1e4f458
 +</resources>
 diff --git a/res/values-zh-rTW/onfirelos_strings.xml b/res/values-zh-rTW/onfirelos_strings.xml
 new file mode 100644
-index 0000000..0b5d972
+index 0000000..24f0e27
 --- /dev/null
 +++ b/res/values-zh-rTW/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3467,6 +3734,9 @@ index 0000000..0b5d972
 +    <string name="system_monitor_storage">儲存空間</string>
 +    <string name="webapp_uninstall_message">系統將移除這個網頁應用程式及其圖示。網站儲存的資料會保留在瀏覽器中。</string>
 +    <string name="webapp_uninstall_title">要解除安裝「%1$s」嗎？</string>
++    <string name="webapp_open_in_browser">在瀏覽器中開啟</string>
++    <string name="system_monitor_case">機身</string>
++    <string name="system_monitor_throttled">因過熱而降頻</string>
 +</resources>
 diff --git a/res/values-zu/onfirelos_drawer_strings.xml b/res/values-zu/onfirelos_drawer_strings.xml
 new file mode 100644
@@ -3483,10 +3753,10 @@ index 0000000..f8dc551
 +</resources>
 diff --git a/res/values-zu/onfirelos_strings.xml b/res/values-zu/onfirelos_strings.xml
 new file mode 100644
-index 0000000..db0391b
+index 0000000..525b919
 --- /dev/null
 +++ b/res/values-zu/onfirelos_strings.xml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <string name="system_monitor_cpu">CPU</string>
@@ -3496,6 +3766,9 @@ index 0000000..db0391b
 +    <string name="system_monitor_storage">Isitoreji</string>
 +    <string name="webapp_uninstall_message">Uhlelo lokusebenza lwewebhu nezithonjana zalo kuzosuswa. Okulondolozwe yisayithi kuhlala esipheqululini.</string>
 +    <string name="webapp_uninstall_title">Khipha i-%1$s?</string>
++    <string name="webapp_open_in_browser">Vula kusiphequluli</string>
++    <string name="system_monitor_case">Ikesi</string>
++    <string name="system_monitor_throttled">Kwehlisiwe ngenxa yokushisa</string>
 +</resources>
 diff --git a/res/values/dimens.xml b/res/values/dimens.xml
 index 4032575..d4c9c9e 100644
@@ -3590,10 +3863,10 @@ index 0000000..629ef64
 +</resources>
 diff --git a/res/values/onfirelos_strings.xml b/res/values/onfirelos_strings.xml
 new file mode 100644
-index 0000000..7bee62b
+index 0000000..7a74fa1
 --- /dev/null
 +++ b/res/values/onfirelos_strings.xml
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,32 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 The ON-FireLOS Project
 +
@@ -3620,6 +3893,11 @@ index 0000000..7bee62b
 +    <string name="system_monitor_ram">RAM</string>
 +    <string name="system_monitor_gpu">GPU</string>
 +    <string name="system_monitor_storage">Storage</string>
++    <!-- The case temperature in the system monitor, e.g. "Case 34 °C". -->
++    <string name="system_monitor_case">Case</string>
++    <!-- The system monitor: heat holds the processor below its top clock. -->
++    <string name="system_monitor_throttled">Throttled by heat</string>
++    <string name="webapp_open_in_browser">Open in browser</string>
 +</resources>
 diff --git a/res/values/onfirelos_widgets_colors.xml b/res/values/onfirelos_widgets_colors.xml
 new file mode 100644
@@ -4387,7 +4665,7 @@ index 0000000..24fd430
 +    }
 +}
 diff --git a/src/com/android/launcher3/Launcher.java b/src/com/android/launcher3/Launcher.java
-index 47f8754..f078105 100644
+index 47f8754..7ef061d 100644
 --- a/src/com/android/launcher3/Launcher.java
 +++ b/src/com/android/launcher3/Launcher.java
 @@ -79,6 +79,7 @@ import com.android.launcher3.Workspace.ItemOperator;
@@ -4452,19 +4730,20 @@ index 47f8754..f078105 100644
  
          if (mLauncherCallbacks != null) {
              mLauncherCallbacks.bindAllApplications(apps);
+@@ -2381,7 +2396,7 @@ public class Launcher extends BaseDraggingActivity implements LauncherExterns,
+                         KeyEvent.KEYCODE_O, KeyEvent.META_CTRL_ON));
+             }
+             if (currentFocus.getTag() instanceof ItemInfo
+-                    && DeepShortcutManager.supportsShortcuts((ItemInfo) currentFocus.getTag())) {
++                    && DeepShortcutManager.supportsPopup((ItemInfo) currentFocus.getTag())) {
+                 shortcutInfos.add(new KeyboardShortcutInfo(
+                         getString(R.string.shortcuts_menu_with_notifications_description),
+                         KeyEvent.KEYCODE_S, KeyEvent.META_CTRL_ON));
 diff --git a/src/com/android/launcher3/SecondaryDropTarget.java b/src/com/android/launcher3/SecondaryDropTarget.java
-index 76e85e2..929539c 100644
+index 76e85e2..af02738 100644
 --- a/src/com/android/launcher3/SecondaryDropTarget.java
 +++ b/src/com/android/launcher3/SecondaryDropTarget.java
-@@ -9,6 +9,7 @@ import static com.android.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP
- import static com.android.launcher3.accessibility.LauncherAccessibilityDelegate.RECONFIGURE;
- import static com.android.launcher3.accessibility.LauncherAccessibilityDelegate.UNINSTALL;
- 
-+import android.app.AlertDialog;
- import android.appwidget.AppWidgetHostView;
- import android.appwidget.AppWidgetManager;
- import android.appwidget.AppWidgetProviderInfo;
-@@ -136,6 +137,11 @@ public class SecondaryDropTarget extends ButtonDropTarget implements OnAlarmList
+@@ -136,6 +136,11 @@ public class SecondaryDropTarget extends ButtonDropTarget implements OnAlarmList
              return false;
          }
  
@@ -4476,7 +4755,7 @@ index 76e85e2..929539c 100644
          if (info instanceof ItemInfoWithIcon) {
              ItemInfoWithIcon iconInfo = (ItemInfoWithIcon) info;
              if ((iconInfo.runtimeStatusFlags & FLAG_SYSTEM_MASK) != 0) {
-@@ -230,6 +236,13 @@ public class SecondaryDropTarget extends ButtonDropTarget implements OnAlarmList
+@@ -230,6 +235,13 @@ public class SecondaryDropTarget extends ButtonDropTarget implements OnAlarmList
          }
          // else: mCurrentAccessibilityAction == UNINSTALL
  
@@ -4490,18 +4769,12 @@ index 76e85e2..929539c 100644
          ComponentName cn = getUninstallTarget(info);
          if (cn == null) {
              // System applications cannot be installed. For now, show a toast explaining that.
-@@ -249,6 +262,16 @@ public class SecondaryDropTarget extends ButtonDropTarget implements OnAlarmList
+@@ -249,6 +261,10 @@ public class SecondaryDropTarget extends ButtonDropTarget implements OnAlarmList
          }
      }
  
 +    private void confirmWebAppUninstall(ItemInfo info) {
-+        new AlertDialog.Builder(mLauncher)
-+                .setTitle(mLauncher.getString(R.string.webapp_uninstall_title, info.title))
-+                .setMessage(R.string.webapp_uninstall_message)
-+                .setPositiveButton(R.string.uninstall_drop_target_label,
-+                        (dialog, which) -> WebAppInfo.uninstall(mLauncher, info))
-+                .setNegativeButton(android.R.string.cancel, null)
-+                .show();
++        WebAppInfo.confirmUninstall(mLauncher, info);
 +    }
 +
      @Override
@@ -4814,10 +5087,10 @@ index baf6d87..186705f 100644
              // Center the icon/folder
 diff --git a/src/com/android/launcher3/WebAppInfo.java b/src/com/android/launcher3/WebAppInfo.java
 new file mode 100644
-index 0000000..bc080fc
+index 0000000..3d5dd97
 --- /dev/null
 +++ b/src/com/android/launcher3/WebAppInfo.java
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,166 @@
 +/*
 + * Copyright (C) 2026 The ON-FireLOS Project
 + *
@@ -4897,6 +5170,16 @@ index 0000000..bc080fc
 +        return false;
 +    }
 +
++    /** The browser's key of a web app (its shortcut id without the prefix), or null. */
++    public static String webAppKey(ItemInfo info) {
++        if (!isWebApp(info)) {
++            return null;
++        }
++        ShortcutKey key = keyOf(info);
++        String id = key == null ? null : key.getId();
++        return id == null || !id.startsWith(ID_PREFIX) ? null : id.substring(ID_PREFIX.length());
++    }
++
 +    public static ShortcutKey keyOf(ItemInfo info) {
 +        if (info instanceof WebAppInfo) {
 +            return ShortcutKey.fromInfo(((WebAppInfo) info).mShortcut);
@@ -4955,12 +5238,99 @@ index 0000000..bc080fc
 +    }
 +
 +    /** Uninstall: the pin is the installation. */
++    /** Asks first; the web app's title in the question. */
++    public static void confirmUninstall(Launcher launcher, ItemInfo info) {
++        new android.app.AlertDialog.Builder(launcher)
++                .setTitle(launcher.getString(R.string.webapp_uninstall_title, info.title))
++                .setMessage(R.string.webapp_uninstall_message)
++                .setPositiveButton(R.string.uninstall_drop_target_label,
++                        (dialog, which) -> uninstall(launcher, info))
++                .setNegativeButton(android.R.string.cancel, null)
++                .show();
++    }
++
 +    public static void uninstall(Context context, ItemInfo info) {
 +        // Two binder calls into the shortcut service: not on the UI thread.
 +        final ShortcutKey key = keyOf(info);
 +        final Context app = context.getApplicationContext();
 +        new Handler(LauncherModel.getWorkerLooper()).post(
 +                () -> DeepShortcutManager.getInstance(app).unpinShortcut(key));
++    }
++}
+diff --git a/src/com/android/launcher3/WebAppPinReceiver.java b/src/com/android/launcher3/WebAppPinReceiver.java
+new file mode 100644
+index 0000000..1bccdba
+--- /dev/null
++++ b/src/com/android/launcher3/WebAppPinReceiver.java
+@@ -0,0 +1,70 @@
++/*
++ * Copyright (C) 2026 The ON-FireLOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.launcher3;
++
++import android.content.BroadcastReceiver;
++import android.content.Context;
++import android.content.Intent;
++import android.os.Handler;
++import android.os.Process;
++
++import com.android.launcher3.shortcuts.DeepShortcutManager;
++import com.android.launcher3.shortcuts.ShortcutInfoCompat;
++import com.android.launcher3.shortcuts.ShortcutKey;
++
++import java.util.Collections;
++import java.util.List;
++
++/**
++ * ON-FireLOS: a web app that comes with the ROM, from the browser (Jelly): pinned and
++ * placed without the confirmation a web app installed by hand gets. Only for the
++ * browser's own web app shortcuts while they are published and not yet pinned; the
++ * sender needs the right to install shortcuts.
++ */
++public class WebAppPinReceiver extends BroadcastReceiver {
++    @Override
++    public void onReceive(Context context, Intent intent) {
++        final String id = intent.getStringExtra("shortcut_id");
++        if (!WebAppInfo.isWebApp(WebAppInfo.PACKAGE, id)) {
++            return;
++        }
++        final Context app = context.getApplicationContext();
++        final PendingResult result = goAsync();
++        // Binder calls into the shortcut service: not on the main thread.
++        new Handler(LauncherModel.getWorkerLooper()).post(() -> {
++            try {
++                DeepShortcutManager shortcuts = DeepShortcutManager.getInstance(app);
++                List<ShortcutInfoCompat> found = shortcuts.queryForFullDetails(
++                        WebAppInfo.PACKAGE, Collections.singletonList(id),
++                        Process.myUserHandle());
++                if (found.isEmpty()) {
++                    return;
++                }
++                ShortcutInfoCompat shortcut = found.get(0);
++                // Only one the browser has just published and nobody has pinned yet: the
++                // browser removes the published copy once pinned, so any app holding the
++                // shortcut permission cannot place a web app a second time.
++                if (!shortcut.isDynamic() || shortcut.isPinned()) {
++                    return;
++                }
++                shortcuts.pinShortcut(ShortcutKey.fromInfo(shortcut));
++                InstallShortcutReceiver.queueShortcut(shortcut, app);
++            } finally {
++                result.finish();
++            }
++        });
 +    }
 +}
 diff --git a/src/com/android/launcher3/Workspace.java b/src/com/android/launcher3/Workspace.java
@@ -4988,6 +5358,19 @@ index de7e6d8..c7e908e 100644
          loc[0] = r.left;
          loc[1] = r.top;
  
+diff --git a/src/com/android/launcher3/accessibility/LauncherAccessibilityDelegate.java b/src/com/android/launcher3/accessibility/LauncherAccessibilityDelegate.java
+index 81a0e1d..d3f6107 100644
+--- a/src/com/android/launcher3/accessibility/LauncherAccessibilityDelegate.java
++++ b/src/com/android/launcher3/accessibility/LauncherAccessibilityDelegate.java
+@@ -114,7 +114,7 @@ public class LauncherAccessibilityDelegate extends AccessibilityDelegate impleme
+ 
+         // If the request came from keyboard, do not add custom shortcuts as that is already
+         // exposed as a direct shortcut
+-        if (!fromKeyboard && DeepShortcutManager.supportsShortcuts(item)) {
++        if (!fromKeyboard && DeepShortcutManager.supportsPopup(item)) {
+             info.addAction(mActions.get(NotificationListener.getInstanceIfConnected() != null
+                     ? SHORTCUTS_AND_NOTIFICATIONS : DEEP_SHORTCUTS));
+         }
 diff --git a/src/com/android/launcher3/allapps/AllAppsContainerView.java b/src/com/android/launcher3/allapps/AllAppsContainerView.java
 index d3aede0..4ae265b 100644
 --- a/src/com/android/launcher3/allapps/AllAppsContainerView.java
@@ -5451,6 +5834,68 @@ index 333fe59..10f44b1 100644
          if (!badged) {
              result.color = Themes.getColorAccent(mContext);
              result.icon = unbadgedBitmap;
+diff --git a/src/com/android/launcher3/graphics/TriangleShape.java b/src/com/android/launcher3/graphics/TriangleShape.java
+deleted file mode 100644
+index cce4e3c..0000000
+--- a/src/com/android/launcher3/graphics/TriangleShape.java
++++ /dev/null
+@@ -1,56 +0,0 @@
+-/*
+- * Copyright (C) 2016 The Android Open Source Project
+- *
+- * Licensed under the Apache License, Version 2.0 (the "License");
+- * you may not use this file except in compliance with the License.
+- * You may obtain a copy of the License at
+- *
+- *      http://www.apache.org/licenses/LICENSE-2.0
+- *
+- * Unless required by applicable law or agreed to in writing, software
+- * distributed under the License is distributed on an "AS IS" BASIS,
+- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+- * See the License for the specific language governing permissions and
+- * limitations under the License.
+- */
+-
+-package com.android.launcher3.graphics;
+-
+-import android.graphics.Outline;
+-import android.graphics.Path;
+-import android.graphics.drawable.shapes.PathShape;
+-import android.support.annotation.NonNull;
+-
+-/**
+- * Wrapper around {@link android.graphics.drawable.shapes.PathShape}
+- * that creates a shape with a triangular path (pointing up or down).
+- */
+-public class TriangleShape extends PathShape {
+-    private Path mTriangularPath;
+-
+-    public TriangleShape(Path path, float stdWidth, float stdHeight) {
+-        super(path, stdWidth, stdHeight);
+-        mTriangularPath = path;
+-    }
+-
+-    public static TriangleShape create(float width, float height, boolean isPointingUp) {
+-        Path triangularPath = new Path();
+-        if (isPointingUp) {
+-            triangularPath.moveTo(0, height);
+-            triangularPath.lineTo(width, height);
+-            triangularPath.lineTo(width / 2, 0);
+-            triangularPath.close();
+-        } else {
+-            triangularPath.moveTo(0, 0);
+-            triangularPath.lineTo(width / 2, height);
+-            triangularPath.lineTo(width, 0);
+-            triangularPath.close();
+-        }
+-        return new TriangleShape(triangularPath, width, height);
+-    }
+-
+-    @Override
+-    public void getOutline(@NonNull Outline outline) {
+-        outline.setConvexPath(mTriangularPath);
+-    }
+-}
 diff --git a/src/com/android/launcher3/model/BgDataModel.java b/src/com/android/launcher3/model/BgDataModel.java
 index fff1e69..55808c5 100644
 --- a/src/com/android/launcher3/model/BgDataModel.java
@@ -5613,11 +6058,106 @@ index be666a6..3d6b355 100644
  
          mArrow.setPivotX(arrowLp.width / 2);
          mArrow.setPivotY(mIsAboveIcon ? 0 : arrowLp.height);
+diff --git a/src/com/android/launcher3/popup/PopupContainerWithArrow.java b/src/com/android/launcher3/popup/PopupContainerWithArrow.java
+index 16514e1..2a016c2 100644
+--- a/src/com/android/launcher3/popup/PopupContainerWithArrow.java
++++ b/src/com/android/launcher3/popup/PopupContainerWithArrow.java
+@@ -176,7 +176,7 @@ public class PopupContainerWithArrow extends ArrowPopup implements DragSource,
+             return null;
+         }
+         ItemInfo itemInfo = (ItemInfo) icon.getTag();
+-        if (!DeepShortcutManager.supportsShortcuts(itemInfo)) {
++        if (!DeepShortcutManager.supportsPopup(itemInfo)) {
+             return null;
+         }
+ 
+diff --git a/src/com/android/launcher3/popup/PopupDataProvider.java b/src/com/android/launcher3/popup/PopupDataProvider.java
+index f1b8ec0..d8dfd01 100644
+--- a/src/com/android/launcher3/popup/PopupDataProvider.java
++++ b/src/com/android/launcher3/popup/PopupDataProvider.java
+@@ -191,8 +191,22 @@ public class PopupDataProvider implements NotificationListener.NotificationsChan
+                 : notificationListener.getNotificationsForKeys(notificationKeys);
+     }
+ 
++    // ON-FireLOS: a web app's menu. App info and widgets would be the browser's.
++    private static final SystemShortcut[] WEB_APP_SHORTCUTS = new SystemShortcut[] {
++            new SystemShortcut.OpenInBrowser(),
++            new SystemShortcut.UninstallWebApp()
++    };
++
+     public @NonNull List<SystemShortcut> getEnabledSystemShortcutsForItem(ItemInfo info) {
+         List<SystemShortcut> systemShortcuts = new ArrayList<>();
++        if (com.android.launcher3.WebAppInfo.isWebApp(info)) {
++            for (SystemShortcut systemShortcut : WEB_APP_SHORTCUTS) {
++                if (systemShortcut.getOnClickListener(mLauncher, info) != null) {
++                    systemShortcuts.add(systemShortcut);
++                }
++            }
++            return systemShortcuts;
++        }
+         for (SystemShortcut systemShortcut : SYSTEM_SHORTCUTS) {
+             if (systemShortcut.getOnClickListener(mLauncher, info) != null) {
+                 systemShortcuts.add(systemShortcut);
+diff --git a/src/com/android/launcher3/popup/SystemShortcut.java b/src/com/android/launcher3/popup/SystemShortcut.java
+index a5bf68c..9838f50 100644
+--- a/src/com/android/launcher3/popup/SystemShortcut.java
++++ b/src/com/android/launcher3/popup/SystemShortcut.java
+@@ -124,6 +124,50 @@ public abstract class SystemShortcut<T extends BaseDraggingActivity> extends Ite
+         }
+     }
+ 
++    /** ON-FireLOS: a web app's site in the browser, as a tab instead of its own window. */
++    public static class OpenInBrowser extends SystemShortcut {
++        public OpenInBrowser() {
++            super(R.drawable.ic_open_in_browser_no_shadow, R.string.webapp_open_in_browser);
++        }
++
++        @Override
++        public View.OnClickListener getOnClickListener(
++                BaseDraggingActivity activity, ItemInfo itemInfo) {
++            // Android keeps a shortcut's intent from the launcher; the browser looks the
++            // address up by the web app's key.
++            final String key = com.android.launcher3.WebAppInfo.webAppKey(itemInfo);
++            if (key == null) {
++                return null;
++            }
++            return view -> {
++                AbstractFloatingView.closeAllOpenViews(activity);
++                Intent intent = new Intent("org.lineageos.jelly.action.OPEN_WEBAPP_IN_BROWSER")
++                        .setPackage(com.android.launcher3.WebAppInfo.PACKAGE)
++                        .putExtra("webapp_key", key)
++                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
++                activity.startActivitySafely(view, intent, null);
++            };
++        }
++    }
++
++    /** ON-FireLOS: removes a web app, after asking - the same as dropping it on uninstall. */
++    public static class UninstallWebApp extends SystemShortcut<Launcher> {
++        public UninstallWebApp() {
++            super(R.drawable.ic_uninstall_no_shadow, R.string.uninstall_drop_target_label);
++        }
++
++        @Override
++        public View.OnClickListener getOnClickListener(Launcher launcher, ItemInfo itemInfo) {
++            if (!Utilities.isWorkspaceEditAllowed(launcher.getApplicationContext())) {
++                return null;
++            }
++            return view -> {
++                AbstractFloatingView.closeAllOpenViews(launcher);
++                com.android.launcher3.WebAppInfo.confirmUninstall(launcher, itemInfo);
++            };
++        }
++    }
++
+     protected static void dismissTaskMenuView(BaseDraggingActivity activity) {
+         AbstractFloatingView.closeOpenViews(activity, true,
+             AbstractFloatingView.TYPE_ALL & ~AbstractFloatingView.TYPE_REBIND_SAFE);
 diff --git a/src/com/android/launcher3/shortcuts/DeepShortcutManager.java b/src/com/android/launcher3/shortcuts/DeepShortcutManager.java
-index 24e2e2f..55bf0d4 100644
+index 24e2e2f..8adc162 100644
 --- a/src/com/android/launcher3/shortcuts/DeepShortcutManager.java
 +++ b/src/com/android/launcher3/shortcuts/DeepShortcutManager.java
-@@ -67,8 +67,10 @@ public class DeepShortcutManager {
+@@ -67,8 +67,20 @@ public class DeepShortcutManager {
      public static boolean supportsShortcuts(ItemInfo info) {
          boolean isItemPromise = info instanceof com.android.launcher3.ShortcutInfo
                  && ((com.android.launcher3.ShortcutInfo) info).hasPromiseIconUi();
@@ -5626,6 +6166,16 @@ index 24e2e2f..55bf0d4 100644
 -                && !info.isDisabled() && !isItemPromise;
 +                && !info.isDisabled() && !isItemPromise
 +                && !(info instanceof com.android.launcher3.WebAppInfo);
++    }
++
++    /**
++     * ON-FireLOS: whether the icon opens a long-press menu. Apps as before, and web apps:
++     * theirs has no shortcuts (those would be the browser's), only opening the site in
++     * the browser and uninstalling (PopupDataProvider).
++     */
++    public static boolean supportsPopup(ItemInfo info) {
++        return supportsShortcuts(info) || (com.android.launcher3.WebAppInfo.isWebApp(info)
++                && !info.isDisabled());
      }
  
      public boolean wasLastCallSuccess() {
@@ -6255,10 +6805,10 @@ index 00720c4..5884059 100644
          } else {
 diff --git a/src/com/android/launcher3/widget/custom/SystemMonitorView.java b/src/com/android/launcher3/widget/custom/SystemMonitorView.java
 new file mode 100644
-index 0000000..b50e655
+index 0000000..12af5c8
 --- /dev/null
 +++ b/src/com/android/launcher3/widget/custom/SystemMonitorView.java
-@@ -0,0 +1,267 @@
+@@ -0,0 +1,419 @@
 +/*
 + * Copyright (C) 2026 The ON-FireLOS Project
 + *
@@ -6293,12 +6843,15 @@ index 0000000..b50e655
 +import java.io.IOException;
 +
 +/**
-+ * The home screen's view of CPU, memory, GPU and storage use.
++ * The home screen's view of CPU, memory, GPU and storage use, with the
++ * clock and temperature of the chip, the temperature of the case and a hint
++ * when the system holds the clock back because of heat.
 + *
 + * A custom widget: a plain view inside the launcher, not an app widget in
 + * another process. It samples only while it is on screen - the launcher's
 + * window hides it as soon as an app is in front - so it costs nothing the
-+ * rest of the time.
++ * rest of the time. Every value is one small kernel file; none of them wakes
++ * a device or takes a lock.
 + */
 +public class SystemMonitorView extends View {
 +    private static final long INTERVAL_MS = 2000;
@@ -6327,6 +6880,23 @@ index 0000000..b50e655
 +    private long mLastTotal = -1;
 +    private int mTicks;
 +
++    // Chip and case temperature: found by the zone's name, since the zone
++    // numbers depend on the order the drivers load in. null: none or not
++    // readable yet; looked for again about once a minute until found.
++    private static final String ZONES = "/sys/devices/virtual/thermal/thermal_zone";
++    private String mChipZone;
++    private String mCaseZone;
++    private int mZoneSearchIn;
++    // Highest clock of each CPU cluster in kHz, remembered once a core of it
++    // was online: little cores 0-1, big cores 2-3.
++    private final long[] mClusterMax = { -1, -1 };
++    private final String[] mShort = new String[4];
++    private boolean mThrottled;
++    private String mCase;
++    private final String mCaseLabel;
++    private final String mThrottledLabel;
++    private final Paint mWarn = new Paint(Paint.ANTI_ALIAS_FLAG);
++
 +    private final Runnable mSample = new Runnable() {
 +        @Override
 +        public void run() {
@@ -6348,6 +6918,10 @@ index 0000000..b50e655
 +        mText.setColor(0xFFFFFFFF);
 +        mValue.setColor(0xB3FFFFFF);
 +        mValue.setTextAlign(Paint.Align.RIGHT);
++        mWarn.setColor(0xFFFFB74D);
++        mWarn.setTextAlign(Paint.Align.RIGHT);
++        mCaseLabel = context.getString(R.string.system_monitor_case);
++        mThrottledLabel = context.getString(R.string.system_monitor_throttled);
 +        // The system accent of the dark theme: the widget's own background is
 +        // dark whatever the launcher's theme, and the light theme's accent is
 +        // made for white.
@@ -6372,6 +6946,8 @@ index 0000000..b50e655
 +        if (brightness < 128) {
 +            mAccent = Themes.getColorAccent(new ContextThemeWrapper(getContext(),
 +                    android.R.style.Theme_DeviceDefault_Light));
++            // Amber is too faint on a light ground; a deep orange instead.
++            mWarn.setColor(0xFFE65100);
 +        }
 +        invalidate();
 +    }
@@ -6408,9 +6984,115 @@ index 0000000..b50e655
 +            mLoad[RAM] = -1;
 +        }
 +        sampleGpu();
++        try {
++            sampleClocks();
++        } catch (RuntimeException e) {
++            mDetail[CPU] = mShort[CPU] = mDetail[GPU] = mShort[GPU] = mCase = null;
++            mThrottled = false;
++        }
 +        if (mTicks++ % STORAGE_EVERY == 0) {
 +            sampleStorage();
 +        }
++    }
++
++    /**
++     * Clock and temperature of the chip, the case temperature, and whether
++     * the thermal limits hold a cluster or the GPU below its top speed.
++     */
++    private void sampleClocks() {
++        if (mChipZone == null && mZoneSearchIn-- <= 0) {
++            mZoneSearchIn = 30;
++            for (int i = 0; i < 32; i++) {
++                String type = read(ZONES + i + "/type");
++                if (type == null) {
++                    continue;
++                }
++                type = type.trim();
++                if (type.equals("mtktscpu")) {
++                    mChipZone = ZONES + i + "/temp";
++                } else if (type.equals("tmp103")) {
++                    mCaseZone = ZONES + i + "/temp";
++                }
++            }
++        }
++        final int chip = celsius(mChipZone);
++        final int caseTemp = celsius(mCaseZone);
++        mCase = caseTemp == Integer.MIN_VALUE ? null : mCaseLabel + " " + caseTemp + " °C";
++
++        // Fastest core that is online; offline cores have no cpufreq files.
++        long khz = -1;
++        for (int cpu = 0; cpu < 4; cpu++) {
++            String dir = "/sys/devices/system/cpu/cpu" + cpu + "/cpufreq/";
++            long cur = number(read(dir + "scaling_cur_freq"));
++            if (cur <= 0) {
++                continue;
++            }
++            khz = Math.max(khz, cur);
++            if (mClusterMax[cpu / 2] < 0) {
++                mClusterMax[cpu / 2] = number(read(dir + "cpuinfo_max_freq"));
++            }
++        }
++        String clock = khz > 0 ? String.format("%.1f GHz", khz / 1e6) : null;
++        String temp = chip == Integer.MIN_VALUE ? null : chip + " °C";
++        mShort[CPU] = temp != null ? temp : clock;
++        mDetail[CPU] = clock != null && temp != null ? clock + " · " + temp : mShort[CPU];
++
++        // The limits the thermal and power code set, per cluster in order
++        // little, big: a top clock below the cluster's own, or fewer cores.
++        boolean throttled = false;
++        String limits = read("/proc/cpufreq/cpufreq_limited_power");
++        if (limits != null) {
++            int at = 0;
++            for (int cluster = 0; cluster < 2; cluster++) {
++                at = limits.indexOf("limited_max_freq = ", at);
++                if (at < 0) {
++                    break;
++                }
++                long limit = number(limits.substring(at + 19));
++                int n = limits.indexOf("limited_max_ncpu = ", at);
++                long cores = n < 0 ? 2 : number(limits.substring(n + 19));
++                if ((mClusterMax[cluster] > 0 && limit > 0 && limit < mClusterMax[cluster])
++                        || (cores > 0 && cores < 2)) {
++                    throttled = true;
++                }
++                at = n < 0 ? at + 1 : n;
++            }
++        }
++
++        // The GPU: its clock, and the highest step the limits still allow
++        // (0 is the top one).
++        String gpu = read("/proc/gpufreq/gpufreq_var_dump");
++        long gpuKhz = number(after(gpu, "g_cur_gpu_freq = "));
++        mShort[GPU] = mDetail[GPU] = gpuKhz > 0 ? (gpuKhz / 1000) + " MHz" : null;
++        if (number(after(gpu, "g_limited_max_id = ")) > 0) {
++            throttled = true;
++        }
++        mThrottled = throttled;
++    }
++
++    /** Whole degrees from a thermal zone, MIN_VALUE if there is none. */
++    private int celsius(String zone) {
++        long milli = zone == null ? -1 : number(read(zone));
++        // Below zero or absurdly hot: a sensor that is not there.
++        return milli <= 0 || milli > 150000 ? Integer.MIN_VALUE : (int) ((milli + 500) / 1000);
++    }
++
++    /** The digits at the start of a text, -1 if there are none. */
++    private static long number(String text) {
++        if (text == null) {
++            return -1;
++        }
++        text = text.trim();
++        int end = 0;
++        while (end < text.length() && Character.isDigit(text.charAt(end))) {
++            end++;
++        }
++        return end == 0 ? -1 : Long.parseLong(text.substring(0, end));
++    }
++
++    private static String after(String text, String name) {
++        int at = text == null ? -1 : text.indexOf(name);
++        return at < 0 ? null : text.substring(at + name.length());
 +    }
 +
 +    /** Share of time not idle across all cores since the last reading. */
@@ -6498,11 +7180,16 @@ index 0000000..b50e655
 +        mRect.set(0, 0, w, h);
 +        canvas.drawRoundRect(mRect, 16 * density, 16 * density, mBackground);
 +
-+        float row = (h - 2 * pad) / mLabels.length;
++        // A last line for the case temperature and the throttling hint, as
++        // far as the widget is tall enough for one more line of text.
++        final boolean footer = (mCase != null || mThrottled) && h > 150 * density;
++        float row = (h - 2 * pad) / (mLabels.length + (footer ? 0.6f : 0f));
 +        float textSize = Math.min(row * 0.36f, 15 * density);
 +        mText.setTextSize(textSize);
 +        mValue.setTextSize(textSize * 0.9f);
++        mWarn.setTextSize(textSize * 0.9f);
 +        float bar = Math.max(3 * density, Math.min(row * 0.14f, 6 * density));
++        final boolean wide = w > 260 * density;
 +
 +        for (int i = 0; i < mLabels.length; i++) {
 +            float top = pad + i * row;
@@ -6510,10 +7197,13 @@ index 0000000..b50e655
 +            canvas.drawText(mLabels[i], pad, baseline, mText);
 +            float load = mLoad[i];
 +            String value = load < 0 ? "–" : Math.round(load * 100) + " %";
-+            if (mDetail[i] != null && load >= 0 && w > 260 * density) {
-+                value = mDetail[i] + "   " + value;
++            String detail = wide ? mDetail[i] : mShort[i];
++            if (detail != null && load >= 0) {
++                value = detail + "   " + value;
 +            }
-+            canvas.drawText(value, w - pad, baseline, mValue);
++            // While the chip is held back, its clocks in the warning colour.
++            canvas.drawText(value, w - pad, baseline,
++                    mThrottled && (i == CPU || i == GPU) ? mWarn : mValue);
 +
 +            float barTop = baseline + row * 0.14f;
 +            mRect.set(pad, barTop, w - pad, barTop + bar);
@@ -6522,6 +7212,18 @@ index 0000000..b50e655
 +                mFill.setColor(load > 0.9f ? 0xFFEF5350 : load > 0.75f ? 0xFFFFB74D : mAccent);
 +                mRect.right = pad + (w - 2 * pad) * Math.min(1f, load);
 +                canvas.drawRoundRect(mRect, bar / 2, bar / 2, mFill);
++            }
++        }
++
++        if (footer) {
++            float baseline = pad + mLabels.length * row + row * 0.45f;
++            if (mCase != null) {
++                canvas.drawText(mCase, w - pad, baseline, mValue);
++            }
++            if (mThrottled) {
++                mWarn.setTextAlign(Paint.Align.LEFT);
++                canvas.drawText(mThrottledLabel, pad, baseline, mWarn);
++                mWarn.setTextAlign(Paint.Align.RIGHT);
 +            }
 +        }
 +    }

@@ -31,7 +31,6 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.provider.CalendarContract;
 import android.util.Log;
 
@@ -67,13 +66,69 @@ final class Proactive {
     private Proactive() {
     }
 
-    /** Looks every 15 minutes, from now on (after a start, an update, a change). */
+    /**
+     * The next look, from now on (after a start, an update, a change, at the start of each
+     * look): at the next quarter hour, at night not before 7:00, and none while there is
+     * nothing it may say. One alarm at a time instead of a repeating one, so the night and
+     * switched-off news do not wake the device every 15 minutes for nothing (measured
+     * 2026-12-09: ON-FireAI held a third of all the time awake in standby).
+     */
     static void schedule(Context context) {
         final AlarmManager alarms = context.getSystemService(AlarmManager.class);
         final PendingIntent pi = PendingIntent.getBroadcast(context, 0,
                 new Intent(context, ProactiveReceiver.class), PendingIntent.FLAG_UPDATE_CURRENT);
-        alarms.setInexactRepeating(AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                SystemClock.elapsedRealtime() + 60_000, EVERY, pi);
+        if (!wanted(context)) {
+            alarms.cancel(pi);
+            pi.cancel();
+            return;
+        }
+        alarms.set(AlarmManager.RTC_WAKEUP, nextLook(System.currentTimeMillis()), pi);
+    }
+
+    /**
+     * The same, for each start of the app: a force stop takes the app's alarms with it and
+     * nothing else would set them again before the next restart. Asking whether the alarm is
+     * still there does not work: the PendingIntent outlives a force stop on Android 9.
+     * Setting it again is harmless, the time is the same quarter hour.
+     */
+    static void ensure(Context context) {
+        try {
+            schedule(context);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "next look", e);
+        }
+    }
+
+    /** Speaking on and at least one of the things to say. */
+    private static boolean wanted(Context context) {
+        return Prefs.flag(context, Prefs.SPEAK) && (Prefs.flag(context, Prefs.TELL_EVENTS)
+                || Prefs.flag(context, Prefs.TELL_WARNINGS)
+                || Prefs.flag(context, Prefs.TELL_RAIN));
+    }
+
+    /**
+     * The next quarter hour (on the clock, where the system lines up other wake-ups too) at
+     * least 5 minutes ahead, or 7:00 when that falls into the night.
+     */
+    static long nextLook(long now) {
+        final Calendar at = Calendar.getInstance();
+        at.setTimeInMillis(now + EVERY);
+        at.set(Calendar.MINUTE, at.get(Calendar.MINUTE) / 15 * 15);
+        at.set(Calendar.SECOND, 0);
+        at.set(Calendar.MILLISECOND, 0);
+        // A look the system held back for long: not the next one a minute later.
+        if (at.getTimeInMillis() - now < 5 * 60 * 1000L) {
+            at.add(Calendar.MINUTE, 15);
+        }
+        final int hour = at.get(Calendar.HOUR_OF_DAY);
+        if (hour >= QUIET_FROM || hour < QUIET_UNTIL) {
+            if (hour >= QUIET_FROM) {
+                at.add(Calendar.DAY_OF_YEAR, 1);
+            }
+            at.set(Calendar.HOUR_OF_DAY, QUIET_UNTIL);
+            at.set(Calendar.MINUTE, 0);
+        }
+        return at.getTimeInMillis();
     }
 
     /** Off the main thread: what there is to say now; said on the main thread. */

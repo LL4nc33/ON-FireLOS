@@ -2,14 +2,18 @@ diff --git a/drivers/misc/mediatek/base/power/mt8173/mt_gpufreq.c b/drivers/misc
 index 44c32a45..b25bee6e 100644
 --- a/drivers/misc/mediatek/base/power/mt8173/mt_gpufreq.c
 +++ b/drivers/misc/mediatek/base/power/mt8173/mt_gpufreq.c
-@@ -182,6 +182,18 @@ static DEFINE_MUTEX(mt_gpufreq_lock);
+@@ -182,6 +182,22 @@ static DEFINE_MUTEX(mt_gpufreq_lock);
  static DEFINE_MUTEX(mt_gpufreq_power_lock);
  
  static unsigned int mt_gpufreqs_num;
 +
 +/* ON-FireLOS: make higher GPU steps available. Commenting out one line
 +   is enough for the stock state. */
-+#define ONFIRELOS_GPU_OVERCLOCK 1
++/* OFF: it never worked. Pinned to 598 or 698 MHz under full GPU load,
++   the MMPLL stays where it was (445 MHz, or 253.5 MHz when coming from
++   there) while the voltage goes up; WebGL frame rate 21 fps at 445, 598
++   and 698 alike (measured 2026-12-09). Only the stock steps switch.
++#define ONFIRELOS_GPU_OVERCLOCK 1 */
 +
 +#ifdef ONFIRELOS_GPU_OVERCLOCK
 +/* Upper limit in kHz. Stock value 445000; other possible steps: 598000,
@@ -21,7 +25,7 @@ index 44c32a45..b25bee6e 100644
  static struct mt_gpufreq_table_info *mt_gpufreqs;
  static struct mt_gpufreq_table_info *mt_gpufreqs_default;
  static struct mt_gpufreq_power_table_info *mt_gpufreqs_power;
-@@ -269,7 +281,25 @@ static unsigned int mt_gpufreq_check_dvfs_efuse(void)
+@@ -269,7 +285,25 @@ static unsigned int mt_gpufreq_check_dvfs_efuse(void)
  
      /* If using mt6311 pmic, should restrict gpu top freq as 450MHz. */
  #ifdef CONFIG_REGULATOR_MT6311
@@ -47,7 +51,7 @@ index 44c32a45..b25bee6e 100644
  	return type;
  #endif
  
-@@ -950,6 +980,41 @@ unsigned int mt_gpufreq_target(unsigned int idx)
+@@ -950,6 +984,41 @@ unsigned int mt_gpufreq_target(unsigned int idx)
  			mt_gpufreq_ptpod_disable_idx);
  	}
  

@@ -118,7 +118,10 @@ public class SettingsActivity extends Activity {
 
         mPage.section(R.string.section_voice);
         mPage.toggle(getString(R.string.pref_speak), getString(R.string.pref_speak_summary),
-                Prefs.flag(this, Prefs.SPEAK), (b, on) -> Prefs.put(this, Prefs.SPEAK, on));
+                Prefs.flag(this, Prefs.SPEAK), (b, on) -> {
+                    Prefs.put(this, Prefs.SPEAK, on);
+                    Proactive.schedule(this);
+                });
         mPage.toggle(getString(R.string.pref_followup), getString(R.string.pref_followup_summary),
                 Prefs.flag(this, Prefs.FOLLOW_UP), (b, on) -> Prefs.put(this, Prefs.FOLLOW_UP, on));
         mPage.toggle(getString(R.string.pref_barge_in), getString(R.string.pref_barge_in_summary),
@@ -134,14 +137,23 @@ public class SettingsActivity extends Activity {
         mPage.section(R.string.section_tell);
         mPage.toggle(getString(R.string.pref_tell_events),
                 getString(R.string.pref_tell_events_summary), Prefs.flag(this, Prefs.TELL_EVENTS),
-                (b, on) -> Prefs.put(this, Prefs.TELL_EVENTS, on));
+                (b, on) -> {
+                    Prefs.put(this, Prefs.TELL_EVENTS, on);
+                    Proactive.schedule(this);
+                });
         mPage.toggle(getString(R.string.pref_tell_warnings),
                 getString(R.string.pref_tell_warnings_summary),
                 Prefs.flag(this, Prefs.TELL_WARNINGS),
-                (b, on) -> Prefs.put(this, Prefs.TELL_WARNINGS, on));
+                (b, on) -> {
+                    Prefs.put(this, Prefs.TELL_WARNINGS, on);
+                    Proactive.schedule(this);
+                });
         mPage.toggle(getString(R.string.pref_tell_rain),
                 getString(R.string.pref_tell_rain_summary), Prefs.flag(this, Prefs.TELL_RAIN),
-                (b, on) -> Prefs.put(this, Prefs.TELL_RAIN, on));
+                (b, on) -> {
+                    Prefs.put(this, Prefs.TELL_RAIN, on);
+                    Proactive.schedule(this);
+                });
 
         mPage.section(R.string.section_own_voice);
         mVoiceProvider = mPage.row(getString(R.string.pref_voice_provider), "", true,
@@ -431,7 +443,7 @@ public class SettingsActivity extends Activity {
         }).start();
     }
 
-    /** "Qwen3.8-27B-UD-Q4_K_M.gguf" reads as "Qwen3.8-27B". */
+    /** "Mistral-7B-Instruct-UD-Q4_K_M.gguf" reads as "Mistral-7B-Instruct". */
     static String shortModel(String model) {
         String m = model.replaceAll("(?i)\\.gguf$", "");
         m = m.substring(m.lastIndexOf('/') + 1);

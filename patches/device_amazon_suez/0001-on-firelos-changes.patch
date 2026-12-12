@@ -1,5 +1,5 @@
 diff --git a/BoardConfig.mk b/BoardConfig.mk
-index 0134616..7e1ad66 100644
+index 0134616..ef90f49 100644
 --- a/BoardConfig.mk
 +++ b/BoardConfig.mk
 @@ -1,4 +1,26 @@
@@ -153,7 +153,7 @@ index 0134616..7e1ad66 100644
 +# ON-FireLOS: the bundled apps this ROM reworks carry it in their version
 +# name, after their own number (app-versions.py): "ON-FireLOS 1.01 (20261108)".
 +# ONFIRELOS_VERSION is the release number, counted up per release.
-+ONFIRELOS_VERSION := 1.29
++ONFIRELOS_VERSION := 1.30
 +ONFIRELOS_APP_VERSION := ON-FireLOS $(ONFIRELOS_VERSION) ($(shell date +%Y%m%d))
 diff --git a/bluetooth/libbt-vendor/mtk.c b/bluetooth/libbt-vendor/mtk.c
 index eaf233b..f60137e 100644
@@ -1796,7 +1796,7 @@ literal 0
 HcmV?d00001
 
 diff --git a/device.mk b/device.mk
-index 85bcaab..6c55b27 100644
+index 85bcaab..8828ee7 100644
 --- a/device.mk
 +++ b/device.mk
 @@ -4,6 +4,17 @@ VENDOR := vendor/amazon/suez
@@ -1828,7 +1828,7 @@ index 85bcaab..6c55b27 100644
      $(DEVICE)/media/mtk_omx_core.cfg:system/etc/mtk_omx_core.cfg
  
  PRODUCT_COPY_FILES += \
-@@ -170,10 +183,75 @@ PRODUCT_COPY_FILES += \
+@@ -170,10 +183,76 @@ PRODUCT_COPY_FILES += \
      $(DEVICE)/seccomp/mediaextractor-seccomp.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/mediaextractor.policy
  
  # call dalvik heap config
@@ -1873,12 +1873,13 @@ index 85bcaab..6c55b27 100644
 +# name of a project that cannot vouch for this build.
 +PRODUCT_PROPERTY_OVERRIDES += \
 +    ro.onfirelos.device=suez \
-+    ro.onfirelos.maintainer=OidaNice
++    ro.onfirelos.maintainer=LL4nc33
 +
 +# System updates: the list of builds comes with each GitHub release
 +# (scripts/make-ota-json.sh); "latest" always names the newest one.
 +PRODUCT_PROPERTY_OVERRIDES += \
-+    lineage.updater.uri=https://github.com/LL4nc33/ON-FireLOS/releases/latest/download/{device}.json
++    lineage.updater.uri=https://github.com/LL4nc33/ON-FireLOS/releases/latest/download/{device}.json \
++    ro.onfirelos.updater.apps.uri=https://github.com/LL4nc33/ON-FireLOS/releases/latest/download/apps.json
 +
 +# Game controllers released after Android 9: AOSP 14's key layouts, so their
 +# buttons land where games expect them (see keylayout/README).
@@ -1906,16 +1907,17 @@ index 85bcaab..6c55b27 100644
 +    Droidify \
 +    ESpeak
 diff --git a/hidl.mk b/hidl.mk
-index a32f477..8f8cf96 100644
+index a32f477..8b4d13f 100644
 --- a/hidl.mk
 +++ b/hidl.mk
-@@ -61,7 +61,8 @@ PRODUCT_PACKAGES += \
+@@ -61,7 +61,9 @@ PRODUCT_PACKAGES += \
  # Power
  PRODUCT_PACKAGES += \
      android.hardware.power@1.0-service \
 -    android.hardware.power@1.0-impl
 +    android.hardware.power@1.0-impl \
-+    power.mt8173
++    power.mt8173 \
++    vendor.lineage.power@1.0-service.suez
  
  # RenderScript
  PRODUCT_PACKAGES += \
@@ -10017,6 +10019,26 @@ index 0000000..5f603ff
 +        }
 +    }
 +}
+diff --git a/manifest.xml b/manifest.xml
+index 2a7e596..abc357e 100644
+--- a/manifest.xml
++++ b/manifest.xml
+@@ -166,6 +166,15 @@
+             <instance>default</instance>
+         </interface>
+     </hal>
++    <hal format="hidl">
++        <name>vendor.lineage.power</name>
++        <transport>hwbinder</transport>
++        <version>1.0</version>
++        <interface>
++            <name>ILineagePower</name>
++            <instance>default</instance>
++        </interface>
++    </hal>
+     <hal format="hidl">
+         <name>android.hardware.renderscript</name>
+         <transport arch="32+64">passthrough</transport>
 diff --git a/media/media_codecs_mediatek_video.xml b/media/media_codecs_mediatek_video.xml
 index 9cc3a6f..204bb57 100644
 --- a/media/media_codecs_mediatek_video.xml
@@ -10336,16 +10358,22 @@ index 0000000..123e24a
 +</resources>
 diff --git a/overlay/lineage-sdk/packages/LineageSettingsProvider/res/values/defaults.xml b/overlay/lineage-sdk/packages/LineageSettingsProvider/res/values/defaults.xml
 new file mode 100644
-index 0000000..7c79863
+index 0000000..aa5e680
 --- /dev/null
 +++ b/overlay/lineage-sdk/packages/LineageSettingsProvider/res/values/defaults.xml
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,13 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- Battery level in percent next to the icon, also with the status
 +         bar collapsed. Without this the number is only visible in the
 +         expanded Quick Settings panel. -->
 +    <integer name="def_battery_percent">2</integer>
++
++    <!-- No anonymous statistics to stats.lineageos.org unless the user turns
++         them on. LineageOS ships this on (vendor overlay) and the setup does
++         not ask; the server also refuses this unofficial build, so the
++         upload only retried and woke the device. -->
++    <bool name="def_stats_collection">false</bool>
 +</resources>
 diff --git a/overlay/packages/apps/Backgrounds/app/src/main/res/values-night/colors.xml b/overlay/packages/apps/Backgrounds/app/src/main/res/values-night/colors.xml
 new file mode 100644
@@ -15229,12 +15257,108 @@ index 0000000..7b86cea
 +    header_libs: ["libhardware_headers"],
 +    shared_libs: ["liblog"],
 +}
+diff --git a/power/lineage/Android.bp b/power/lineage/Android.bp
+new file mode 100644
+index 0000000..b0f956e
+--- /dev/null
++++ b/power/lineage/Android.bp
+@@ -0,0 +1,16 @@
++// Reports the number of performance profiles to LineageOS, see service.cpp.
++cc_binary {
++    name: "vendor.lineage.power@1.0-service.suez",
++    relative_install_path: "hw",
++    init_rc: ["vendor.lineage.power@1.0-service.suez.rc"],
++    proprietary: true,
++    srcs: ["service.cpp"],
++    cflags: ["-Wall", "-Werror"],
++    shared_libs: [
++        "libhidlbase",
++        "libhidltransport",
++        "liblog",
++        "libutils",
++        "vendor.lineage.power@1.0",
++    ],
++}
+diff --git a/power/lineage/service.cpp b/power/lineage/service.cpp
+new file mode 100644
+index 0000000..0bd84fc
+--- /dev/null
++++ b/power/lineage/service.cpp
+@@ -0,0 +1,58 @@
++/*
++ * Copyright (C) 2026 The ON-FireLOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++/*
++ * Tells LineageOS how many performance profiles this device has.
++ *
++ * Lineage's PerformanceManager asks vendor.lineage.power for the count once
++ * at boot; without an answer it shows no profiles at all. Switching itself
++ * does not go through here: the chosen profile arrives as SET_PROFILE hint at
++ * android.hardware.power, that is, in power.mt8173 (power/power.c).
++ */
++
++#define LOG_TAG "vendor.lineage.power@1.0-service.suez"
++
++#include <hidl/HidlTransportSupport.h>
++#include <log/log.h>
++#include <vendor/lineage/power/1.0/ILineagePower.h>
++
++using android::OK;
++using android::sp;
++using android::hardware::configureRpcThreadpool;
++using android::hardware::joinRpcThreadpool;
++using android::hardware::Return;
++using vendor::lineage::power::V1_0::ILineagePower;
++using vendor::lineage::power::V1_0::LineageFeature;
++
++/* Must match the profiles power.c knows: 0 cool, 1 balanced, 2 performance. */
++static constexpr int32_t kProfiles = 3;
++
++struct LineagePower : public ILineagePower {
++    Return<int32_t> getFeature(LineageFeature feature) override {
++        return feature == LineageFeature::SUPPORTED_PROFILES ? kProfiles : -1;
++    }
++};
++
++int main() {
++    configureRpcThreadpool(1, true /* callerWillJoin */);
++    sp<ILineagePower> service = new LineagePower();
++    if (service->registerAsService() != OK) {
++        ALOGE("cannot register");
++        return 1;
++    }
++    joinRpcThreadpool();
++    return 1;
++}
+diff --git a/power/lineage/vendor.lineage.power@1.0-service.suez.rc b/power/lineage/vendor.lineage.power@1.0-service.suez.rc
+new file mode 100644
+index 0000000..5cac6fa
+--- /dev/null
++++ b/power/lineage/vendor.lineage.power@1.0-service.suez.rc
+@@ -0,0 +1,4 @@
++service vendor.lineage-power-hal-1-0 /vendor/bin/hw/vendor.lineage.power@1.0-service.suez
++    class hal
++    user system
++    group system
 diff --git a/power/power.c b/power/power.c
 new file mode 100644
-index 0000000..b43afd8
+index 0000000..829d7ec
 --- /dev/null
 +++ b/power/power.c
-@@ -0,0 +1,298 @@
+@@ -0,0 +1,348 @@
 +/*
 + * Copyright (C) 2026 The ON-FireLOS Project
 + *
@@ -15270,6 +15394,12 @@ index 0000000..b43afd8
 + * (Cortex-A72) offline. Both are core counts, not clock limits -
 + * scaling_max_freq falls back to the table each time the controller brings a
 + * cluster back, the core counts hold.
++ *
++ * Performance profiles (Settings > Battery, LineageOS) choose the thermal
++ * policy: from which temperature MediaTek's thermal governor shrinks the CPU
++ * power budget. The policy is one line in /proc/driver/thermal/tzcpu; see
++ * PROFILE_TZCPU below. The emergency trips (117-120 C) are the same in all
++ * profiles.
 + */
 +
 +#define LOG_TAG "power.mt8173"
@@ -15312,6 +15442,39 @@ index 0000000..b43afd8
 +#define BIG_TOP "1807000"
 +#define CLOCK_FLOOR "507000"
 +#define REAPPLY_MS 50
++
++/* Performance profiles, ids as LineageOS's PerformanceManager uses them.
++ * The count is reported by vendor.lineage.power (power/lineage/service.cpp). */
++#define POWER_HINT_SET_PROFILE 0x00000111
++#define PROFILE_COOL 0
++#define PROFILE_BALANCED 1
++#define PROFILE_PERFORMANCE 2
++
++#define TZCPU "/proc/driver/thermal/tzcpu"
++
++/* A tzcpu line needs exactly 33 fields: count, 10 x (temperature, type,
++ * cooler), polling interval in ms, averaging length. With one field missing
++ * the kernel takes only the count and silently keeps the old trips.
++ * Cooler cpuNN sets a CPU power budget of NN x 100 + 700 mW. */
++#define NC " 0 0 no-cooler"
++static const char *const PROFILE_TZCPU[] = {
++    /* Cool: the kernel's own policy, budget shrinks from 65 C on. The
++     * device stays noticeably cooler, sustained load runs about 20 %
++     * slower (measured 2026-12-09). */
++    [PROFILE_COOL] = "5 117000 0 mtktscpu-sysrst 900000 0 cpu02 85000 0 cpu08"
++            " 75000 0 cpu16 65000 0 cpu24" NC NC NC NC NC " 1000 1",
++    /* Balanced: Amazon's policy from Fire OS (/etc/.tp/thermal.conf),
++     * which thermal_manager also applies at boot. From 90 C on. */
++    [PROFILE_BALANCED] = "7 120000 0 mtktscpu-sysrst 118000 3 mtk-cl-kshutdown00"
++            " 102000 0 cpu00 99000 0 cpu03 96000 0 cpu08 93000 0 cpu13"
++            " 90000 0 cpu19" NC NC NC " 250 1",
++    /* Performance: Amazon's temperatures, but every step one budget
++     * larger (90 C: 3.1 instead of 2.6 W, ... 102 C: 1.0 instead of 0.7 W).
++     * The emergency trips stay. */
++    [PROFILE_PERFORMANCE] = "7 120000 0 mtktscpu-sysrst 118000 3 mtk-cl-kshutdown00"
++            " 102000 0 cpu03 99000 0 cpu08 96000 0 cpu13 93000 0 cpu19"
++            " 90000 0 cpu24" NC NC NC " 250 1",
++};
 +
 +static pthread_mutex_t sLock = PTHREAD_MUTEX_INITIALIZER;
 +static pthread_cond_t sWake;
@@ -15466,7 +15629,7 @@ index 0000000..b43afd8
 +}
 +
 +static void power_hint(struct power_module *module UNUSED, power_hint_t hint, void *data) {
-+    switch (hint) {
++    switch ((int)hint) { /* SET_PROFILE is not in power_hint_t */
 +    case POWER_HINT_INTERACTION:
 +        boost(BASE_TOUCH, TOUCH_MS);
 +        break;
@@ -15487,6 +15650,17 @@ index 0000000..b43afd8
 +            pthread_mutex_unlock(&sLock);
 +        }
 +        break;
++    case POWER_HINT_SET_PROFILE: {
++        /* data points to the profile id; NULL means 0. */
++        int profile = data ? *(int32_t *)data : PROFILE_COOL;
++        if (profile < PROFILE_COOL || profile > PROFILE_PERFORMANCE) {
++            ALOGE("unknown profile %d", profile);
++            break;
++        }
++        ALOGI("profile %d", profile);
++        write_file(TZCPU, PROFILE_TZCPU[profile]);
++        break;
++    }
 +    case POWER_HINT_LOW_POWER:
 +        /* data is non-NULL while battery saver is on. */
 +        ALOGI("battery saver %s", data ? "on" : "off");
@@ -15683,7 +15857,7 @@ index 36defa3..5692d43 100644
 +# compress 2.5:1 to 3:1, so 512 MB of ZRAM hold about 1.5 GB.
 +/dev/block/zram0    none    swap    defaults    zramsize=1073741824,max_comp_streams=4
 diff --git a/rootdir/etc/init.mt8173.rc b/rootdir/etc/init.mt8173.rc
-index 40e69c4..5711a0e 100755
+index 40e69c4..552ab89 100755
 --- a/rootdir/etc/init.mt8173.rc
 +++ b/rootdir/etc/init.mt8173.rc
 @@ -1,5 +1,33 @@
@@ -15835,7 +16009,7 @@ index 40e69c4..5711a0e 100755
  
      # Recycle stuffs
      /system/bin/rm -f /cache/.ipoh.img
-@@ -534,12 +583,77 @@ on post-fs-data
+@@ -534,12 +583,80 @@ on post-fs-data
      start rpmb_svc
  
  on boot
@@ -15866,7 +16040,10 @@ index 40e69c4..5711a0e 100755
 +    # time. deadline is the right choice here and additionally caps the
 +    # waiting time of individual requests, which shows when apps load.
 +    write /sys/block/mmcblk0/queue/scheduler deadline
-+    write /sys/block/mmcblk0/queue/read_ahead_kb 128
++    # 512 instead of 128: reading large files in one go is 10% faster
++    # (253MB in 0.90s instead of 1.00s), cold app starts are unchanged
++    # and 2048 adds nothing (measured 2026-12-09).
++    write /sys/block/mmcblk0/queue/read_ahead_kb 512
 +    # Explicitly deny rotational media, otherwise the kernel assumes it
 +    write /sys/block/mmcblk0/queue/rotational 0
 +    write /sys/block/mmcblk0/queue/iostats 0
@@ -15874,7 +16051,7 @@ index 40e69c4..5711a0e 100755
 +    # --- Foreground and background on separate cores ---
 +    #
 +    # cpu0/cpu1 are the little A53 (up to 1573 MHz), cpu2/cpu3 the big
-+    # A72 (up to 1989 MHz) - checked via topology/physical_package_id.
++    # A72 (up to 1807 MHz) - checked via topology/physical_package_id.
 +    #
 +    # In init.rc AOSP only copies the full core set into every group and
 +    # expects the device to override it. This tree did not, and the kernel
@@ -15914,7 +16091,7 @@ index 40e69c4..5711a0e 100755
      chmod 0660 /sys/power/autosleep
  
      chmod 0664 /sys/class/leds/lcd-backlight/brightness
-@@ -655,11 +769,6 @@ on property:init.svc.bootanim=running
+@@ -655,11 +772,6 @@ on property:init.svc.bootanim=running
  on property:dev.bootcomplete=1
      write /proc/bootprof "Boot completed"
  
@@ -15926,7 +16103,7 @@ index 40e69c4..5711a0e 100755
  on property:vold.decrypt=trigger_reset_main
      write /proc/bootprof "trigger_reset_main"
  
-@@ -681,7 +790,13 @@ on property:dev.bootcomplete=1
+@@ -681,7 +793,13 @@ on property:dev.bootcomplete=1
  
  service kisd /vendor/bin/kisd
  	user root
@@ -15941,7 +16118,7 @@ index 40e69c4..5711a0e 100755
  
  ## mtk printk uart controller
  on property:persist.uartconsole.enable=1
-@@ -713,20 +828,37 @@ service fuse_usbotg /system/bin/sdcard -u 1023 -g 1023 -w 1023 -d /mnt/media_rw/
+@@ -713,20 +831,37 @@ service fuse_usbotg /system/bin/sdcard -u 1023 -g 1023 -w 1023 -d /mnt/media_rw/
  service amzn_drmprov /vendor/bin/amzn_drmprov_check
  	class main
  	user root
@@ -15982,7 +16159,23 @@ index 40e69c4..5711a0e 100755
      class core
      oneshot
  
-@@ -910,13 +1042,22 @@ service rpmb_svc /vendor/bin/rpmb_svc
+@@ -887,9 +1022,15 @@ service mc64xxd /vendor/bin/mc64xxd
+ #sensor service (end)
+ #
+ 
++# ON-FireLOS: group system. The loader (libmtcloader) keeps its state in
++# /data/.tp/.settings, system:system 0660. As root without CAP_DAC_OVERRIDE
++# (not granted, see onfirelos.te) it could not open the file, stopped at
++# once and the kernel kept its own thermal limits: throttling from 65
++# degrees instead of Amazon's 90, about a fifth less work under long load.
+ service thermal_manager /vendor/bin/thermal_manager
+     class main
+     user root
++    group system
+     oneshot
+ 
+ # IMG GPU init
+@@ -910,13 +1051,22 @@ service rpmb_svc /vendor/bin/rpmb_svc
      group system drmrpc
      disabled
  
@@ -16057,17 +16250,20 @@ index 0000000..42a5c28
 +touch "$MARK"
 diff --git a/rootdir/etc/onfirelos-webview.rc b/rootdir/etc/onfirelos-webview.rc
 new file mode 100644
-index 0000000..b9c9ab6
+index 0000000..84f2d39
 --- /dev/null
 +++ b/rootdir/etc/onfirelos-webview.rc
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,19 @@
 +# ON-FireLOS: startup flags for the system WebView. Chromium keeps the 2D
 +# canvas of web pages in software on this PowerVR driver; a page drawing a
 +# full-screen canvas with blur filters then holds its main thread at 100 % and
-+# nothing else on it runs. --ignore-gpu-blocklist puts the canvas on the GPU;
-+# --disable-gpu-rasterization keeps page rasterization on the CPU, where it
-+# was. The WebView reads these from /data/local/tmp (debuggable builds only),
-+# which init may not write: a oneshot shell service does, as the console does.
++# nothing else on it runs. --ignore-gpu-blocklist puts the canvas on the GPU.
++# Page rasterization was kept on the CPU at first; there it ran on a single
++# thread and held script-heavy web apps 2-3 s before their first paint.
++# --enable-gpu-rasterization moves it to the GPU (first paint 3.4 -> 1.2 s,
++# scrolling unchanged). The WebView reads these from /data/local/tmp
++# (debuggable builds only), which init may not write: a oneshot shell service
++# does, as the console does.
 +service onfirelos_webview /system/bin/sh /system/etc/onfirelos-webview.sh
 +    user shell
 +    group shell
@@ -16079,14 +16275,14 @@ index 0000000..b9c9ab6
 +    start onfirelos_webview
 diff --git a/rootdir/etc/onfirelos-webview.sh b/rootdir/etc/onfirelos-webview.sh
 new file mode 100755
-index 0000000..b2f2f47
+index 0000000..822ea09
 --- /dev/null
 +++ b/rootdir/etc/onfirelos-webview.sh
 @@ -0,0 +1,4 @@
 +#!/system/bin/sh
 +# ON-FireLOS: writes the WebView's startup flags (see onfirelos-webview.rc).
 +umask 022
-+echo "_ --ignore-gpu-blocklist --disable-gpu-rasterization" > /data/local/tmp/webview-command-line
++echo "_ --ignore-gpu-blocklist --enable-gpu-rasterization" > /data/local/tmp/webview-command-line
 diff --git a/rro/OnFireLosAccentGms/Android.mk b/rro/OnFireLosAccentGms/Android.mk
 new file mode 100644
 index 0000000..4740c0a
@@ -17558,10 +17754,10 @@ index 494532f..7c0a2db 100644
  allow sn mnt_user_file:lnk_file read;
  #allow sn storage_file:dir search;
 diff --git a/sepolicy/file.te b/sepolicy/file.te
-index 64bee04..761eb38 100644
+index 64bee04..636a67e 100644
 --- a/sepolicy/file.te
 +++ b/sepolicy/file.te
-@@ -1,2 +1,30 @@
+@@ -1,2 +1,35 @@
  
 -type battery_data_file, file_type, data_file_type;
 +type battery_data_file, file_type, data_file_type, core_data_file_type;
@@ -17587,6 +17783,11 @@ index 64bee04..761eb38 100644
 +# GPU load in percent, from the PowerVR driver; read by the usage widget.
 +type sysfs_gpu_loading, fs_type, sysfs_type;
 +
++# Read-only status of MediaTek's CPU and GPU clocks: the limits heat and
++# power set per CPU cluster, and the GPU's current clock. Read by the usage
++# widget.
++type proc_clock_status, fs_type, proc_type;
++
 +# One node each for LiveDisplay and the Wi-Fi calibration autokd, instead
 +# of giving them all of /sys.
 +type sysfs_livedisplay, fs_type, sysfs_type;
@@ -17594,7 +17795,7 @@ index 64bee04..761eb38 100644
 +# The touch controller's wake switch (double tap to wake).
 +type sysfs_touch_wake, fs_type, sysfs_type;
 diff --git a/sepolicy/file_contexts b/sepolicy/file_contexts
-index 801b168..926be46 100644
+index 801b168..0215759 100644
 --- a/sepolicy/file_contexts
 +++ b/sepolicy/file_contexts
 @@ -3,8 +3,16 @@
@@ -17616,7 +17817,7 @@ index 801b168..926be46 100644
  /data/tee/t6(/.*)? u:object_r:tkcore_spta_dir:s0
  /data/teec.log u:object_r:tkcore_log_file:s0
  /data/tee/tkcore.log u:object_r:tkcore_log_file:s0
-@@ -14,3 +22,18 @@
+@@ -14,3 +22,19 @@
  /data/fcc.dat u:object_r:battery_data_file:s0
  /data/ocv_flag.dat u:object_r:battery_data_file:s0
  
@@ -17627,6 +17828,7 @@ index 801b168..926be46 100644
 +# ==========================================================================
 +/(vendor|system/vendor)/bin/hw/android\.hardware\.drm@1\.1-service\.clearkey   u:object_r:hal_drm_default_exec:s0
 +/(vendor|system/vendor)/bin/hw/vendor\.lineage\.livedisplay@2\.0-service-mediatek  u:object_r:hal_lineage_livedisplay_default_exec:s0
++/(vendor|system/vendor)/bin/hw/vendor\.lineage\.power@1\.0-service\.suez  u:object_r:hal_power_default_exec:s0
 +/(vendor|system/vendor)/bin/6620_launcher    u:object_r:mtk_wmt_launcher_exec:s0
 +/(vendor|system/vendor)/bin/autokd           u:object_r:autokd_exec:s0
 +/system/xbin/audiofix                        u:object_r:audiofix_exec:s0
@@ -17637,10 +17839,10 @@ index 801b168..926be46 100644
 +/(vendor|system/vendor)/bin/msensord             u:object_r:msensord_exec:s0
 diff --git a/sepolicy/genfs_contexts b/sepolicy/genfs_contexts
 new file mode 100644
-index 0000000..5e52ad2
+index 0000000..f0dc9f6
 --- /dev/null
 +++ b/sepolicy/genfs_contexts
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,50 @@
 +# The battery nodes were completely unlabelled - everything just
 +# "sysfs". AOSP explicitly says in public/hal_health.te: "Vendors should
 +# mark sysfs_batteryinfo on all files read by health HAL service." This
@@ -17680,16 +17882,23 @@ index 0000000..5e52ad2
 +genfscon proc /hps u:object_r:proc_hps:s0
 +genfscon proc /idme u:object_r:proc_idme:s0
 +genfscon sysfs /module/pvrsrvkm/parameters/gpu_loading u:object_r:sysfs_gpu_loading:s0
++# ON-FireLOS: the thermal zones and coolers. MediaTek's file_contexts already
++# give /sys/devices/virtual/thermal the type sysfs_therm, but that only
++# reaches the zones a restorecon sees; mtktscpu and the other zones made
++# before stayed plain "sysfs". One label for all, read by the usage widget.
++genfscon sysfs /devices/virtual/thermal u:object_r:sysfs_therm:s0
++genfscon proc /cpufreq/cpufreq_limited_power u:object_r:proc_clock_status:s0
++genfscon proc /gpufreq/gpufreq_var_dump u:object_r:proc_clock_status:s0
 +genfscon sysfs /devices/platform/mtk_disp_mgr.0/rgb u:object_r:sysfs_livedisplay:s0
 +genfscon sysfs /autok u:object_r:sysfs_autok:s0
 +# ON-FireLOS: the touch controller wake switch (double tap to wake)
 +genfscon sysfs /devices/soc/11007000.i2c/i2c-7/7-0038/ftsgesturewakeup u:object_r:sysfs_touch_wake:s0
 diff --git a/sepolicy/onfirelos.te b/sepolicy/onfirelos.te
 new file mode 100644
-index 0000000..2965334
+index 0000000..1637c7f
 --- /dev/null
 +++ b/sepolicy/onfirelos.te
-@@ -0,0 +1,530 @@
+@@ -0,0 +1,544 @@
 +# ==========================================================================
 +# ON-FireLOS: services that ran in the init domain without a label of
 +# their own.
@@ -18145,8 +18354,10 @@ index 0000000..2965334
 +allow nvram_daemon sysfs:file getattr;
 +
 +# --- thermal_manager --------------------------------------------------------
-+# Requests CAP_DAC_OVERRIDE, manages without - thermal control has run
-+# without it all along (throttling at 90 degrees demonstrably kicks in).
++# Requests CAP_DAC_OVERRIDE for /data/.tp/.settings (system:system 0660).
++# Not granted: the service runs with group system instead
++# (init.mt8173.rc), which is all it needs. Until ROM 1.29 that group was
++# missing, the loader stopped and Amazon's thermal limits never applied.
 +dontaudit thermal_manager self:capability dac_override;
 +
 +# --- Bluetooth HAL reads its calibration from NVRAM ------------------------
@@ -18201,6 +18412,13 @@ index 0000000..2965334
 +# (app_neverallows.te).
 +allow priv_app proc_stat:file r_file_perms;
 +allow priv_app sysfs_gpu_loading:file r_file_perms;
++# The same widget also shows the clocks, the chip and case temperature and
++# whether heat holds the clocks back: the thermal zones (all of them under
++# /sys/devices/virtual/thermal, see genfs_contexts) and two MediaTek
++# status files, the CPU limits and the GPU clock.
++allow priv_app sysfs_therm:dir r_dir_perms;
++allow priv_app sysfs_therm:file r_file_perms;
++allow priv_app proc_clock_status:file r_file_perms;
 +
 +# MediaTek's camera 3A looks at the battery level, for flash limiting.
 +# suez has no flash: the access is not needed and is not logged.
@@ -18209,6 +18427,11 @@ index 0000000..2965334
 +# --- Double tap to wake ------------------------------------------------------
 +# The power HAL writes the touch controller's wake mode (power.c, setFeature).
 +allow hal_power_default sysfs_touch_wake:file rw_file_perms;
++
++# Performance profiles: power.mt8173 writes the thermal policy
++# (/proc/driver/thermal/tzcpu, root:system 0664).
++allow hal_power_default proc_thermal:dir search;
++allow hal_power_default proc_thermal:file rw_file_perms;
 +
 +# --- Widevine ---------------------------------------------------------------
 +# The 2017 Widevine HAL keeps its device files in /data/mediadrm (the path is in

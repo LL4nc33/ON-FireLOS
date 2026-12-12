@@ -3,14 +3,13 @@
 # reflashing.
 #
 # Background: battery life and peak performance cannot both be maximised at
-# the same time. Hence modes instead of fixed values. The overclock itself
-# comes from this project's kernel patches; without them only the display and
-# I/O settings change.
+# the same time. Hence modes instead of fixed values.
 #
-# The most effective lever is the resolution, not the clock:
+# The clocks stay at stock in every mode: neither the CPU nor the GPU
+# overclock ever reached the hardware (docs/STATUS.md, Overclocking). The
+# lever that is left is the resolution:
 #   1200x1920 -> 800x1280   is 2.25x fewer pixels
-#   GPU 445 -> 698 MHz      is +57 %
-# And the resolution lowers the waste heat, while the clock raises it.
+# And it lowers the waste heat as well.
 #
 # The ratio of width to density must be kept, otherwise the UI becomes
 # unusable:  1200/240 = 5,  800/160 = 5.
@@ -46,8 +45,9 @@ write_checked() {
     local OUTPUT ACTUAL
     OUTPUT="$(r "echo $VALUE > $NODE 2>&1")"
     ACTUAL="$(r "cat $NODE 2>/dev/null")"
+    # Exact match; a scheduler file lists all and marks the active one: "noop [deadline] cfq".
     case "$ACTUAL" in
-        *"$VALUE"*) ok "$NAME = $ACTUAL" ;;
+        "$VALUE"|*"[$VALUE]"*) ok "$NAME = $ACTUAL" ;;
         "")         bad "$NAME: $NODE not readable${OUTPUT:+ ($OUTPUT)}" ;;
         *)          bad "$NAME: is set to '$ACTUAL', expected '$VALUE'${OUTPUT:+ - $OUTPUT}" ;;
     esac
@@ -104,9 +104,11 @@ show_status() {
     info "GPU:          $(r 'cat /proc/gpufreq/gpufreq_var_dump 2>/dev/null' | grep -oE 'g_cur_gpu_freq = [0-9]+' | head -1)"
     # The kernel limits are module parameters; the module name can change
     # with the kernel, so it is searched for instead of hard-coded.
-    info "Limit little: $(r 'cat /sys/module/*/parameters/onfirelos_max_little 2>/dev/null' | head -1) kHz"
-    info "Limit big:    $(r 'cat /sys/module/*/parameters/onfirelos_max_big 2>/dev/null' | head -1) kHz"
-    info "Limit GPU:    $(r 'cat /sys/module/*/parameters/onfirelos_gpu_max_khz 2>/dev/null' | head -1) kHz"
+    local V
+    V="$(r 'cat /sys/module/*/parameters/onfirelos_max_little 2>/dev/null' | head -1)"
+    info "Limit little: ${V:+$V kHz}${V:-none (stock table)}"
+    V="$(r 'cat /sys/module/*/parameters/onfirelos_max_big 2>/dev/null' | head -1)"
+    info "Limit big:    ${V:+$V kHz}${V:-none (stock table)}"
     info "Scheduler:    $(r 'cat /sys/block/mmcblk0/queue/scheduler 2>/dev/null')"
     info "Readahead:    $(r 'cat /sys/block/mmcblk0/queue/read_ahead_kb 2>/dev/null') kB"
     info "swappiness:   $(r 'cat /proc/sys/vm/swappiness')"
@@ -166,26 +168,21 @@ set_governor() {
 # completely while idle - measured: without the parameter the limit was back
 # at the table value after one hotplug cycle.
 #
-# The GPU limit takes effect immediately; it is read on every frequency request.
+# The CPU and GPU tables are no longer unlocked (see docs/STATUS.md,
+# Overclocking), so the parameters are normally missing and nothing changes.
 set_clocks() {
-    local LITTLE="$1" BIG="$2" GPU="$3"
-    local P_LITTLE P_BIG P_GPU D
+    local LITTLE="$1" BIG="$2"
+    local P_LITTLE P_BIG D
 
     P_LITTLE="$(r 'ls /sys/module/*/parameters/onfirelos_max_little 2>/dev/null | head -1')"
     P_BIG="$(r 'ls /sys/module/*/parameters/onfirelos_max_big 2>/dev/null | head -1')"
-    P_GPU="$(r 'ls /sys/module/*/parameters/onfirelos_gpu_max_khz 2>/dev/null | head -1')"
 
     if [ -z "$P_LITTLE" ] || [ -z "$P_BIG" ]; then
-        info "kernel without clock control - clocks stay unchanged"
+        info "kernel without clock control - clocks stay at stock"
         return
     fi
     write_checked "$LITTLE" "$P_LITTLE" "CPU little max"
     write_checked "$BIG" "$P_BIG" "CPU big max"
-    if [ -n "$P_GPU" ]; then
-        write_checked "$GPU" "$P_GPU" "GPU max"
-    else
-        info "kernel without GPU clock control"
-    fi
 
     for C in 0 1 2 3; do
         D="/sys/devices/system/cpu/cpu$C/cpufreq/scaling_max_freq"
@@ -196,6 +193,9 @@ set_clocks() {
     done
 }
 
+# Read-ahead 512 kB in every mode, as the ROM sets it at boot: large files
+# read 10% faster than with 128, app starts are the same, 2048 adds nothing
+# (measured 2026-12-09).
 set_io_and_vm() {
     local RA="$1"
     write_checked deadline /sys/block/mmcblk0/queue/scheduler     "Scheduler"
@@ -215,28 +215,29 @@ case "$MODE" in
     info 'Factory state of the display, sensible I/O settings.'
     set_display "$WIDTH_STANDARD" "$HEIGHT_STANDARD" "$DENSITY_STANDARD"
     set_governor interactive
-    set_clocks 1404000 1807000 445000
-    set_io_and_vm 128
+    set_clocks 1404000 1807000
+    set_io_and_vm 512
     ;;
 
+  # The big cluster stays at 1807 MHz in every mode: at "1989 MHz" its PLL
+  # read back 1001 MHz (measured 2026-12-09, docs/STATUS.md).
   # "leistung" is the mode's earlier name, still accepted.
   performance|leistung)
     printf '\n=== Mode: performance ===\n'
     info '900x1440 at density 180 - 1.78x fewer pixels, less waste heat.'
     set_display 900 1440 180
     set_governor interactive
-    set_clocks 1404000 1989000 598000
-    set_io_and_vm 256
+    set_clocks 1404000 1807000
+    set_io_and_vm 512
     ;;
 
   maximum)
     printf '\n=== Mode: maximum ===\n'
     info '800x1280 at density 160 - 2.25x fewer pixels.'
-    info 'More than the whole GPU overclock gains, and without extra heat.'
     set_display 800 1280 160
     set_governor performance
-    set_clocks 1404000 1989000 698000
-    set_io_and_vm 256
+    set_clocks 1404000 1807000
+    set_io_and_vm 512
     ;;
 
   *)

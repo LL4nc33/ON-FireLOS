@@ -173,6 +173,7 @@ public class HomeWatch extends Service {
     public void onCreate() {
         super.onCreate();
         sRunning = true;
+        Proactive.ensure(this);
         // One card in the shade with the wake word's, see Ongoing.
         startForeground(Ongoing.ID, Ongoing.build(this));
         Ongoing.refresh(this);

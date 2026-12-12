@@ -28,7 +28,7 @@ import com.k2fsa.sherpa.onnx.VadModelConfig;
  * Tells speech from noise: Silero's small voice activity model (MIT, run by sherpa-onnx),
  * where scripts/fetch-onfireai-kws.sh put it into the app. Loudness alone took a fan, a
  * fridge or the street for a voice, and the microphone stayed open until its 15 s ran
- * out (measured on my device: 3 questions in a row, each "voice 14 s").
+ * out (measured on the test device: 3 questions in a row, each "voice 14 s").
  *
  * One window is 32 ms (512 samples at 16 kHz). Speech starts above 0.55 and only ends
  * below 0.4, so a soft syllable in the middle does not end it.

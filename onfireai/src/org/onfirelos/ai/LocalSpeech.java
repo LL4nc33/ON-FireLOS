@@ -35,7 +35,7 @@ import java.io.IOException;
 /**
  * Speech to text on the tablet itself, without any server: NVIDIA's German FastConformer
  * (stt_de_fastconformer_hybrid_large_pc, CC-BY-4.0, 115M parameters, int8) through
- * sherpa-onnx. Measured on my device: a 4s sentence in about 1s, with punctuation and
+ * sherpa-onnx. Measured on the test device: a 4s sentence in about 1s, with punctuation and
  * capital letters. The model (about 130MB) is loaded when listening starts and let go
  * a few minutes after the last use.
  */

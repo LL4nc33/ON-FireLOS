@@ -124,7 +124,7 @@ final class WhisperInput implements Listening {
 
     /**
      * The microphone as it is. This tablet's VOICE_RECOGNITION input is all but deaf (measured
-     * on my device: noise 15, speech nothing; the raw input hears speech at 1000-2000), so
+     * on the test device: noise 15, speech nothing; the raw input hears speech at 1000-2000), so
      * the raw one where the device has it, else the plain microphone.
      */
     static int micSource(Context context) {

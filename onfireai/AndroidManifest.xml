@@ -239,6 +239,11 @@
             android:turnScreenOn="true"
             android:theme="@style/Theme.Page" />
 
+        <!-- Turned on again in Settings (app info): the same as a start. Only Settings
+             may send it, which holds the right to turn apps on and off. -->
+        <receiver android:name=".EnabledReceiver"
+            android:exported="true"
+            android:permission="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
         <!-- Makes it the assistant on first start, when none is chosen; puts alarms back. -->
         <receiver android:name=".BootReceiver">
             <intent-filter>

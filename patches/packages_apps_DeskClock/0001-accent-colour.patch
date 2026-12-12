@@ -6359,6 +6359,23 @@ index d5c0223..8cd97d4 100644
              if (noAlarms) {
                  // Ensure the drop shadow is hidden when no alarms exist.
                  setTabScrolledToTop(true);
+diff --git a/src/com/android/deskclock/AlarmInitReceiver.java b/src/com/android/deskclock/AlarmInitReceiver.java
+index d62917d..74d4a23 100644
+--- a/src/com/android/deskclock/AlarmInitReceiver.java
++++ b/src/com/android/deskclock/AlarmInitReceiver.java
+@@ -101,6 +101,12 @@ public class AlarmInitReceiver extends BroadcastReceiver {
+             Controller.getController().updateShortcuts();
+         }
+ 
++        // ON-FireLOS: the weather's hourly job, should a force stop have cancelled it.
++        if (Intent.ACTION_BOOT_COMPLETED.equals(action)
++                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
++            com.android.deskclock.weather.WeatherModel.get(context).ensureJob();
++        }
++
+         // Update alarm status once receive the status update broadcast
+         if (ACTION_UPDATE_ALARM_STATUS.equals(action)) {
+             long alarmTime = intent.getLongExtra(TIME, 0L);
 diff --git a/src/com/android/deskclock/ClockFragment.java b/src/com/android/deskclock/ClockFragment.java
 index 7afe72d..445ac99 100644
 --- a/src/com/android/deskclock/ClockFragment.java
@@ -7708,10 +7725,10 @@ index 0000000..b5d0cdb
 +}
 diff --git a/src/com/android/deskclock/weather/WeatherModel.java b/src/com/android/deskclock/weather/WeatherModel.java
 new file mode 100644
-index 0000000..4329f63
+index 0000000..1e6e3f7
 --- /dev/null
 +++ b/src/com/android/deskclock/weather/WeatherModel.java
-@@ -0,0 +1,728 @@
+@@ -0,0 +1,747 @@
 +/*
 + * Copyright (C) 2026 The ON-FireLOS Project
 + *
@@ -7988,6 +8005,30 @@ index 0000000..4329f63
 +        // Device protected, like the clock's own settings: the widget draws before unlock too.
 +        mPrefs = context.createDeviceProtectedStorageContext()
 +                .getSharedPreferences(PREFS, Context.MODE_PRIVATE);
++        ensureJob();
++    }
++
++    /**
++     * Schedules the hourly refresh again when the weather is on but the job is gone. A force
++     * stop cancels every job of an app, and only turning the weather on scheduled it: the
++     * widget then went without weather (readings over four hours old are not shown) until
++     * the clock was opened. Checked whenever the app's process starts - for a widget, the
++     * screen saver or the app - and at boot. A new periodic job runs as soon as there is a
++     * network, so it fetches at once.
++     */
++    public void ensureJob() {
++        if (!isEnabled()) return;
++        final JobScheduler jobs = mContext.getSystemService(JobScheduler.class);
++        if (jobs != null && jobs.getPendingJob(JOB_ID) == null) scheduleJob(jobs);
++    }
++
++    private void scheduleJob(JobScheduler jobs) {
++        jobs.schedule(new JobInfo.Builder(JOB_ID,
++                new ComponentName(mContext, WeatherJobService.class))
++                .setPeriodic(TimeUnit.HOURS.toMillis(1))
++                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
++                .setPersisted(true)
++                .build());
 +    }
 +
 +    public void addListener(Listener listener) {
@@ -8024,12 +8065,7 @@ index 0000000..4329f63
 +        editor.apply();
 +        final JobScheduler jobs = mContext.getSystemService(JobScheduler.class);
 +        if (enabled) {
-+            jobs.schedule(new JobInfo.Builder(JOB_ID,
-+                    new ComponentName(mContext, WeatherJobService.class))
-+                    .setPeriodic(TimeUnit.HOURS.toMillis(1))
-+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-+                    .setPersisted(true)
-+                    .build());
++            scheduleJob(jobs);
 +            refresh(true, null);
 +        } else {
 +            jobs.cancel(JOB_ID);

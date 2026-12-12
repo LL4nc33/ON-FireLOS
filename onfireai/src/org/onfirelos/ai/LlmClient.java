@@ -321,7 +321,7 @@ final class LlmClient {
 
     /**
      * Opens the request and sends the body. The tablet's Wi-Fi may doze between questions and
-     * take a moment to wake (measured on my device: the first request after a pause failed to
+     * take a moment to wake (measured on the test device: the first request after a pause failed to
      * connect while others on the network reached the server), so it tries again twice.
      */
     private HttpURLConnection send(String address, String body) throws IOException {

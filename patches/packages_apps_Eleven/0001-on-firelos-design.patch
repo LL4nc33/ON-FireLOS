@@ -323,11 +323,199 @@ index b942e5e..dc5e351 100644
  
      <style name="ToolBarPopupTheme" parent="android:style/Theme.Material.Light" />
  </resources>
+diff --git a/src/org/lineageos/eleven/loaders/AlbumLoader.java b/src/org/lineageos/eleven/loaders/AlbumLoader.java
+index 181d347..d70a7bb 100644
+--- a/src/org/lineageos/eleven/loaders/AlbumLoader.java
++++ b/src/org/lineageos/eleven/loaders/AlbumLoader.java
+@@ -72,6 +72,9 @@ public class AlbumLoader extends SectionCreator.SimpleListLoader<Album> {
+      */
+     @Override
+     public List<Album> loadInBackground() {
++        // ON-FireLOS: a new list each load; a reload (library changed, activity
++        // restarted) used to append every item a second time.
++        mAlbumsList = Lists.newArrayList();
+         // Create the Cursor
+         Cursor cursor = makeAlbumCursor(getContext(), mArtistId);
+         // Gather the data
+diff --git a/src/org/lineageos/eleven/loaders/AlbumSongLoader.java b/src/org/lineageos/eleven/loaders/AlbumSongLoader.java
+index 81596e0..f8835e4 100644
+--- a/src/org/lineageos/eleven/loaders/AlbumSongLoader.java
++++ b/src/org/lineageos/eleven/loaders/AlbumSongLoader.java
+@@ -37,7 +37,7 @@ public class AlbumSongLoader extends WrappedAsyncTaskLoader<List<Song>> {
+     /**
+      * The result
+      */
+-    private final ArrayList<Song> mSongList = Lists.newArrayList();
++    private ArrayList<Song> mSongList = Lists.newArrayList();
+ 
+     /**
+      * The Id of the album the songs belong to.
+@@ -60,6 +60,9 @@ public class AlbumSongLoader extends WrappedAsyncTaskLoader<List<Song>> {
+      */
+     @Override
+     public List<Song> loadInBackground() {
++        // ON-FireLOS: a new list each load; a reload (library changed, activity
++        // restarted) used to append every item a second time.
++        mSongList = Lists.newArrayList();
+         // Create the Cursor
+         Cursor cursor = makeAlbumSongCursor(getContext(), mAlbumID);
+         // Gather the data
+diff --git a/src/org/lineageos/eleven/loaders/ArtistLoader.java b/src/org/lineageos/eleven/loaders/ArtistLoader.java
+index 9a22ca1..865c643 100644
+--- a/src/org/lineageos/eleven/loaders/ArtistLoader.java
++++ b/src/org/lineageos/eleven/loaders/ArtistLoader.java
+@@ -57,6 +57,9 @@ public class ArtistLoader extends SectionCreator.SimpleListLoader<Artist> {
+      */
+     @Override
+     public List<Artist> loadInBackground() {
++        // ON-FireLOS: a new list each load; a reload (library changed, activity
++        // restarted) used to append every item a second time.
++        mArtistsList = Lists.newArrayList();
+         // Create the Cursor
+         Cursor cursor = makeArtistCursor(getContext());
+         // Gather the data
+diff --git a/src/org/lineageos/eleven/loaders/LastAddedLoader.java b/src/org/lineageos/eleven/loaders/LastAddedLoader.java
+index 4e1fe77..4b2f07d 100644
+--- a/src/org/lineageos/eleven/loaders/LastAddedLoader.java
++++ b/src/org/lineageos/eleven/loaders/LastAddedLoader.java
+@@ -37,7 +37,7 @@ public class LastAddedLoader extends SectionCreator.SimpleListLoader<Song> {
+     /**
+      * The result
+      */
+-    private final ArrayList<Song> mSongList = Lists.newArrayList();
++    private ArrayList<Song> mSongList = Lists.newArrayList();
+ 
+     /**
+      * Constructor of <code>LastAddedHandler</code>
+@@ -53,6 +53,9 @@ public class LastAddedLoader extends SectionCreator.SimpleListLoader<Song> {
+      */
+     @Override
+     public List<Song> loadInBackground() {
++        // ON-FireLOS: a new list each load; a reload (library changed, activity
++        // restarted) used to append every item a second time.
++        mSongList = Lists.newArrayList();
+         // Create the xCursor
+         Cursor cursor = makeLastAddedCursor(getContext());
+         // Gather the data
+diff --git a/src/org/lineageos/eleven/loaders/PlaylistLoader.java b/src/org/lineageos/eleven/loaders/PlaylistLoader.java
+index dfcdae8..cef9dc5 100644
+--- a/src/org/lineageos/eleven/loaders/PlaylistLoader.java
++++ b/src/org/lineageos/eleven/loaders/PlaylistLoader.java
+@@ -39,7 +39,7 @@ public class PlaylistLoader extends WrappedAsyncTaskLoader<List<Playlist>> {
+     /**
+      * The result
+      */
+-    private final ArrayList<Playlist> mPlaylistList = Lists.newArrayList();
++    private ArrayList<Playlist> mPlaylistList = Lists.newArrayList();
+ 
+     /**
+      * Constructor of <code>PlaylistLoader</code>
+@@ -55,6 +55,9 @@ public class PlaylistLoader extends WrappedAsyncTaskLoader<List<Playlist>> {
+      */
+     @Override
+     public List<Playlist> loadInBackground() {
++        // ON-FireLOS: a new list each load; a reload (library changed, activity
++        // restarted) used to append every item a second time.
++        mPlaylistList = Lists.newArrayList();
+         // Add the deafult playlits to the adapter
+         makeDefaultPlaylists();
+ 
+diff --git a/src/org/lineageos/eleven/loaders/PlaylistSongLoader.java b/src/org/lineageos/eleven/loaders/PlaylistSongLoader.java
+index f9cb03a..a222d34 100644
+--- a/src/org/lineageos/eleven/loaders/PlaylistSongLoader.java
++++ b/src/org/lineageos/eleven/loaders/PlaylistSongLoader.java
+@@ -42,7 +42,7 @@ public class PlaylistSongLoader extends WrappedAsyncTaskLoader<List<Song>> {
+     /**
+      * The result
+      */
+-    private final ArrayList<Song> mSongList = Lists.newArrayList();
++    private ArrayList<Song> mSongList = Lists.newArrayList();
+ 
+     /**
+      * The Id of the playlist the songs belong to.
+@@ -65,6 +65,9 @@ public class PlaylistSongLoader extends WrappedAsyncTaskLoader<List<Song>> {
+      */
+     @Override
+     public List<Song> loadInBackground() {
++        // ON-FireLOS: a new list each load; a reload (library changed, activity
++        // restarted) used to append every item a second time.
++        mSongList = Lists.newArrayList();
+         final int playlistCount = countPlaylist(getContext(), mPlaylistID);
+ 
+         // Create the Cursor
+diff --git a/src/org/lineageos/eleven/loaders/QueueLoader.java b/src/org/lineageos/eleven/loaders/QueueLoader.java
+index ccf8f6d..97d7039 100644
+--- a/src/org/lineageos/eleven/loaders/QueueLoader.java
++++ b/src/org/lineageos/eleven/loaders/QueueLoader.java
+@@ -32,7 +32,7 @@ public class QueueLoader extends WrappedAsyncTaskLoader<List<Song>> {
+     /**
+      * The result
+      */
+-    private final ArrayList<Song> mSongList = Lists.newArrayList();
++    private ArrayList<Song> mSongList = Lists.newArrayList();
+ 
+     /**
+      * Constructor of <code>QueueLoader</code>
+@@ -48,6 +48,9 @@ public class QueueLoader extends WrappedAsyncTaskLoader<List<Song>> {
+      */
+     @Override
+     public List<Song> loadInBackground() {
++        // ON-FireLOS: a new list each load; a reload (library changed, activity
++        // restarted) used to append every item a second time.
++        mSongList = Lists.newArrayList();
+         // Create the Cursor
+         NowPlayingCursor cursor = new NowPlayingCursor(getContext());
+         // Gather the data
+diff --git a/src/org/lineageos/eleven/loaders/SearchLoader.java b/src/org/lineageos/eleven/loaders/SearchLoader.java
+index 09ef519..2f10c28 100644
+--- a/src/org/lineageos/eleven/loaders/SearchLoader.java
++++ b/src/org/lineageos/eleven/loaders/SearchLoader.java
+@@ -34,7 +34,7 @@ public class SearchLoader extends WrappedAsyncTaskLoader<List<Song>> {
+     /**
+      * The result
+      */
+-    private final ArrayList<Song> mSongList = Lists.newArrayList();
++    private ArrayList<Song> mSongList = Lists.newArrayList();
+ 
+     /**
+      * The query
+@@ -57,6 +57,9 @@ public class SearchLoader extends WrappedAsyncTaskLoader<List<Song>> {
+      */
+     @Override
+     public List<Song> loadInBackground() {
++        // ON-FireLOS: a new list each load; a reload (library changed, activity
++        // restarted) used to append every item a second time.
++        mSongList = Lists.newArrayList();
+         // Gather the data
+         Cursor cursor = makeSearchCursor(getContext(), mQuery);
+         if (cursor != null && cursor.moveToFirst()) {
+diff --git a/src/org/lineageos/eleven/loaders/SongLoader.java b/src/org/lineageos/eleven/loaders/SongLoader.java
+index e013f80..f6faf4c 100644
+--- a/src/org/lineageos/eleven/loaders/SongLoader.java
++++ b/src/org/lineageos/eleven/loaders/SongLoader.java
+@@ -71,6 +71,9 @@ public class SongLoader extends SectionCreator.SimpleListLoader<Song> {
+      */
+     @Override
+     public List<Song> loadInBackground() {
++        // ON-FireLOS: a new list each load; a reload (library changed, activity
++        // restarted) used to append every item a second time.
++        mSongList = Lists.newArrayList();
+         // Create the Cursor
+         Cursor cursor = getCursor();
+ 
 diff --git a/src/org/lineageos/eleven/ui/activities/BaseActivity.java b/src/org/lineageos/eleven/ui/activities/BaseActivity.java
-index 9c2a2a6..d765fb1 100644
+index 9c2a2a6..f2bd60c 100644
 --- a/src/org/lineageos/eleven/ui/activities/BaseActivity.java
 +++ b/src/org/lineageos/eleven/ui/activities/BaseActivity.java
-@@ -281,7 +281,8 @@ public abstract class BaseActivity extends FragmentActivity implements ServiceCo
+@@ -209,6 +209,7 @@ public abstract class BaseActivity extends FragmentActivity implements ServiceCo
+     @Override
+     protected void onResume() {
+         super.onResume();
++        MusicUtils.startRefusedService(this);
+         // Set the playback drawables
+         updatePlaybackControls();
+         // Current info
+@@ -281,7 +282,8 @@ public abstract class BaseActivity extends FragmentActivity implements ServiceCo
          setActionBarTitle(title);
  
          if (mActionBarBackground == null) {
@@ -337,7 +525,7 @@ index 9c2a2a6..d765fb1 100644
              mActionBarBackground = new ColorDrawable(actionBarColor);
              mToolBar.setBackgroundDrawable(mActionBarBackground);
          }
-@@ -297,8 +298,8 @@ public abstract class BaseActivity extends FragmentActivity implements ServiceCo
+@@ -297,8 +299,8 @@ public abstract class BaseActivity extends FragmentActivity implements ServiceCo
      }
  
      public void setActionBarElevation(boolean isElevated) {
@@ -410,6 +598,56 @@ index c1963fb..d5c3ab5 100644
  
          // UP
          getActionBar().setDisplayHomeAsUpEnabled(true);
+diff --git a/src/org/lineageos/eleven/utils/MusicUtils.java b/src/org/lineageos/eleven/utils/MusicUtils.java
+index 4d69cb2..0ae41c9 100644
+--- a/src/org/lineageos/eleven/utils/MusicUtils.java
++++ b/src/org/lineageos/eleven/utils/MusicUtils.java
+@@ -120,16 +120,43 @@ public final class MusicUtils {
+             realActivity = (Activity)context;
+         }
+         final ContextWrapper contextWrapper = new ContextWrapper(realActivity);
+-        contextWrapper.startService(new Intent(contextWrapper, MusicPlaybackService.class));
++        int flags = 0;
++        try {
++            contextWrapper.startService(new Intent(contextWrapper, MusicPlaybackService.class));
++        } catch (IllegalStateException e) {
++            // Created behind the lock screen or a dream: the app counts as background
++            // and may not start a service. Binding still brings the service up, and
++            // startRefusedService() starts it once the activity is in front.
++            flags = Context.BIND_AUTO_CREATE;
++            sStartRefused = true;
++        }
+         final ServiceBinder binder = new ServiceBinder(callback);
+         if (contextWrapper.bindService(
+-                new Intent().setClass(contextWrapper, MusicPlaybackService.class), binder, 0)) {
++                new Intent().setClass(contextWrapper, MusicPlaybackService.class), binder, flags)) {
+             mConnectionMap.put(contextWrapper, binder);
+             return new ServiceToken(contextWrapper);
+         }
+         return null;
+     }
+ 
++    private static boolean sStartRefused;
++
++    /**
++     * Starts the service if bindToService() was not allowed to. A service that is only
++     * bound ends with the last activity, and playback with it.
++     */
++    public static void startRefusedService(final Context context) {
++        if (!sStartRefused) {
++            return;
++        }
++        try {
++            context.startService(new Intent(context, MusicPlaybackService.class));
++            sStartRefused = false;
++        } catch (IllegalStateException e) {
++            // still in the background, try again on the next resume
++        }
++    }
++
+     /**
+      * @param token The {@link ServiceToken} to unbind from
+      */
 diff --git a/src/org/lineageos/eleven/widgets/LetterTileDrawable.java b/src/org/lineageos/eleven/widgets/LetterTileDrawable.java
 index f2fe5b3..97a469e 100644
 --- a/src/org/lineageos/eleven/widgets/LetterTileDrawable.java

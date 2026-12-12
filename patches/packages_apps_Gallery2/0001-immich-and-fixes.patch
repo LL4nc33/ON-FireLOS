@@ -10187,10 +10187,10 @@ index 0000000..1e9c296
 +}
 diff --git a/src/com/android/gallery3d/immich/ImmichUploader.java b/src/com/android/gallery3d/immich/ImmichUploader.java
 new file mode 100644
-index 0000000..bfd0599
+index 0000000..77ebae9
 --- /dev/null
 +++ b/src/com/android/gallery3d/immich/ImmichUploader.java
-@@ -0,0 +1,325 @@
+@@ -0,0 +1,332 @@
 +/*
 + * Copyright (C) 2026 ON-FireLOS
 + *
@@ -10362,14 +10362,21 @@ index 0000000..bfd0599
 +            result.failed++;
 +        } catch (ImmichClient.HttpException e) {
 +            Log.w(TAG, "upload: " + e.getMessage());
-+            if (e.isTransient()) {
-+                result.retry = true;
-+            } else {
++            if (!e.isTransient()) {
 +                result.failed++;
 +            }
++            // Only the server check gets here (send() deals with refused files):
++            // never take the batch as done. A file that keeps failing is
++            // skipped after three runs (stuck).
++            result.retry = true;
 +        } catch (IOException e) {
 +            Log.w(TAG, "upload: " + e);
 +            result.retry = true;
++        }
++        if (cancel == null && result.retry && result.uploaded == 0 && result.failed == 0
++                && result.skipped == 0) {
++            // A share (nothing runs again later): it failed, say so.
++            result.failed = total;
 +        }
 +        return finish(result);
 +    }
@@ -10678,10 +10685,10 @@ index 0000000..8c2481c
 +}
 diff --git a/src/com/android/gallery3d/player/PlayerView.java b/src/com/android/gallery3d/player/PlayerView.java
 new file mode 100644
-index 0000000..4d76081
+index 0000000..fb90a8e
 --- /dev/null
 +++ b/src/com/android/gallery3d/player/PlayerView.java
-@@ -0,0 +1,999 @@
+@@ -0,0 +1,1007 @@
 +/*
 + * Copyright (C) 2026 ON-FireLOS
 + *
@@ -11465,6 +11472,8 @@ index 0000000..4d76081
 +        PopupMenu menu = new PopupMenu(context, anchor);
 +        Tracks tracks = mPlayer.getCurrentTracks();
 +        int id = 0;
++        int audioCount = 0;
++        int textCount = 0;
 +        boolean anyText = false;
 +        boolean textOn = false;
 +        for (Tracks.Group group : tracks.getGroups()) {
@@ -11477,9 +11486,11 @@ index 0000000..4d76081
 +                    continue;
 +                }
 +                Format f = group.getTrackFormat(i);
++                int number = type == C.TRACK_TYPE_AUDIO ? ++audioCount : ++textCount;
 +                String label = (type == C.TRACK_TYPE_AUDIO
 +                        ? context.getString(R.string.player_audio)
-+                        : context.getString(R.string.player_subtitles)) + ": " + describe(f);
++                        : context.getString(R.string.player_subtitles)) + ": "
++                        + describe(f, number);
 +                final Tracks.Group g = group;
 +                final int index = i;
 +                menu.getMenu().add(type == C.TRACK_TYPE_AUDIO ? 0 : 1, id++, 0, label)
@@ -11511,18 +11522,22 @@ index 0000000..4d76081
 +                        return true;
 +                    });
 +        }
++        // One of each kind: round buttons, not boxes that look as if several could be on.
++        menu.getMenu().setGroupCheckable(0, true, true);
++        menu.getMenu().setGroupCheckable(1, true, true);
 +        menu.setOnDismissListener(m -> scheduleHide());
 +        menu.show();
 +        mHandler.removeCallbacks(mHide);
 +    }
 +
-+    private static String describe(Format f) {
++    /** Name or language; a track with neither by its place in the list ("2"). */
++    private static String describe(Format f, int number) {
 +        String language = f.language != null && !"und".equals(f.language)
 +                ? new Locale(f.language).getDisplayLanguage() : null;
 +        String name = f.label != null ? f.label : language;
 +        String channels = f.channelCount > 0
 +                ? (f.channelCount >= 6 ? "5.1" : f.channelCount == 2 ? "Stereo" : "Mono") : null;
-+        StringBuilder b = new StringBuilder(name != null ? name : "#" + (f.id != null ? f.id : "?"));
++        StringBuilder b = new StringBuilder(name != null ? name : String.valueOf(number));
 +        if (channels != null) {
 +            b.append(" · ").append(channels);
 +        }
@@ -11940,10 +11955,10 @@ index 0000000..51cf21b
 +}
 diff --git a/src/com/android/gallery3d/player/VideoActivity.java b/src/com/android/gallery3d/player/VideoActivity.java
 new file mode 100644
-index 0000000..90f54e8
+index 0000000..4327136
 --- /dev/null
 +++ b/src/com/android/gallery3d/player/VideoActivity.java
-@@ -0,0 +1,200 @@
+@@ -0,0 +1,210 @@
 +/*
 + * Copyright (C) 2026 ON-FireLOS
 + *
@@ -12071,6 +12086,16 @@ index 0000000..90f54e8
 +            mPlayer.showControls(!pip);
 +        }
 +        if (!pip) {
++            immersive();
++        }
++    }
++
++    @Override
++    public void onWindowFocusChanged(boolean hasFocus) {
++        super.onWindowFocusChanged(hasFocus);
++        // A popup (the track menu) takes the focus and the bars come back with it; hidden
++        // again once the player has it back, or they stayed until the next pause.
++        if (hasFocus && !isInPictureInPictureMode()) {
 +            immersive();
 +        }
 +    }

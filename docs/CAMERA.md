@@ -2,7 +2,7 @@
 
 On every published custom ROM for `suez` the camera does not record. On stock
 Fire OS it does. That gap is the reason this project exists, and closing it
-took six independent fixes.
+took 6 independent fixes.
 
 Each one on its own was enough to make the camera completely unusable, and
 each one hid the next. Three of them were previously undocumented, because
@@ -21,7 +21,7 @@ they only become visible once the first three are fixed.
 
 Numbers 1 and 2 come from an upstream pull request merged on 2026-10-03. It
 exists in source and in **no built ROM** — the last build predates it by more
-than three years. That alone makes building unavoidable.
+than 3 years. That alone makes building unavoidable.
 
 ## Why a prebuilt ROM could never have worked
 
@@ -66,8 +66,8 @@ The acceptance test only passes on a **real photograph**, not on a camera
 app that opens:
 
 ```
-IMG_20261026_001948.jpg   1200 x 1600   rear  (GC2355)
-IMG_20261026_002052.jpg    480 x 640    front (GC0312)
+IMG_20261026_001948.jpg   1200 x 1600   rear  (GC2355, portrait)
+IMG_20261026_002052.jpg    480 x 640    front (GC0312, portrait)
 ```
 
 `scripts/verify-camera.sh` reads the live UI tree with `uiautomator dump` and
@@ -97,7 +97,7 @@ navigation bar, so the shutter button is clipped by 72px on this device. The
 same pattern appears in `VideoUI`, `WideAnglePanoramaUI`, `FocusOverlayManager`
 and `ZoomRenderer`. A patch for it was dropped again: Snap is not built, and
 an untested patch for an app that is not shipped is only weight. The fix is a
-one-word change in each of those five places, `getRealSize` to `getSize`.
+one-word change in each of those 5 places (Snap's main screen and the 4 classes above), `getRealSize` to `getSize`.
 
 A Google Camera port is not possible here: it needs Camera2 API level `FULL`
 or at least `LIMITED`, and this hardware only offers `LEGACY`.

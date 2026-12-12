@@ -14,8 +14,8 @@ index 0c6b5501..0e1d66a5 100644
 +   30 s the hardware watchdog fired (wdt_by_pass_pwk). Triggered by
 +   switching cameras with several apps open. Without the table it no
 +   longer happened in the same sequence (a comparison, not a proof). The
-+   cause in the code has not been found. The higher steps were never
-+   reached anyway - the thermal budget allows 1807 MHz under load.
++   cause in the code has not been found. It never worked anyway: at
++   "1989 MHz" the big PLL reads back 1001 MHz (measured 2026-12-09).
 +#define ONFIRELOS_CPU_OVERCLOCK 1 */
 +
 +

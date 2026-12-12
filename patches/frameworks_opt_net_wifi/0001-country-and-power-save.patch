@@ -1,3 +1,23 @@
+diff --git a/service/java/com/android/server/wifi/WifiConnectivityManager.java b/service/java/com/android/server/wifi/WifiConnectivityManager.java
+index 2421561..b34672f 100644
+--- a/service/java/com/android/server/wifi/WifiConnectivityManager.java
++++ b/service/java/com/android/server/wifi/WifiConnectivityManager.java
+@@ -468,6 +468,15 @@ public class WifiConnectivityManager {
+             localLog("PnoScanListener onFailure:"
+                     + " reason: " + reason + " description: " + description);
+ 
++            // ON-FireLOS: without hardware PNO (config_wifi_background_scan_support false)
++            // every retry fails the same way, and stopConnectivityScan() resets the retry
++            // count, so this ran every few seconds with a wake-up alarm for as long as the
++            // screen was off and Wi-Fi disconnected. The watchdog scan covers that case.
++            if (reason == WifiScanner.REASON_INVALID_REQUEST) {
++                localLog("PNO not supported, leaving it to the watchdog scan");
++                return;
++            }
++
+             // reschedule the scan
+             if (mScanRestartCount++ < MAX_SCAN_RESTART_ALLOWED) {
+                 scheduleDelayedConnectivityScan(RESTART_SCAN_DELAY_MS);
 diff --git a/service/java/com/android/server/wifi/WifiCountryCode.java b/service/java/com/android/server/wifi/WifiCountryCode.java
 index ff9ff02..c9f97d4 100644
 --- a/service/java/com/android/server/wifi/WifiCountryCode.java

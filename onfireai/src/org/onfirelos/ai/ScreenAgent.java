@@ -47,7 +47,7 @@ import java.util.Locale;
  * The screen agent: reads what is on screen as a short numbered list and acts on it - tap,
  * type, scroll, back, home - the way one would over adb, but on the tablet itself, for the
  * model to work through a task step by step. Off until the user turns it on; never reads
- * password fields nor the apps on the user's block list.
+ * the text of password fields nor the apps on the user's block list.
  */
 public class ScreenAgent extends AccessibilityService {
 
@@ -266,6 +266,11 @@ public class ScreenAgent extends AccessibilityService {
     synchronized String read(List<String> blocked) {
         mNodes.clear();
         mPackage = "";
+        // The passkey dialog and the Passkeys settings page show site and account
+        // names from the passkey vault: nothing of them goes to the model.
+        if (protectedScreen()) {
+            return PROTECTED;
+        }
         final AccessibilityNodeInfo root = appRoot();
         if (root == null) {
             return "error: no screen to read";
@@ -396,6 +401,9 @@ public class ScreenAgent extends AccessibilityService {
      * block list) may have come up since, and the old elements would act on it blindly.
      */
     private String changed() {
+        if (protectedScreen()) {
+            return PROTECTED;
+        }
         final AccessibilityNodeInfo root = appRoot();
         final CharSequence now = root == null ? null : root.getPackageName();
         if (mPackage.isEmpty() || now == null || !mPackage.contentEquals(now)) {
@@ -474,6 +482,58 @@ public class ScreenAgent extends AccessibilityService {
                 ? "swiped " + (down ? "down" : "up") : "error: could not scroll";
     }
 
+    /**
+     * View ids of the browser's passkey screens: the passkey dialog and the Passkeys
+     * settings page. Nothing but the user may read or touch them.
+     */
+    private static final String[] PROTECTED_IDS = {
+        "org.lineageos.jelly:id/passkey_dialog",
+        "org.lineageos.jelly:id/passkeys_root",
+    };
+    private static final String PROTECTED = "error: protected dialog";
+
+    /**
+     * Whether the window has one of the protected screens in it. Takes over
+     * {@code root} and recycles it, like every node it looks up.
+     */
+    private static boolean protectedWindow(AccessibilityNodeInfo root) {
+        if (root == null) {
+            return false;
+        }
+        try {
+            for (String id : PROTECTED_IDS) {
+                final List<AccessibilityNodeInfo> found =
+                        root.findAccessibilityNodeInfosByViewId(id);
+                if (found == null) {
+                    continue;
+                }
+                final boolean hit = !found.isEmpty();
+                for (AccessibilityNodeInfo n : found) {
+                    n.recycle();
+                }
+                if (hit) {
+                    return true;
+                }
+            }
+            return false;
+        } finally {
+            root.recycle();
+        }
+    }
+
+    /** Any window on screen (not only the one we act on) shows a protected screen. */
+    private boolean protectedScreen() {
+        final List<AccessibilityWindowInfo> windows = getWindows();
+        boolean hit = false;
+        for (AccessibilityWindowInfo w : windows) {
+            if (!hit && protectedWindow(w.getRoot())) {
+                hit = true;
+            }
+            w.recycle();
+        }
+        return hit || protectedWindow(getRootInActiveWindow());
+    }
+
     synchronized String global(String what) {
         final int action;
         switch (what.toLowerCase(Locale.ROOT)) {
@@ -482,6 +542,10 @@ public class ScreenAgent extends AccessibilityService {
             case "recents": action = GLOBAL_ACTION_RECENTS; break;
             case "notifications": action = GLOBAL_ACTION_NOTIFICATIONS; break;
             default: return "error: unknown " + what;
+        }
+        // Back and home only dismiss; anything else stays off while the dialog is up.
+        if (action != GLOBAL_ACTION_BACK && action != GLOBAL_ACTION_HOME && protectedScreen()) {
+            return PROTECTED;
         }
         final boolean ok = performGlobalAction(action);
         settle();
@@ -536,6 +600,9 @@ public class ScreenAgent extends AccessibilityService {
     }
 
     private boolean gesture(int x1, int y1, int x2, int y2, long ms) {
+        if (protectedScreen()) {
+            return false;
+        }
         final Path path = new Path();
         path.moveTo(x1, y1);
         path.lineTo(x2, y2);

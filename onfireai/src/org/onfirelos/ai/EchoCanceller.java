@@ -32,7 +32,7 @@ import android.util.Log;
  * The tablet's own music out of the wake word's microphone.
  *
  * The speaker sits a few cm from the microphone: music at half volume reaches it louder than a
- * voice across the room, and the word goes under (measured on my device: 7 of 40 heard). While
+ * voice across the room, and the word goes under (measured on the test device: 7 of 40 heard). While
  * media plays, ON-FireLOS hands a copy of what the speaker plays (the remote submix, see the
  * frameworks/av patch), and Speex's echo canceller takes it out of the microphone: 34 of 40
  * in the same test.
@@ -54,7 +54,7 @@ final class EchoCanceller {
     private static final int MAX_LAG = RATE / 2;
     private static final int REF_SIZE = RATE * 12;
     private static final int MIC_SIZE = RATE * 8;
-    /** The copy now and then loses a buffer (21 ms, measured on my device): measure often. */
+    /** The copy now and then loses a buffer (21 ms, measured on the test device): measure often. */
     private static final long LAG_EVERY = 3_000;
     private static final long KEEP_AFTER_MUSIC = 10_000;
     private static final long MUSIC_FOR = 1500;

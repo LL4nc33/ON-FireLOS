@@ -1,0 +1,12 @@
+diff --git a/config/permissions/privapp-permissions-lineage.xml b/config/permissions/privapp-permissions-lineage.xml
+index 47a0e6d..a8ac11d 100644
+--- a/config/permissions/privapp-permissions-lineage.xml
++++ b/config/permissions/privapp-permissions-lineage.xml
+@@ -98,6 +98,7 @@
+ 
+     <privapp-permissions package="org.lineageos.updater">
+         <permission name="android.permission.ACCESS_CACHE_FILESYSTEM"/>
++        <permission name="android.permission.INSTALL_PACKAGES"/>
+         <permission name="android.permission.REBOOT"/>
+         <permission name="android.permission.RECOVERY"/>
+     </privapp-permissions>

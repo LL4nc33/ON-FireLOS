@@ -1174,6 +1174,33 @@ index 0946f68..4e4d5c1 100644
          return root;
      }
  
+diff --git a/src/org/lineageos/lineageparts/lineagestats/ReportingServiceManager.java b/src/org/lineageos/lineageparts/lineagestats/ReportingServiceManager.java
+index 414411b..f579896 100644
+--- a/src/org/lineageos/lineageparts/lineagestats/ReportingServiceManager.java
++++ b/src/org/lineageos/lineageparts/lineagestats/ReportingServiceManager.java
+@@ -37,9 +37,22 @@ public class ReportingServiceManager extends BroadcastReceiver {
+             "org.lineageos.lineageparts.action.TRIGGER_REPORT_METRICS";
+     public static final String EXTRA_FORCE = "force";
+ 
++    /**
++     * ON-FireLOS: the upload was on by default (vendor overlay, def_stats_collection true)
++     * and the setup never asked. Installs from before that change get it turned off once,
++     * at the first boot with this build; switched on again in Settings, it stays on.
++     */
++    private static final String ONFIRELOS_STATS_RESET = "onfirelos_stats_reset";
++
+     @Override
+     public void onReceive(Context context, Intent intent) {
+         if (intent.getAction().equals(Intent.ACTION_BOOT_COMPLETED)) {
++            final SharedPreferences prefs = AnonymousStats.getPreferences(context);
++            if (!prefs.getBoolean(ONFIRELOS_STATS_RESET, false)) {
++                Utilities.setStatsCollectionEnabled(context, false);
++                prefs.edit().remove(AnonymousStats.ANONYMOUS_OPT_IN)
++                        .putBoolean(ONFIRELOS_STATS_RESET, true).commit();
++            }
+             setAlarm(context);
+         } else if (intent.getAction().equals(ACTION_LAUNCH_SERVICE)){
+             launchService(context, intent.getBooleanExtra(EXTRA_FORCE, false));
 diff --git a/src/org/lineageos/lineageparts/statusbar/StatusBarSettings.java b/src/org/lineageos/lineageparts/statusbar/StatusBarSettings.java
 index fc8adc8..12d8e47 100644
 --- a/src/org/lineageos/lineageparts/statusbar/StatusBarSettings.java

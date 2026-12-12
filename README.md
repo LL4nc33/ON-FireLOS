@@ -11,13 +11,13 @@ later.
 - **New design:** large titles, cards, light and dark
 - **App list** with your most used apps on top, its own swipe apart from the app switcher
 - **Camera** (photo, video), Bluetooth, 5GHz Wi-Fi
-- **Chromium 138:** ad blocking, web apps, reader, picture in picture
+- **Browser ON-Jelly (Chromium 138):** passkeys without Google, ad blocking, web apps, reader, picture in picture
 - **YouTube** smooth up to 1080p, **Widevine L1** for streaming apps
 - **Clock with weather**, *Today* widget, network location without Google
 - **Gallery** with Immich backup
 - **No Google needed:** Droid-ify, Aurora Store
 - **No Amazon:** no apps, no lock screen ads
-- **System updates** built in with what's new and a version history, tested on my device
+- **System updates** built in with what's new and a version history, tested on a Fire HD 10 (2017); the browser also updates on its own between releases
 - **Fast:** boots in 25s, 1GB compressed RAM
 - **Assistant (optional):** [ON-FireAI](docs/ONFIREAI.md) with wake word, Home Assistant control and a doorbell window
 - Game controllers, edge swipes, double tap to wake, battery protection
@@ -31,6 +31,7 @@ later.
 - Full speed on touch and app start
 - Apps start about 20% faster
 - Battery saver really slows the CPU down
+- Performance profiles: power save, balanced, performance
 - System built for this exact CPU
 
 **RAM**
@@ -53,7 +54,7 @@ later.
 - Boots in 25s instead of 55s
 - Faster storage access
 
-**Measured on my device:** scrolling at 73c with 1.88% janky frames.
+**Measured on a Fire HD 10 (2017):** scrolling at 73c with 1.88% janky frames.
 </details>
 
 <p align="center">
@@ -101,7 +102,7 @@ first, otherwise it doesn't fit. Then register the device once on Google's
 *Uncertified device* page.
 
 **Note:** Google's apps and services need a lot of RAM - about 490MB of
-the tablet's 2GB right after a start, measured on my device. Without them
+the tablet's 2GB right after a start (measured). Without them
 that memory stays free for your apps.
 </details>
 
@@ -135,6 +136,8 @@ scripts/build-skia-stub.sh
 scripts/fetch-androidx-webkit.sh
 scripts/fetch-exoplayer.sh
 scripts/fetch-store-apps.sh
+scripts/fetch-onfireai-kws.sh    # optional: ON-FireAI's wake word and speech models
+scripts/onfireai-into-tree.sh /root/los16
 cd /root/los16 && source build/envsetup.sh && breakfast suez && mka bacon
 ```
 

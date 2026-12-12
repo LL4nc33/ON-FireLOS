@@ -42,19 +42,18 @@ an audio effect library is left out in favour of the one built from source -
 so the patch comes before the extraction. And the blob patchers need the
 extracted drivers, so `apply-patches.sh` runs again after it. On the first run
 they say so and leave everything alone; on the second, the text patches report
-"bereits angewendet".
+"already applied".
 
 `apply-patches.sh` runs every `.py` it finds next to the `.patch` files in a
 directory. That is how `patches/vendor_amazon_suez/fix-gralloc-subchannel.py`
-gets at the extracted blob — it rewrites four branch bytes and refuses to touch
+gets at the extracted blob — it rewrites 4 branch instructions and refuses to touch
 a file whose contents do not match. `fix-graphicbuffer-size.py`,
 `fix-vcodec-paths.py` and `fix-guiext-pool.py` beside it work the same way.
 Patchers and `.patch` files are idempotent; running the script twice is safe,
 and any of them failing fails the run. An `Android.bp` in a patch directory is
 copied into the project as it is (the Soong declaration of one vendor blob).
 
-Expect around 1.2GiB of system content, an OTA zip of about 490MiB (516MB
-for the build of 2026-11-08) and several hours on
+Expect around 1.2GiB of system content, an OTA zip of about 630MB (1.29) and several hours on
 a machine with enough cores. The build needs roughly 250GB of disk.
 
 On a tight disk, about 10GB can go without touching the build: the macOS
@@ -70,7 +69,7 @@ free on its own.
 
 ## The device tree does not build as shipped
 
-Seven defects had to be fixed before anything came out. All of them are
+7 defects had to be fixed before anything came out. All of them are
 reproducible and all are candidates for upstream pull requests.
 
 | What | Effect | Project |
@@ -108,7 +107,7 @@ its final form.
 | `patches/frameworks_native/` | MediaTek colour formats, `ro.sf.hwrotation`, the `BufferQueueConsumer` null check |
 | `patches/packages_apps_Gallery2/` | a navigation rail instead of the bottom bar and a flat top bar; Immich as its own section: albums and photos from the server, camera backup, share-to-Immich, settings; the selection bar readable in dark mode; album counts measured and set flush right with a thousands separator (a fixed slot held two digits); the navigation bar slot opens the settings |
 | `patches/packages_apps_Camera2/` | removes `DisableCameraReceiver`, keeps the app on the plain camera module (`useCaptureModule = false`), and opens its mode options (timer, grid, HDR, camera switch) from the navigation bar's context button, the mode list on a long press; the round options button stays out of the picture |
-| `patches/packages_apps_Jelly/` | installable web apps, ad and tracker blocking, renderer loss handling, pull to refresh, camera and microphone for sites (asked once per site) |
+| `patches/packages_apps_Jelly/` | the browser, developed in its own repository ON-Jelly; this patch is its state against LineageOS' Jelly: installable web apps, ad and tracker blocking, renderer loss handling, pull to refresh, camera and microphone for sites (asked once per site), passkeys (with the Public Suffix List, `fetch-public-suffix-list.sh`) |
 | `patches/packages_apps_Trebuchet/` | installed web apps as apps: no badge, in all apps, uninstallable; a fix for icons of unpinned shortcuts left on the home screen; the system usage widget; a *Style* entry in the home screen's long-press menu |
 | `patches/packages_apps_LineageParts/` | "Hide in apps" for the status bar: one switch, the home screen keeps its bar; the *Default* accent swatch in the logo's green; the lock screen rotation switch on by default |
 | `patches/packages_apps_AudioFX/` | effects rebuilt after an audioserver restart; bass and virtualizer usable on the built-in speaker |
@@ -117,11 +116,11 @@ its final form.
 | `patches/packages_providers_DownloadProvider/` | a cookie or login a download was started with is not handed to another host the download redirects to |
 | `patches/packages_apps_Settings/` | the project's design: entries on rounded cards, large titles, the search bar as a pill aligned with the list, pages in the home screen's column; on the Display page the brightness slider and the light, dark or automatic look; battery protection under Battery; the edge gesture settings under System, Gestures - which also makes that page show on a device without any of Android's own gestures |
 | `patches/packages_apps_SetupWizard/` | the first start: welcome with the language, Wi-Fi, the time zone on a world map, location, screen lock, a last page; no SIM pages and no LineageOS features page; light and dark |
-| `patches/packages_apps_Updater/` | the updater's header and list name ON-FireLOS, in the design's colours; the install through `/cache/recovery/command` and a block map, as this device has no `/misc` and TWRP cannot mount `/data` |
+| `patches/packages_apps_Updater/` | the updater's header and list name ON-FireLOS, in the design's colours; the install through `/cache/recovery/command` and a block map, as this device has no `/misc` and TWRP cannot mount `/data`; the release name and notes on each update, the version history from GitHub, and an *Apps* section that updates single apps (`apps.json` from the latest GitHub release, `ro.onfirelos.updater.apps.uri` in `device.mk`) |
 | `patches/packages_apps_Backgrounds/`, `Calendar`, `Contacts`, `DocumentsUI`, `Eleven`, `ExactCalculator`, `Recorder` | the project's design ([DESIGN.md](DESIGN.md)): flat bars, the surface tones, cards, large titles where a list has one |
 | `patches/packages_overlays_Lineage/` | the dark theme's floating surfaces in the design's tone instead of grey |
 | `patches/vendor_amazon_suez/` | `Android.bp` for the blobs, and four blob patchers: the gralloc loop, the `GraphicBuffer` allocation size in the camera and encoder blobs, the library paths in MediaTek's codec driver, and guiext-server's buffer queue pool |
-| `patches/vendor_lineage/` | branding, the boot animation step that composites the device logo, the Updater pointed at this project's releases, the accent colour taken from the logo, the design's corner radii, the ringtones, LockClock and Exchange left out |
+| `patches/vendor_lineage/` | branding, the boot animation step that composites the device logo, the Updater pointed at this project's releases and allowed to install app updates, the accent colour taken from the logo, the design's corner radii, the ringtones, LockClock and Exchange left out |
 | `patches/build_make/` | telephony packages removed from the core product lists; Email and Traceur left out |
 | `patches/external_noto-fonts/` | the serif CJK font left out ([DEFECTS.md](DEFECTS.md), the largest single file under `/system/fonts`) |
 | `patches/system_ca-certificates/` | the root certificates brought up to Mozilla's list of October 2026 |
@@ -157,8 +156,10 @@ Android library (Apache-2.0, with onnxruntime, MIT) and a keyword spotting model
 SHA-256, into `onfireai/jni/` and `onfireai/assets/kws/` (not in the repository). The
 same script fetches the speech recognition model, NVIDIA's
 `stt_de_fastconformer_hybrid_large_pc` (CC-BY-4.0, about 130MB), into
-`onfireai/assets/asr/` with a NOTICE naming its source and licence.
-Without them ON-FireAI builds and works, without a wake word.
+`onfireai/assets/asr/` with a NOTICE naming its source and licence, and Silero's voice
+activity model (MIT, 0.6MB) into `onfireai/assets/vad/`. Without them ON-FireAI builds
+and works, only without a wake word and without speech recognition of its own (a
+Whisper server then).
 
 ## Signing keys
 
@@ -201,12 +202,14 @@ through `sign_target_files_apks`, which is what `release-keys` stands for.
 Settings > System > System updates (LineageOS's Updater) reads
 `https://github.com/LL4nc33/ON-FireLOS/releases/latest/download/suez.json`
 (`lineage.updater.uri` in `device/amazon/suez/device.mk`).
-Until the GitHub repository is public it answers 404. Every GitHub release
-carries three files: the ROM zip, its `.sha256`, and that list:
+Every GitHub release carries 3 files: the ROM zip, its `.sha256`, and that list:
 
 ```sh
-scripts/make-ota-json.sh ON-FireLOS-16.0-YYYYMMDD-UNOFFICIAL-suez.zip vYYYYMMDD > suez.json
+scripts/make-ota-json.sh ON-FireLOS-16.0-YYYYMMDD-UNOFFICIAL-suez.zip v1.30 notes.md > suez.json
 ```
+
+With the notes, the updater shows the release name (the tag without its "v")
+and the notes' "- " points.
 
 It takes the build time from the zip's `META-INF/com/android/metadata`, so
 the updater offers the release only to devices running an older build. The

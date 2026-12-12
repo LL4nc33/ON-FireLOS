@@ -1,8 +1,25 @@
 diff --git a/AndroidManifest.xml b/AndroidManifest.xml
-index e39b67c..cf0d9bf 100644
+index e39b67c..0b0e432 100644
 --- a/AndroidManifest.xml
 +++ b/AndroidManifest.xml
-@@ -39,6 +39,13 @@
+@@ -5,6 +5,8 @@
+     <uses-permission android:name="android.permission.ACCESS_CACHE_FILESYSTEM" />
+     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
++    <!-- ON-FireLOS: app updates install silently (AppUpdates). -->
++    <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
+     <uses-permission android:name="android.permission.INTERNET" />
+     <uses-permission android:name="android.permission.REBOOT" />
+     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+@@ -16,6 +18,7 @@
+         android:allowBackup="false"
+         android:icon="@mipmap/ic_launcher"
+         android:label="@string/app_name"
++        android:networkSecurityConfig="@xml/onfirelos_network_security"
+         android:supportsRtl="true"
+         android:theme="@style/AppTheme">
+ 
+@@ -39,6 +42,13 @@
              </intent-filter>
          </activity>
  
@@ -16,6 +33,16 @@ index e39b67c..cf0d9bf 100644
          <service android:name=".controller.UpdaterService" />
          <service android:name=".ExportUpdateService" />
  
+@@ -48,6 +58,9 @@
+             </intent-filter>
+         </receiver>
+ 
++        <!-- ON-FireLOS: an app update's install result (AppUpdates). -->
++        <receiver android:name=".apps.AppInstallReceiver" android:exported="false" />
++
+         <receiver android:name=".UpdatesCheckReceiver">
+             <intent-filter>
+                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
 diff --git a/res/color/onfirelos_pill_fill.xml b/res/color/onfirelos_pill_fill.xml
 new file mode 100644
 index 0000000..b3324c6
@@ -191,7 +218,7 @@ index 0000000..adc42e3
 +    </item>
 +</ripple>
 diff --git a/res/layout/activity_updates.xml b/res/layout/activity_updates.xml
-index 2671d53..0594e7a 100644
+index 2671d53..6590cd2 100644
 --- a/res/layout/activity_updates.xml
 +++ b/res/layout/activity_updates.xml
 @@ -1,17 +1,22 @@
@@ -283,7 +310,7 @@ index 2671d53..0594e7a 100644
  
              <android.support.v7.widget.Toolbar
                  android:id="@+id/toolbar"
-@@ -77,26 +54,201 @@
+@@ -77,26 +54,241 @@
      </android.support.design.widget.AppBarLayout>
  
      <android.support.v4.widget.NestedScrollView
@@ -373,7 +400,7 @@ index 2671d53..0594e7a 100644
 +                        android:layout_width="wrap_content"
 +                        android:layout_height="wrap_content"
 +                        android:layout_marginStart="16dp"
-+                        android:text="@string/menu_refresh" />
++                        android:text="@string/onfirelos_check_now" />
 +                </LinearLayout>
 +            </android.support.v7.widget.CardView>
 +
@@ -497,9 +524,175 @@ index 2671d53..0594e7a 100644
 +                android:layout_height="wrap_content"
 +                android:nestedScrollingEnabled="false"
 +                android:visibility="gone" />
++
++            <!-- ON-FireLOS: updates for single apps (AppsSection), hidden without a list. -->
++            <LinearLayout
++                android:id="@+id/onfirelos_apps"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:orientation="vertical"
++                android:visibility="gone">
++
++                <TextView
++                    android:layout_width="match_parent"
++                    android:layout_height="wrap_content"
++                    android:accessibilityHeading="true"
++                    android:fontFamily="sans-serif-medium"
++                    android:paddingBottom="4dp"
++                    android:paddingEnd="20dp"
++                    android:paddingStart="20dp"
++                    android:paddingTop="24dp"
++                    android:text="@string/onfirelos_apps_title"
++                    android:textColor="@color/theme_accent"
++                    android:textSize="14sp" />
++
++                <TextView
++                    android:id="@+id/onfirelos_apps_status"
++                    android:layout_width="match_parent"
++                    android:layout_height="wrap_content"
++                    android:accessibilityLiveRegion="polite"
++                    android:paddingEnd="20dp"
++                    android:paddingStart="20dp"
++                    android:paddingTop="8dp"
++                    android:textColor="@color/onfirelos_text_quiet"
++                    android:textSize="14sp"
++                    android:visibility="gone" />
++
++                <LinearLayout
++                    android:id="@+id/onfirelos_apps_list"
++                    android:layout_width="match_parent"
++                    android:layout_height="wrap_content"
++                    android:orientation="vertical" />
++            </LinearLayout>
 +        </LinearLayout>
 +    </android.support.v4.widget.NestedScrollView>
  </android.support.design.widget.CoordinatorLayout>
+diff --git a/res/layout/onfirelos_app_card.xml b/res/layout/onfirelos_app_card.xml
+new file mode 100644
+index 0000000..5141859
+--- /dev/null
++++ b/res/layout/onfirelos_app_card.xml
+@@ -0,0 +1,120 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (AppsSection): one app's update,
++     as the system updates' cards: name and versions, the action as a pill. -->
++<android.support.v7.widget.CardView
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:layout_marginTop="12dp"
++    app:cardBackgroundColor="@color/onfirelos_surface"
++    app:cardCornerRadius="20dp"
++    app:cardElevation="0dp"
++    app:contentPadding="20dp">
++
++    <LinearLayout
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:orientation="vertical">
++
++        <LinearLayout
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:gravity="center_vertical"
++            android:orientation="horizontal">
++
++            <ImageView
++                android:id="@+id/onfirelos_app_icon"
++                android:layout_width="40dp"
++                android:layout_height="40dp"
++                android:importantForAccessibility="no" />
++
++            <LinearLayout
++                android:layout_width="0dp"
++                android:layout_height="wrap_content"
++                android:layout_marginStart="16dp"
++                android:layout_weight="1"
++                android:orientation="vertical">
++
++                <TextView
++                    android:id="@+id/onfirelos_app_name"
++                    android:layout_width="wrap_content"
++                    android:layout_height="wrap_content"
++                    android:maxLines="1"
++                    android:textColor="?android:attr/textColorPrimary"
++                    android:textSize="18sp" />
++
++                <TextView
++                    android:id="@+id/onfirelos_app_versions"
++                    android:layout_width="wrap_content"
++                    android:layout_height="wrap_content"
++                    android:layout_marginTop="2dp"
++                    android:textColor="@color/onfirelos_text_quiet"
++                    android:textSize="14sp" />
++            </LinearLayout>
++
++            <TextView
++                android:id="@+id/onfirelos_app_current"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_marginStart="12dp"
++                android:background="@drawable/onfirelos_chip"
++                android:fontFamily="sans-serif-medium"
++                android:paddingBottom="3dp"
++                android:paddingEnd="10dp"
++                android:paddingStart="10dp"
++                android:paddingTop="3dp"
++                android:text="@string/onfirelos_apps_current"
++                android:textColor="@color/onfirelos_on_accent"
++                android:textSize="13sp"
++                android:visibility="gone" />
++
++            <Button
++                android:id="@+id/onfirelos_app_action"
++                style="@style/OnFireLosPill"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_marginStart="16dp"
++                android:text="@string/onfirelos_apps_update"
++                android:visibility="gone" />
++        </LinearLayout>
++
++        <ProgressBar
++            android:id="@+id/onfirelos_app_progress"
++            style="@style/Widget.AppCompat.ProgressBar.Horizontal"
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:layout_marginTop="12dp"
++            android:max="100"
++            android:visibility="gone" />
++
++        <TextView
++            android:id="@+id/onfirelos_app_progress_text"
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:layout_marginTop="8dp"
++            android:accessibilityLiveRegion="polite"
++            android:textColor="?android:attr/textColorPrimary"
++            android:textSize="14sp"
++            android:visibility="gone" />
++
++        <TextView
++            android:id="@+id/onfirelos_app_changelog"
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:layout_marginTop="12dp"
++            android:lineSpacingExtra="4dp"
++            android:textColor="?android:attr/textColorPrimary"
++            android:textSize="14sp"
++            android:visibility="gone" />
++
++        <TextView
++            android:id="@+id/onfirelos_app_note"
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:layout_marginTop="12dp"
++            android:textColor="@color/onfirelos_text_quiet"
++            android:textSize="14sp"
++            android:visibility="gone" />
++    </LinearLayout>
++</android.support.v7.widget.CardView>
 diff --git a/res/layout/onfirelos_history.xml b/res/layout/onfirelos_history.xml
 new file mode 100644
 index 0000000..cd2d376
@@ -894,6 +1087,45 @@ index 190332f..24673d9 100644
      <string name="list_download_progress_new"><xliff:g id="filesize_without_unit" example="12.2">%1$s</xliff:g> af <xliff:g id="filesize_without_unit" example="310 MB">%2$s</xliff:g> • <xliff:g id="percentage" example="56">%3$s</xliff:g></string>
      <string name="list_verifying_update">Verificerer opdatering</string>
      <string name="list_no_updates">Ingen nye opdateringer fundet. Brug Genopfrisk-knappen, for manuel kontrol af nye opdateringer.</string>
+diff --git a/res/values-de/onfirelos_apps_strings.xml b/res/values-de/onfirelos_apps_strings.xml
+new file mode 100644
+index 0000000..bb20b6c
+--- /dev/null
++++ b/res/values-de/onfirelos_apps_strings.xml
+@@ -0,0 +1,33 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (AppsSection). -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="onfirelos_apps_title">Apps</string>
++    <string name="onfirelos_apps_checking">Suche nach App-Updates</string>
++    <string name="onfirelos_apps_no_connection">Die App-Liste ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut.</string>
++    <string name="onfirelos_apps_bad_list">Die App-Liste ist fehlerhaft und wurde nicht verwendet.</string>
++    <string name="onfirelos_apps_none">Keine der gelisteten Apps ist installiert.</string>
++    <string name="onfirelos_apps_current">Aktuell</string>
++    <string name="onfirelos_apps_update">Aktualisieren</string>
++    <string name="onfirelos_apps_retry">Erneut versuchen</string>
++    <string name="onfirelos_apps_version_installed">Installiert: <xliff:g id="version">%1$s</xliff:g></string>
++    <string name="onfirelos_apps_versions">Installiert: <xliff:g id="installed">%1$s</xliff:g>\nVerfügbar: <xliff:g id="available">%2$s</xliff:g> · <xliff:g id="size">%3$s</xliff:g></string>
++    <string name="onfirelos_apps_closes">Ist <xliff:g id="app">%1$s</xliff:g> gerade offen, schließt Android die App für das Update.</string>
++    <string name="onfirelos_apps_downloading">Lädt <xliff:g id="done">%1$s</xliff:g> von <xliff:g id="size">%2$s</xliff:g> · <xliff:g id="percent">%3$d</xliff:g>%%</string>
++    <string name="onfirelos_apps_verifying">Download wird geprüft</string>
++    <string name="onfirelos_apps_installing"><xliff:g id="app">%1$s</xliff:g> wird installiert</string>
++    <string name="onfirelos_apps_installed">Aktualisiert auf <xliff:g id="version">%1$s</xliff:g></string>
++    <string name="onfirelos_apps_dialog_title"><xliff:g id="app">%1$s</xliff:g> aktualisieren?</string>
++    <string name="onfirelos_apps_dialog_message"><xliff:g id="app">%1$s</xliff:g> <xliff:g id="version">%2$s</xliff:g> (<xliff:g id="size">%3$s</xliff:g>) wird geladen, geprüft und installiert. Ist <xliff:g id="app">%1$s</xliff:g> gerade offen, schließt Android die App. Ihre Daten bleiben erhalten.</string>
++    <string name="onfirelos_apps_error_download">Der Download ist fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.</string>
++    <string name="onfirelos_apps_error_size">Der Download hat nicht die gelistete Größe. Es wurde nichts installiert.</string>
++    <string name="onfirelos_apps_error_checksum">Der Download passt nicht zur gelisteten Prüfsumme (SHA-256). Er ist beschädigt oder untergeschoben. Es wurde nichts installiert.</string>
++    <string name="onfirelos_apps_error_package">Der Download ist nicht die gelistete Version von <xliff:g id="app">%1$s</xliff:g>. Es wurde nichts installiert.</string>
++    <string name="onfirelos_apps_error_signature">Das Update ist mit einem anderen Schlüssel signiert als das installierte <xliff:g id="app">%1$s</xliff:g>, deshalb hat Android es abgelehnt. <xliff:g id="app">%1$s</xliff:g> bleibt unverändert.</string>
++    <string name="onfirelos_apps_error_older">Das Update ist älter als das installierte <xliff:g id="app">%1$s</xliff:g>, deshalb hat Android es abgelehnt.</string>
++    <string name="onfirelos_apps_error_storage">Es ist nicht genug Speicher frei, um das Update zu installieren.</string>
++    <string name="onfirelos_apps_error_install">Android konnte das Update nicht installieren (<xliff:g id="detail">%2$s</xliff:g>). <xliff:g id="app">%1$s</xliff:g> bleibt unverändert.</string>
++    <string name="onfirelos_apps_channel">App-Updates</string>
++    <string name="onfirelos_apps_notification">App-Updates verfügbar</string>
++    <string name="onfirelos_apps_notification_text">Antippen zum Ansehen und Installieren.</string>
++    <string name="onfirelos_check_now">Suchen</string>
++</resources>
 diff --git a/res/values-de/onfirelos_history_strings.xml b/res/values-de/onfirelos_history_strings.xml
 new file mode 100644
 index 0000000..9e5ab17
@@ -1546,6 +1778,46 @@ index 539b386..b3a12f5 100644
 +    <color name="inverted">#DE1B1D19</color>
      <color name="ic_background">#333333</color>
  </resources>
+diff --git a/res/values/onfirelos_apps_strings.xml b/res/values/onfirelos_apps_strings.xml
+new file mode 100644
+index 0000000..8070d73
+--- /dev/null
++++ b/res/values/onfirelos_apps_strings.xml
+@@ -0,0 +1,34 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (AppsSection). -->
++<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
++    <string name="onfirelos_apps_title">Apps</string>
++    <string name="onfirelos_apps_checking">Looking for app updates</string>
++    <string name="onfirelos_apps_no_connection">Could not reach the app list. Check the connection and try again.</string>
++    <string name="onfirelos_apps_bad_list">The app list is damaged and was not used.</string>
++    <string name="onfirelos_apps_none">None of the listed apps is installed.</string>
++    <string name="onfirelos_apps_current">Up to date</string>
++    <string name="onfirelos_apps_update">Update</string>
++    <string name="onfirelos_apps_retry">Try again</string>
++    <string name="onfirelos_apps_version_installed">Installed: <xliff:g id="version">%1$s</xliff:g></string>
++    <string name="onfirelos_apps_versions">Installed: <xliff:g id="installed">%1$s</xliff:g>\nAvailable: <xliff:g id="available">%2$s</xliff:g> · <xliff:g id="size">%3$s</xliff:g></string>
++    <string name="onfirelos_apps_closes">If <xliff:g id="app">%1$s</xliff:g> is open, Android closes it for the update.</string>
++    <string name="onfirelos_apps_downloading">Downloading <xliff:g id="done">%1$s</xliff:g> of <xliff:g id="size">%2$s</xliff:g> · <xliff:g id="percent">%3$d</xliff:g>%%</string>
++    <string name="onfirelos_apps_verifying">Checking the download</string>
++    <string name="onfirelos_apps_installing">Installing <xliff:g id="app">%1$s</xliff:g></string>
++    <string name="onfirelos_apps_installed">Updated to <xliff:g id="version">%1$s</xliff:g></string>
++    <string name="onfirelos_apps_dialog_title">Update <xliff:g id="app">%1$s</xliff:g>?</string>
++    <string name="onfirelos_apps_dialog_message"><xliff:g id="app">%1$s</xliff:g> <xliff:g id="version">%2$s</xliff:g> (<xliff:g id="size">%3$s</xliff:g>) is downloaded, checked and installed. If <xliff:g id="app">%1$s</xliff:g> is open, Android closes it. Its data stays.</string>
++    <string name="onfirelos_apps_error_download">The download failed. Check the connection and try again.</string>
++    <string name="onfirelos_apps_error_size">The download does not have the listed size. Nothing was installed.</string>
++    <string name="onfirelos_apps_error_checksum">The download does not match the listed checksum (SHA-256). It may be damaged or replaced. Nothing was installed.</string>
++    <string name="onfirelos_apps_error_package">The download is not the listed version of <xliff:g id="app">%1$s</xliff:g>. Nothing was installed.</string>
++    <string name="onfirelos_apps_error_signature">The update is signed with a different key than the installed <xliff:g id="app">%1$s</xliff:g>, so Android refused it. <xliff:g id="app">%1$s</xliff:g> stays as it is.</string>
++    <string name="onfirelos_apps_error_older">The update is older than the installed <xliff:g id="app">%1$s</xliff:g>, so Android refused it.</string>
++    <string name="onfirelos_apps_error_storage">There is not enough free storage to install the update.</string>
++    <string name="onfirelos_apps_error_install">Android could not install the update (<xliff:g id="detail">%2$s</xliff:g>). <xliff:g id="app">%1$s</xliff:g> stays as it is.</string>
++    <string name="onfirelos_apps_channel">App updates</string>
++    <string name="onfirelos_apps_notification">App updates available</string>
++    <string name="onfirelos_apps_notification_text">Tap to see and install them.</string>
++    <!-- The status card button only looks again; "Update" is what the app cards do. -->
++    <string name="onfirelos_check_now">Check</string>
++</resources>
 diff --git a/res/values/onfirelos_colors.xml b/res/values/onfirelos_colors.xml
 new file mode 100644
 index 0000000..d9519ff
@@ -1641,6 +1913,23 @@ index e87f58c..b73204f 100644
      <style name="AppTheme.PopupMenuOverlapAnchor">
          <item name="android:overlapAnchor">true</item>
          <item name="android:dropDownVerticalOffset">8dp</item>
+diff --git a/res/xml/onfirelos_network_security.xml b/res/xml/onfirelos_network_security.xml
+new file mode 100644
+index 0000000..e44d633
+--- /dev/null
++++ b/res/xml/onfirelos_network_security.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (AppUpdates).
++     Everything stays HTTPS only, as without this file. Plain HTTP only to this tablet
++     itself, for an app list served locally while testing (adb reverse). -->
++<network-security-config>
++    <base-config cleartextTrafficPermitted="false" />
++    <domain-config cleartextTrafficPermitted="true">
++        <domain includeSubdomains="false">127.0.0.1</domain>
++        <domain includeSubdomains="false">localhost</domain>
++    </domain-config>
++</network-security-config>
 diff --git a/src/org/lineageos/updater/HistoryActivity.java b/src/org/lineageos/updater/HistoryActivity.java
 new file mode 100644
 index 0000000..813425c
@@ -1936,10 +2225,27 @@ index 0000000..813425c
 +    }
 +}
 diff --git a/src/org/lineageos/updater/UpdatesActivity.java b/src/org/lineageos/updater/UpdatesActivity.java
-index efea969..6f5c374 100644
+index efea969..26c4518 100644
 --- a/src/org/lineageos/updater/UpdatesActivity.java
 +++ b/src/org/lineageos/updater/UpdatesActivity.java
-@@ -115,8 +115,20 @@ public class UpdatesActivity extends UpdatesListActivity {
+@@ -50,6 +50,7 @@ import android.widget.Switch;
+ import android.widget.TextView;
+ 
+ import org.json.JSONException;
++import org.lineageos.updater.apps.AppsSection;
+ import org.lineageos.updater.controller.UpdaterController;
+ import org.lineageos.updater.controller.UpdaterService;
+ import org.lineageos.updater.download.DownloadClient;
+@@ -72,6 +73,8 @@ public class UpdatesActivity extends UpdatesListActivity {
+     private BroadcastReceiver mBroadcastReceiver;
+ 
+     private UpdatesListAdapter mAdapter;
++    // ON-FireLOS: updates for single apps, below the system's.
++    private AppsSection mApps;
+ 
+     private View mRefreshIconView;
+     private RotateAnimation mRefreshAnimation;
+@@ -115,8 +118,25 @@ public class UpdatesActivity extends UpdatesListActivity {
          getSupportActionBar().setDisplayHomeAsUpEnabled(true);
  
          TextView headerTitle = (TextView) findViewById(R.id.header_title);
@@ -1956,13 +2262,18 @@ index efea969..6f5c374 100644
 +        mPageTitle = pageTitle();
 +        ((TextView) findViewById(R.id.onfirelos_large_title)).setText(mPageTitle);
 +        headerTitle.setText(headerTitle.getText().toString().replace('\n', ' '));
-+        findViewById(R.id.onfirelos_check_button).setOnClickListener(
-+                v -> downloadUpdatesList(true));
++        // ON-FireLOS: it also looks at the app list, on opening and with the pill.
++        mApps = new AppsSection(this);
++        findViewById(R.id.onfirelos_check_button).setOnClickListener(v -> {
++            downloadUpdatesList(true);
++            mApps.check();
++        });
 +        showStatus();
++        mApps.check();
  
          updateLastCheckedString();
  
-@@ -138,8 +150,11 @@ public class UpdatesActivity extends UpdatesListActivity {
+@@ -138,8 +158,11 @@ public class UpdatesActivity extends UpdatesListActivity {
              @Override
              public void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
                  int scrollRange = appBarLayout.getTotalScrollRange();
@@ -1975,7 +2286,7 @@ index efea969..6f5c374 100644
                      mIsShown = true;
                  } else if (mIsShown && scrollRange + verticalOffset > 100) {
                      collapsingToolbar.setTitle(null);
-@@ -163,7 +178,11 @@ public class UpdatesActivity extends UpdatesListActivity {
+@@ -163,7 +186,11 @@ public class UpdatesActivity extends UpdatesListActivity {
      public void onStart() {
          super.onStart();
          Intent intent = new Intent(this, UpdaterService.class);
@@ -1988,7 +2299,20 @@ index efea969..6f5c374 100644
          bindService(intent, mConnection, Context.BIND_AUTO_CREATE);
  
          IntentFilter intentFilter = new IntentFilter();
-@@ -192,18 +211,14 @@ public class UpdatesActivity extends UpdatesListActivity {
+@@ -172,10 +199,12 @@ public class UpdatesActivity extends UpdatesListActivity {
+         intentFilter.addAction(UpdaterController.ACTION_INSTALL_PROGRESS);
+         intentFilter.addAction(UpdaterController.ACTION_UPDATE_REMOVED);
+         LocalBroadcastManager.getInstance(this).registerReceiver(mBroadcastReceiver, intentFilter);
++        mApps.start();
+     }
+ 
+     @Override
+     public void onStop() {
++        mApps.stop();
+         LocalBroadcastManager.getInstance(this).unregisterReceiver(mBroadcastReceiver);
+         if (mUpdaterService != null) {
+             unbindService(mConnection);
+@@ -192,18 +221,14 @@ public class UpdatesActivity extends UpdatesListActivity {
      @Override
      public boolean onOptionsItemSelected(MenuItem item) {
          switch (item.getItemId()) {
@@ -2010,7 +2334,7 @@ index efea969..6f5c374 100644
                  return true;
              }
          }
-@@ -257,11 +272,17 @@ public class UpdatesActivity extends UpdatesListActivity {
+@@ -257,11 +282,17 @@ public class UpdatesActivity extends UpdatesListActivity {
  
          List<String> updateIds = new ArrayList<>();
          List<UpdateInfo> sortedUpdates = controller.getUpdates();
@@ -2030,7 +2354,7 @@ index efea969..6f5c374 100644
              findViewById(R.id.recycler_view).setVisibility(View.VISIBLE);
              sortedUpdates.sort((u1, u2) -> Long.compare(u2.getTimestamp(), u1.getTimestamp()));
              for (UpdateInfo update : sortedUpdates) {
-@@ -319,6 +340,7 @@ public class UpdatesActivity extends UpdatesListActivity {
+@@ -319,6 +350,7 @@ public class UpdatesActivity extends UpdatesListActivity {
                  runOnUiThread(() -> {
                      if (!cancelled) {
                          showSnackbar(R.string.snack_updates_check_failed, Snackbar.LENGTH_LONG);
@@ -2038,7 +2362,7 @@ index efea969..6f5c374 100644
                      }
                      refreshAnimationStop();
                  });
-@@ -365,6 +387,50 @@ public class UpdatesActivity extends UpdatesListActivity {
+@@ -365,6 +397,50 @@ public class UpdatesActivity extends UpdatesListActivity {
                  StringGenerator.getTimeLocalized(this, lastCheck));
          TextView headerLastCheck = (TextView) findViewById(R.id.header_last_check);
          headerLastCheck.setText(lastCheckString);
@@ -2089,7 +2413,7 @@ index efea969..6f5c374 100644
      }
  
      private void handleDownloadStatusChange(String downloadId) {
-@@ -388,8 +454,11 @@ public class UpdatesActivity extends UpdatesListActivity {
+@@ -388,8 +464,11 @@ public class UpdatesActivity extends UpdatesListActivity {
      }
  
      private void refreshAnimationStart() {
@@ -2102,7 +2426,7 @@ index efea969..6f5c374 100644
          }
          if (mRefreshIconView != null) {
              mRefreshAnimation.setRepeatCount(Animation.INFINITE);
-@@ -399,6 +468,8 @@ public class UpdatesActivity extends UpdatesListActivity {
+@@ -399,6 +478,8 @@ public class UpdatesActivity extends UpdatesListActivity {
      }
  
      private void refreshAnimationStop() {
@@ -2111,7 +2435,7 @@ index efea969..6f5c374 100644
          if (mRefreshIconView != null) {
              mRefreshAnimation.setRepeatCount(0);
              mRefreshIconView.setEnabled(true);
-@@ -419,7 +490,7 @@ public class UpdatesActivity extends UpdatesListActivity {
+@@ -419,7 +500,7 @@ public class UpdatesActivity extends UpdatesListActivity {
  
          SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
          autoCheckInterval.setSelection(Utils.getUpdateCheckSetting(this));
@@ -2120,6 +2444,29 @@ index efea969..6f5c374 100644
          dataWarning.setChecked(prefs.getBoolean(Constants.PREF_MOBILE_DATA_WARNING, true));
          abPerfMode.setChecked(prefs.getBoolean(Constants.PREF_AB_PERF_MODE, false));
  
+diff --git a/src/org/lineageos/updater/UpdatesCheckReceiver.java b/src/org/lineageos/updater/UpdatesCheckReceiver.java
+index d0769cf..5ccd1a1 100644
+--- a/src/org/lineageos/updater/UpdatesCheckReceiver.java
++++ b/src/org/lineageos/updater/UpdatesCheckReceiver.java
+@@ -29,6 +29,7 @@ import android.support.v4.app.NotificationCompat;
+ import android.util.Log;
+ 
+ import org.json.JSONException;
++import org.lineageos.updater.apps.AppUpdatesNotifier;
+ import org.lineageos.updater.download.DownloadClient;
+ import org.lineageos.updater.misc.Constants;
+ import org.lineageos.updater.misc.Utils;
+@@ -75,6 +76,10 @@ public class UpdatesCheckReceiver extends BroadcastReceiver {
+             return;
+         }
+ 
++        // ON-FireLOS: the app list along with this check, no alarm of its own; it notifies
++        // about new app updates and never installs them on its own.
++        AppUpdatesNotifier.check(context, goAsync());
++
+         final File json = Utils.getCachedUpdateList(context);
+         final File jsonNew = new File(json.getAbsolutePath() + UUID.randomUUID());
+         String url = Utils.getServerURL(context);
 diff --git a/src/org/lineageos/updater/UpdatesListAdapter.java b/src/org/lineageos/updater/UpdatesListAdapter.java
 index a1aa944..c9ccd27 100644
 --- a/src/org/lineageos/updater/UpdatesListAdapter.java
@@ -2166,6 +2513,915 @@ index a1aa944..c9ccd27 100644
          if (activeLayout) {
              handleActiveStatus(viewHolder, update);
          } else {
+diff --git a/src/org/lineageos/updater/apps/AppInstallReceiver.java b/src/org/lineageos/updater/apps/AppInstallReceiver.java
+new file mode 100644
+index 0000000..8514c27
+--- /dev/null
++++ b/src/org/lineageos/updater/apps/AppInstallReceiver.java
+@@ -0,0 +1,37 @@
++/*
++ * Copyright (C) 2026 The ON-FireLOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.lineageos.updater.apps;
++
++import android.content.BroadcastReceiver;
++import android.content.Context;
++import android.content.Intent;
++import android.content.pm.PackageInstaller;
++
++/** ON-FireLOS: the result of an app update's install session (AppUpdates). */
++public class AppInstallReceiver extends BroadcastReceiver {
++
++    @Override
++    public void onReceive(Context context, Intent intent) {
++        if (!AppUpdates.ACTION_INSTALL_RESULT.equals(intent.getAction())) {
++            return;
++        }
++        AppUpdates.get(context).onInstallResult(
++                intent.getStringExtra(AppUpdates.EXTRA_PACKAGE),
++                intent.getIntExtra(PackageInstaller.EXTRA_STATUS,
++                        PackageInstaller.STATUS_FAILURE),
++                intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
++    }
++}
+diff --git a/src/org/lineageos/updater/apps/AppUpdates.java b/src/org/lineageos/updater/apps/AppUpdates.java
+new file mode 100644
+index 0000000..bcc34f2
+--- /dev/null
++++ b/src/org/lineageos/updater/apps/AppUpdates.java
+@@ -0,0 +1,528 @@
++/*
++ * Copyright (C) 2026 The ON-FireLOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.lineageos.updater.apps;
++
++import android.app.PendingIntent;
++import android.content.Context;
++import android.content.Intent;
++import android.content.pm.PackageInfo;
++import android.content.pm.PackageInstaller;
++import android.content.pm.PackageManager;
++import android.os.Handler;
++import android.os.Looper;
++import android.os.SystemProperties;
++import android.util.Log;
++
++import org.json.JSONArray;
++import org.json.JSONException;
++import org.json.JSONObject;
++import org.lineageos.updater.R;
++
++import java.io.ByteArrayOutputStream;
++import java.io.File;
++import java.io.FileInputStream;
++import java.io.FileOutputStream;
++import java.io.IOException;
++import java.io.InputStream;
++import java.io.OutputStream;
++import java.net.HttpURLConnection;
++import java.net.URL;
++import java.security.MessageDigest;
++import java.security.NoSuchAlgorithmException;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++import java.util.Locale;
++import java.util.regex.Pattern;
++
++/**
++ * ON-FireLOS: updates for single apps (Jelly, later the WebView) without a ROM update.
++ *
++ * The list is an apps.json at the address in persist.onfirelos.updater.apps.uri, else in
++ * ro.onfirelos.updater.apps.uri; without either the section stays hidden. An app is offered
++ * only if it is installed already and the list has a higher versionCode. Before the install
++ * the download's size and sha256 must match the list and the file must be that package in
++ * that version; Android itself checks the signature against the installed app. The install
++ * is silent, through a PackageInstaller session (INSTALL_PACKAGES, a privileged permission).
++ */
++public final class AppUpdates {
++
++    private static final String TAG = "OnFireLosAppUpdates";
++
++    public static final String PROP_URI = "persist.onfirelos.updater.apps.uri";
++    public static final String PROP_URI_ROM = "ro.onfirelos.updater.apps.uri";
++
++    static final String ACTION_INSTALL_RESULT = "org.lineageos.updater.apps.INSTALL_RESULT";
++    static final String EXTRA_PACKAGE = "org.lineageos.updater.apps.PACKAGE";
++
++    private static final int MAX_LIST_BYTES = 256 * 1024;
++    private static final long MAX_APK_BYTES = 1024L * 1024 * 1024;
++    private static final int TIMEOUT_MS = 15000;
++    private static final Pattern SHA256 = Pattern.compile("[0-9a-f]{64}");
++
++    /** Where the look at the list stands. */
++    public enum Check { NONE, CHECKING, DONE, NO_CONNECTION, BAD_LIST }
++
++    /** Where an app's update stands. */
++    public enum State { IDLE, DOWNLOADING, VERIFYING, INSTALLING, INSTALLED, FAILED }
++
++    /** One entry of the list, for an app that is installed. */
++    public static final class App {
++        public final String packageName;
++        public final String name;
++        public final long versionCode;
++        /** What the card shows; the code above is only compared. */
++        public final String versionName;
++        public final String url;
++        public final String sha256;
++        public final long size;
++        public final String changelogDe;
++        public final String changelogEn;
++        public long installedVersion;
++        public String installedVersionName;
++
++        public volatile State state = State.IDLE;
++        public volatile long downloaded;
++        /** A string with %1$s for the app's name, and the detail in %2$s where it has one. */
++        public int errorRes;
++        public String errorDetail;
++
++        App(String packageName, String name, long versionCode, String versionName, String url,
++                String sha256, long size, String changelogDe, String changelogEn) {
++            this.packageName = packageName;
++            this.name = name;
++            this.versionCode = versionCode;
++            this.versionName = versionName;
++            this.url = url;
++            this.sha256 = sha256;
++            this.size = size;
++            this.changelogDe = changelogDe;
++            this.changelogEn = changelogEn;
++        }
++
++        /** The listed version as people read it: its name, else its code. */
++        public String shownVersion() {
++            return versionName.isEmpty() ? String.valueOf(versionCode) : versionName;
++        }
++
++        /** The installed version as people read it: its name, else its code. */
++        public String shownInstalledVersion() {
++            return installedVersionName == null || installedVersionName.isEmpty()
++                    ? String.valueOf(installedVersion) : installedVersionName;
++        }
++
++        public boolean hasUpdate() {
++            return versionCode > installedVersion;
++        }
++
++        public boolean isBusy() {
++            return state == State.DOWNLOADING || state == State.VERIFYING
++                    || state == State.INSTALLING;
++        }
++
++        /** What the update brings, in German on a German system, in English otherwise. */
++        public String changelog() {
++            final boolean german = "de".equals(Locale.getDefault().getLanguage());
++            final String text = german ? changelogDe : changelogEn;
++            return text.isEmpty() ? (german ? changelogEn : changelogDe) : text;
++        }
++    }
++
++    public interface Listener {
++        void onAppUpdatesChanged();
++    }
++
++    private static AppUpdates sInstance;
++
++    private final Context mContext;
++    private final Handler mMain = new Handler(Looper.getMainLooper());
++    private final List<Listener> mListeners = new ArrayList<>();
++    private List<App> mApps = Collections.emptyList();
++    private Check mCheck = Check.NONE;
++
++    private AppUpdates(Context context) {
++        mContext = context.getApplicationContext();
++        // A new process has nothing in progress: APKs left by one that died go.
++        final File[] left = new File(mContext.getCacheDir(), "apps").listFiles();
++        if (left != null) {
++            for (File f : left) {
++                f.delete();
++            }
++        }
++    }
++
++    public static synchronized AppUpdates get(Context context) {
++        if (sInstance == null) {
++            sInstance = new AppUpdates(context);
++        }
++        return sInstance;
++    }
++
++    /** The list's address: the one set for testing first, then the ROM's; null without. */
++    public static String listUri() {
++        String uri = SystemProperties.get(PROP_URI, "").trim();
++        if (uri.isEmpty()) {
++            uri = SystemProperties.get(PROP_URI_ROM, "").trim();
++        }
++        return uri.isEmpty() ? null : uri;
++    }
++
++    public void addListener(Listener listener) {
++        mListeners.add(listener);
++    }
++
++    public void removeListener(Listener listener) {
++        mListeners.remove(listener);
++    }
++
++    public List<App> getApps() {
++        return mApps;
++    }
++
++    public Check getCheck() {
++        return mCheck;
++    }
++
++    private void changed() {
++        if (Looper.myLooper() == Looper.getMainLooper()) {
++            for (Listener listener : new ArrayList<>(mListeners)) {
++                listener.onAppUpdatesChanged();
++            }
++        } else {
++            mMain.post(this::changed);
++        }
++    }
++
++    private boolean anyBusy() {
++        for (App app : mApps) {
++            if (app.isBusy()) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** Reads the list again; not while it already does, nor while an app installs. */
++    public void check() {
++        final String uri = listUri();
++        if (uri == null || mCheck == Check.CHECKING || anyBusy()) {
++            return;
++        }
++        mCheck = Check.CHECKING;
++        changed();
++        new Thread(() -> {
++            List<App> apps = null;
++            Check result;
++            try {
++                apps = fetch(mContext, uri);
++                result = Check.DONE;
++            } catch (JSONException e) {
++                Log.w(TAG, "The app list is damaged", e);
++                result = Check.BAD_LIST;
++            } catch (IOException e) {
++                Log.w(TAG, "Could not read the app list", e);
++                result = Check.NO_CONNECTION;
++            }
++            final List<App> fresh = apps;
++            final Check done = result;
++            mMain.post(() -> {
++                if (fresh != null) {
++                    mApps = fresh;
++                }
++                mCheck = done;
++                changed();
++            });
++        }, "AppUpdatesCheck").start();
++    }
++
++    /** The installed apps the list names, with their installed versions. */
++    static List<App> fetch(Context context, String uri) throws IOException, JSONException {
++        final URL base = new URL(uri);
++        final String json = new String(download(base), "UTF-8");
++        final JSONArray entries = new JSONObject(json).getJSONArray("apps");
++        final PackageManager pm = context.getPackageManager();
++        final List<App> apps = new ArrayList<>();
++        for (int i = 0; i < entries.length(); i++) {
++            final JSONObject entry = entries.getJSONObject(i);
++            final String pkg = entry.getString("package");
++            final PackageInfo installed;
++            try {
++                installed = pm.getPackageInfo(pkg, 0);
++            } catch (PackageManager.NameNotFoundException e) {
++                // Only updates: an app that is not there is never installed from the list.
++                continue;
++            }
++            final String sha256 = entry.getString("sha256").toLowerCase(Locale.ROOT);
++            final long size = entry.getLong("size");
++            final long versionCode = entry.getLong("versionCode");
++            final URL apk = new URL(base, entry.getString("url"));
++            final String scheme = apk.getProtocol();
++            if (!SHA256.matcher(sha256).matches() || size <= 0 || size > MAX_APK_BYTES
++                    || versionCode <= 0
++                    || !("https".equals(scheme) || "http".equals(scheme))) {
++                throw new JSONException("Invalid entry for " + pkg);
++            }
++            final JSONObject changelog = entry.optJSONObject("changelog");
++            final App app = new App(pkg,
++                    entry.optString("name", pm.getApplicationLabel(installed.applicationInfo)
++                            .toString()),
++                    versionCode, entry.optString("versionName", "").trim(), apk.toString(),
++                    sha256, size,
++                    changelog == null ? "" : changelog.optString("de", "").trim(),
++                    changelog == null ? "" : changelog.optString("en", "").trim());
++            app.installedVersion = installed.getLongVersionCode();
++            app.installedVersionName = installed.versionName;
++            apps.add(app);
++        }
++        return apps;
++    }
++
++    private static byte[] download(URL url) throws IOException {
++        final HttpURLConnection conn = (HttpURLConnection) url.openConnection();
++        try {
++            conn.setConnectTimeout(TIMEOUT_MS);
++            conn.setReadTimeout(TIMEOUT_MS);
++            conn.setUseCaches(false);
++            if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
++                throw new IOException("HTTP " + conn.getResponseCode());
++            }
++            try (InputStream in = conn.getInputStream()) {
++                final ByteArrayOutputStream out = new ByteArrayOutputStream();
++                final byte[] buf = new byte[8192];
++                int n;
++                while ((n = in.read(buf)) > 0) {
++                    out.write(buf, 0, n);
++                    if (out.size() > MAX_LIST_BYTES) {
++                        throw new IOException("App list too large");
++                    }
++                }
++                return out.toByteArray();
++            }
++        } finally {
++            conn.disconnect();
++        }
++    }
++
++    /** Downloads, checks and installs the app's update. */
++    public void install(App app) {
++        if (app.isBusy() || !app.hasUpdate() || !mApps.contains(app)) {
++            return;
++        }
++        app.state = State.DOWNLOADING;
++        app.downloaded = 0;
++        app.errorRes = 0;
++        app.errorDetail = null;
++        changed();
++        new Thread(() -> installNow(app), "AppUpdatesInstall").start();
++    }
++
++    private void fail(App app, int errorRes, String detail) {
++        app.state = State.FAILED;
++        app.errorRes = errorRes;
++        app.errorDetail = detail;
++        changed();
++    }
++
++    private File apkFile(App app) {
++        final File dir = new File(mContext.getCacheDir(), "apps");
++        dir.mkdirs();
++        return new File(dir, app.packageName + ".apk");
++    }
++
++    private void installNow(App app) {
++        final File file = apkFile(app);
++        final String sha256;
++        try {
++            sha256 = downloadApk(app, file);
++        } catch (IOException e) {
++            Log.w(TAG, "Download of " + app.packageName + " failed", e);
++            file.delete();
++            fail(app, R.string.onfirelos_apps_error_download, null);
++            return;
++        }
++
++        app.state = State.VERIFYING;
++        changed();
++        if (file.length() != app.size) {
++            Log.w(TAG, app.packageName + ": " + file.length() + " bytes, listed " + app.size);
++            file.delete();
++            fail(app, R.string.onfirelos_apps_error_size, null);
++            return;
++        }
++        if (!app.sha256.equals(sha256)) {
++            Log.w(TAG, app.packageName + ": sha256 " + sha256 + ", listed " + app.sha256);
++            file.delete();
++            fail(app, R.string.onfirelos_apps_error_checksum, null);
++            return;
++        }
++        // The file must be this very package in the listed version: nothing else gets in.
++        final PackageManager pm = mContext.getPackageManager();
++        final PackageInfo archive = pm.getPackageArchiveInfo(file.getPath(), 0);
++        if (archive == null || !app.packageName.equals(archive.packageName)
++                || archive.getLongVersionCode() != app.versionCode) {
++            Log.w(TAG, app.packageName + ": the file is "
++                    + (archive == null ? "no app" : archive.packageName + " "
++                    + archive.getLongVersionCode()));
++            file.delete();
++            fail(app, R.string.onfirelos_apps_error_package, null);
++            return;
++        }
++        try {
++            pm.getPackageInfo(app.packageName, 0);
++        } catch (PackageManager.NameNotFoundException e) {
++            file.delete();
++            fail(app, R.string.onfirelos_apps_error_package, null);
++            return;
++        }
++
++        app.state = State.INSTALLING;
++        changed();
++        final PackageInstaller installer = pm.getPackageInstaller();
++        final PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
++                PackageInstaller.SessionParams.MODE_FULL_INSTALL);
++        params.setAppPackageName(app.packageName);
++        params.setSize(app.size);
++        params.setInstallReason(PackageManager.INSTALL_REASON_USER);
++        int sessionId = -1;
++        try {
++            sessionId = installer.createSession(params);
++            try (PackageInstaller.Session session = installer.openSession(sessionId)) {
++                try (InputStream in = new FileInputStream(file);
++                        OutputStream out = session.openWrite("base.apk", 0, app.size)) {
++                    final byte[] buf = new byte[65536];
++                    int n;
++                    while ((n = in.read(buf)) > 0) {
++                        out.write(buf, 0, n);
++                    }
++                    session.fsync(out);
++                }
++                final Intent result = new Intent(ACTION_INSTALL_RESULT)
++                        .setClass(mContext, AppInstallReceiver.class)
++                        .putExtra(EXTRA_PACKAGE, app.packageName);
++                final PendingIntent pending = PendingIntent.getBroadcast(mContext,
++                        app.packageName.hashCode(), result, PendingIntent.FLAG_UPDATE_CURRENT);
++                session.commit(pending.getIntentSender());
++            }
++        } catch (IOException | RuntimeException e) {
++            Log.e(TAG, "Install session for " + app.packageName + " failed", e);
++            if (sessionId >= 0) {
++                try {
++                    installer.abandonSession(sessionId);
++                } catch (RuntimeException ignored) {
++                    // Gone already.
++                }
++            }
++            file.delete();
++            fail(app, R.string.onfirelos_apps_error_install, e.getMessage());
++        }
++    }
++
++    /** Streams the APK to the file, never more than the listed size; returns its sha256. */
++    private String downloadApk(App app, File file) throws IOException {
++        final MessageDigest digest;
++        try {
++            digest = MessageDigest.getInstance("SHA-256");
++        } catch (NoSuchAlgorithmException e) {
++            throw new IOException(e);
++        }
++        final HttpURLConnection conn = (HttpURLConnection) new URL(app.url).openConnection();
++        try {
++            conn.setConnectTimeout(TIMEOUT_MS);
++            conn.setReadTimeout(TIMEOUT_MS);
++            conn.setUseCaches(false);
++            if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
++                throw new IOException("HTTP " + conn.getResponseCode());
++            }
++            long lastShown = 0;
++            try (InputStream in = conn.getInputStream();
++                    OutputStream out = new FileOutputStream(file)) {
++                final byte[] buf = new byte[65536];
++                int n;
++                long total = 0;
++                while ((n = in.read(buf)) > 0) {
++                    total += n;
++                    if (total > app.size) {
++                        // Longer than listed: the size check fails, no need to read on.
++                        out.write(buf, 0, n);
++                        break;
++                    }
++                    out.write(buf, 0, n);
++                    digest.update(buf, 0, n);
++                    app.downloaded = total;
++                    final long now = android.os.SystemClock.elapsedRealtime();
++                    if (now - lastShown > 200) {
++                        lastShown = now;
++                        changed();
++                    }
++                }
++            }
++        } finally {
++            conn.disconnect();
++        }
++        final StringBuilder hex = new StringBuilder();
++        for (byte b : digest.digest()) {
++            hex.append(String.format(Locale.ROOT, "%02x", b));
++        }
++        return hex.toString();
++    }
++
++    /** From AppInstallReceiver: what Android made of the session. */
++    void onInstallResult(String pkg, int status, String message) {
++        App app = null;
++        for (App candidate : mApps) {
++            if (candidate.packageName.equals(pkg)) {
++                app = candidate;
++            }
++        }
++        if (app == null) {
++            return;
++        }
++        apkFile(app).delete();
++        Log.i(TAG, pkg + ": install status " + status + " " + message);
++        if (status == PackageInstaller.STATUS_SUCCESS) {
++            try {
++                final PackageInfo info = mContext.getPackageManager().getPackageInfo(pkg, 0);
++                app.installedVersion = info.getLongVersionCode();
++                app.installedVersionName = info.versionName;
++            } catch (PackageManager.NameNotFoundException e) {
++                app.installedVersion = app.versionCode;
++                app.installedVersionName = app.versionName;
++            }
++            app.state = State.INSTALLED;
++            changed();
++            return;
++        }
++        final String text = message == null ? "" : message;
++        if (text.contains("INSTALL_FAILED_UPDATE_INCOMPATIBLE")
++                || text.contains("INSTALL_PARSE_FAILED_NO_CERTIFICATES")
++                || text.contains("INSTALL_PARSE_FAILED_INCONSISTENT_CERTIFICATES")) {
++            fail(app, R.string.onfirelos_apps_error_signature, null);
++        } else if (text.contains("INSTALL_FAILED_VERSION_DOWNGRADE")) {
++            fail(app, R.string.onfirelos_apps_error_older, null);
++        } else if (status == PackageInstaller.STATUS_FAILURE_STORAGE
++                || text.contains("INSUFFICIENT_STORAGE")) {
++            fail(app, R.string.onfirelos_apps_error_storage, null);
++        } else if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
++            // Never expected with INSTALL_PACKAGES; this updater installs silently or not at all.
++            fail(app, R.string.onfirelos_apps_error_install, "PENDING_USER_ACTION");
++        } else {
++            final int colon = text.indexOf(':');
++            fail(app, R.string.onfirelos_apps_error_install,
++                    colon > 0 ? text.substring(0, colon) : text.isEmpty()
++                            ? String.valueOf(status) : text);
++        }
++    }
++}
+diff --git a/src/org/lineageos/updater/apps/AppUpdatesNotifier.java b/src/org/lineageos/updater/apps/AppUpdatesNotifier.java
+new file mode 100644
+index 0000000..d84bab2
+--- /dev/null
++++ b/src/org/lineageos/updater/apps/AppUpdatesNotifier.java
+@@ -0,0 +1,102 @@
++/*
++ * Copyright (C) 2026 The ON-FireLOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.lineageos.updater.apps;
++
++import android.app.NotificationChannel;
++import android.app.NotificationManager;
++import android.app.PendingIntent;
++import android.content.BroadcastReceiver;
++import android.content.Context;
++import android.content.Intent;
++import android.content.SharedPreferences;
++import android.preference.PreferenceManager;
++import android.support.v4.app.NotificationCompat;
++import android.util.Log;
++
++import org.lineageos.updater.R;
++import org.lineageos.updater.UpdatesActivity;
++
++import java.util.List;
++import java.util.TreeSet;
++
++/**
++ * ON-FireLOS: the app list, looked at along with the updater's own periodic check (no alarm
++ * of its own). New app updates give one notification; nothing is installed on its own.
++ */
++public final class AppUpdatesNotifier {
++
++    private static final String TAG = "OnFireLosAppUpdates";
++    private static final String CHANNEL = "onfirelos_app_updates";
++    private static final int NOTIFICATION_ID = 20;
++    /** The updates already notified, "package:versionCode" sorted, so each one tells once. */
++    private static final String PREF_NOTIFIED = "onfirelos_apps_notified";
++
++    private AppUpdatesNotifier() {
++    }
++
++    /** Called from UpdatesCheckReceiver.onReceive. */
++    public static void check(Context context, BroadcastReceiver.PendingResult pending) {
++        final String uri = AppUpdates.listUri();
++        if (uri == null) {
++            pending.finish();
++            return;
++        }
++        final Context app = context.getApplicationContext();
++        new Thread(() -> {
++            try {
++                final List<AppUpdates.App> apps = AppUpdates.fetch(app, uri);
++                final TreeSet<String> available = new TreeSet<>();
++                for (AppUpdates.App entry : apps) {
++                    if (entry.hasUpdate()) {
++                        available.add(entry.packageName + ":" + entry.versionCode);
++                    }
++                }
++                final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
++                final String key = String.join(",", available);
++                final String before = prefs.getString(PREF_NOTIFIED, "");
++                boolean anyNew = false;
++                for (String one : available) {
++                    anyNew |= !("," + before + ",").contains("," + one + ",");
++                }
++                if (anyNew) {
++                    notify(app);
++                }
++                prefs.edit().putString(PREF_NOTIFIED, key).apply();
++            } catch (Exception e) {
++                // The next periodic check tries again; the window shows the reason.
++                Log.w(TAG, "Periodic look at the app list failed", e);
++            } finally {
++                pending.finish();
++            }
++        }, "AppUpdatesPeriodic").start();
++    }
++
++    private static void notify(Context context) {
++        final NotificationManager nm = context.getSystemService(NotificationManager.class);
++        nm.createNotificationChannel(new NotificationChannel(CHANNEL,
++                context.getString(R.string.onfirelos_apps_channel),
++                NotificationManager.IMPORTANCE_LOW));
++        final PendingIntent open = PendingIntent.getActivity(context, NOTIFICATION_ID,
++                new Intent(context, UpdatesActivity.class), PendingIntent.FLAG_UPDATE_CURRENT);
++        nm.notify(NOTIFICATION_ID, new NotificationCompat.Builder(context, CHANNEL)
++                .setSmallIcon(R.drawable.ic_system_update)
++                .setContentTitle(context.getString(R.string.onfirelos_apps_notification))
++                .setContentText(context.getString(R.string.onfirelos_apps_notification_text))
++                .setContentIntent(open)
++                .setAutoCancel(true)
++                .build());
++    }
++}
+diff --git a/src/org/lineageos/updater/apps/AppsSection.java b/src/org/lineageos/updater/apps/AppsSection.java
+new file mode 100644
+index 0000000..51ea9d9
+--- /dev/null
++++ b/src/org/lineageos/updater/apps/AppsSection.java
+@@ -0,0 +1,218 @@
++/*
++ * Copyright (C) 2026 The ON-FireLOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.lineageos.updater.apps;
++
++import android.app.Activity;
++import android.content.pm.PackageManager;
++import android.support.v7.app.AlertDialog;
++import android.view.LayoutInflater;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.Button;
++import android.widget.ImageView;
++import android.widget.ProgressBar;
++import android.widget.TextView;
++
++import org.lineageos.updater.R;
++
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Locale;
++import java.util.Map;
++
++/**
++ * ON-FireLOS: the updater window's "Apps" section, below the system updates: a card per app
++ * with the installed and the available version, and a pill to update or a chip that it is
++ * up to date. Hidden without a list address.
++ */
++public class AppsSection implements AppUpdates.Listener {
++
++    private final Activity mActivity;
++    private final AppUpdates mUpdates;
++    private final View mSection;
++    private final TextView mStatus;
++    private final ViewGroup mList;
++    private final Map<String, View> mCards = new HashMap<>();
++    private List<String> mShown = new ArrayList<>();
++
++    public AppsSection(Activity activity) {
++        mActivity = activity;
++        mUpdates = AppUpdates.get(activity);
++        mSection = activity.findViewById(R.id.onfirelos_apps);
++        mStatus = activity.findViewById(R.id.onfirelos_apps_status);
++        mList = activity.findViewById(R.id.onfirelos_apps_list);
++    }
++
++    public void start() {
++        mUpdates.addListener(this);
++        onAppUpdatesChanged();
++    }
++
++    public void stop() {
++        mUpdates.removeListener(this);
++    }
++
++    /** On opening the window and on its pill to look again. */
++    public void check() {
++        mUpdates.check();
++    }
++
++    @Override
++    public void onAppUpdatesChanged() {
++        if (AppUpdates.listUri() == null) {
++            mSection.setVisibility(View.GONE);
++            return;
++        }
++        mSection.setVisibility(View.VISIBLE);
++
++        final List<AppUpdates.App> apps = mUpdates.getApps();
++        final AppUpdates.Check check = mUpdates.getCheck();
++        final int status;
++        switch (check) {
++            case CHECKING:
++                status = R.string.onfirelos_apps_checking;
++                break;
++            case NO_CONNECTION:
++                status = R.string.onfirelos_apps_no_connection;
++                break;
++            case BAD_LIST:
++                status = R.string.onfirelos_apps_bad_list;
++                break;
++            case DONE:
++                status = apps.isEmpty() ? R.string.onfirelos_apps_none : 0;
++                break;
++            default:
++                status = 0;
++        }
++        mStatus.setVisibility(status == 0 ? View.GONE : View.VISIBLE);
++        if (status != 0) {
++            mStatus.setText(status);
++        }
++
++        // The cards: built again only when the apps change, otherwise only filled in anew.
++        final List<String> packages = new ArrayList<>();
++        for (AppUpdates.App app : apps) {
++            packages.add(app.packageName);
++        }
++        if (!packages.equals(mShown)) {
++            mList.removeAllViews();
++            mCards.clear();
++            final LayoutInflater inflater = LayoutInflater.from(mActivity);
++            for (AppUpdates.App app : apps) {
++                final View card = inflater.inflate(R.layout.onfirelos_app_card, mList, false);
++                mList.addView(card);
++                mCards.put(app.packageName, card);
++            }
++            mShown = packages;
++        }
++        for (AppUpdates.App app : apps) {
++            bind(mCards.get(app.packageName), app);
++        }
++    }
++
++    private void bind(View card, AppUpdates.App app) {
++        final ImageView icon = card.findViewById(R.id.onfirelos_app_icon);
++        try {
++            icon.setImageDrawable(mActivity.getPackageManager()
++                    .getApplicationIcon(app.packageName));
++        } catch (PackageManager.NameNotFoundException e) {
++            icon.setImageDrawable(null);
++        }
++        ((TextView) card.findViewById(R.id.onfirelos_app_name)).setText(app.name);
++
++        final boolean update = app.hasUpdate() && app.state != AppUpdates.State.INSTALLED;
++        final TextView versions = card.findViewById(R.id.onfirelos_app_versions);
++        versions.setText(update
++                ? mActivity.getString(R.string.onfirelos_apps_versions,
++                        app.shownInstalledVersion(), app.shownVersion(),
++                        size(app.size))
++                : mActivity.getString(R.string.onfirelos_apps_version_installed,
++                        app.shownInstalledVersion()));
++
++        final TextView current = card.findViewById(R.id.onfirelos_app_current);
++        final Button action = card.findViewById(R.id.onfirelos_app_action);
++        current.setVisibility(update ? View.GONE : View.VISIBLE);
++        action.setVisibility(update ? View.VISIBLE : View.GONE);
++        action.setEnabled(!app.isBusy());
++        action.setText(app.state == AppUpdates.State.FAILED
++                ? R.string.onfirelos_apps_retry : R.string.onfirelos_apps_update);
++        action.setOnClickListener(v -> confirm(app));
++
++        final ProgressBar progress = card.findViewById(R.id.onfirelos_app_progress);
++        final TextView progressText = card.findViewById(R.id.onfirelos_app_progress_text);
++        final TextView note = card.findViewById(R.id.onfirelos_app_note);
++        final TextView changelog = card.findViewById(R.id.onfirelos_app_changelog);
++
++        progress.setVisibility(app.isBusy() ? View.VISIBLE : View.GONE);
++        String progressLine = null;
++        switch (app.state) {
++            case DOWNLOADING:
++                final int percent = (int) (app.downloaded * 100 / Math.max(1, app.size));
++                progress.setIndeterminate(false);
++                progress.setProgress(percent);
++                progressLine = mActivity.getString(R.string.onfirelos_apps_downloading,
++                        size(app.downloaded), size(app.size), percent);
++                break;
++            case VERIFYING:
++                progress.setIndeterminate(true);
++                progressLine = mActivity.getString(R.string.onfirelos_apps_verifying);
++                break;
++            case INSTALLING:
++                progress.setIndeterminate(true);
++                progressLine = mActivity.getString(R.string.onfirelos_apps_installing, app.name);
++                break;
++            case INSTALLED:
++                progressLine = mActivity.getString(R.string.onfirelos_apps_installed,
++                        app.shownInstalledVersion());
++                break;
++            case FAILED:
++                progressLine = mActivity.getString(app.errorRes, app.name,
++                        app.errorDetail == null ? "" : app.errorDetail);
++                break;
++            default:
++                break;
++        }
++        progressText.setVisibility(progressLine == null ? View.GONE : View.VISIBLE);
++        progressText.setText(progressLine);
++
++        final boolean idle = update && !app.isBusy();
++        note.setVisibility(idle ? View.VISIBLE : View.GONE);
++        note.setText(mActivity.getString(R.string.onfirelos_apps_closes, app.name));
++        final String notes = app.changelog();
++        changelog.setVisibility(update && !notes.isEmpty() ? View.VISIBLE : View.GONE);
++        changelog.setText(notes);
++    }
++
++    private void confirm(AppUpdates.App app) {
++        new AlertDialog.Builder(mActivity)
++                .setTitle(mActivity.getString(R.string.onfirelos_apps_dialog_title, app.name))
++                .setMessage(mActivity.getString(R.string.onfirelos_apps_dialog_message,
++                        app.name, app.shownVersion(), size(app.size)))
++                .setPositiveButton(R.string.onfirelos_apps_update,
++                        (dialog, which) -> mUpdates.install(app))
++                .setNegativeButton(android.R.string.cancel, null)
++                .show();
++    }
++
++    /** 2,5MB, 830kB: one decimal in megabytes, units without a space. */
++    private static String size(long bytes) {
++        if (bytes < 1000 * 1000) {
++            return String.format(Locale.getDefault(), "%dkB", bytes / 1000);
++        }
++        return String.format(Locale.getDefault(), "%.1fMB", bytes / 1e6);
++    }
++}
 diff --git a/src/org/lineageos/updater/controller/ABUpdateInstaller.java b/src/org/lineageos/updater/controller/ABUpdateInstaller.java
 index b0be201..4f2069b 100644
 --- a/src/org/lineageos/updater/controller/ABUpdateInstaller.java

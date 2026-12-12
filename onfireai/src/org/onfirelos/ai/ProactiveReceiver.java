@@ -20,7 +20,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** Every 15 minutes: whether there is something to say by itself (see Proactive). */
+/** Each look (every 15 minutes by day): whether there is something to say by itself (see Proactive). */
 public class ProactiveReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -30,6 +30,9 @@ public class ProactiveReceiver extends BroadcastReceiver {
                     Double.parseDouble(intent.getStringExtra("trial_lon")));
             return;
         }
+        // The next look first: should this one die on the way (killed, a slow network), the
+        // chain goes on.
+        Proactive.schedule(context.getApplicationContext());
         final PendingResult pending = goAsync();
         Proactive.check(context.getApplicationContext(), pending::finish);
     }

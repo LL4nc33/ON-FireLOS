@@ -177,6 +177,7 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
 
     private Session(Context context) {
         mContext = context;
+        Proactive.ensure(context);
         mAgent = new Agent(context, this);
         mSpeaker = new Speaker(context, this);
         mGoogle = new SpeechInput(context, this);

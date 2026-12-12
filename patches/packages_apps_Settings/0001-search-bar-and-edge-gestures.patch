@@ -5364,6 +5364,48 @@ index beb7643..4e6ee1d 100644
      @Override
      public void addPreferencesFromResource(@XmlRes int preferencesResId) {
          super.addPreferencesFromResource(preferencesResId);
+diff --git a/src/com/android/settings/applications/appinfo/AppActionButtonPreferenceController.java b/src/com/android/settings/applications/appinfo/AppActionButtonPreferenceController.java
+index da90909..16b52e4 100644
+--- a/src/com/android/settings/applications/appinfo/AppActionButtonPreferenceController.java
++++ b/src/com/android/settings/applications/appinfo/AppActionButtonPreferenceController.java
+@@ -244,8 +244,14 @@ public class AppActionButtonPreferenceController extends BasePreferenceControlle
+         // Try to prevent the user from bricking their phone
+         // by not allowing disabling of apps signed with the
+         // system cert and any launcher app in the system.
++        // ON-FireLOS: ON-FireAI is signed with the platform key for its system rights,
++        // which made it a "core" app that could not be disabled. Nothing depends on it:
++        // disabled, it is off entirely (no icon, no wake word, nothing in the background),
++        // and the same button turns it on again.
++        final boolean onFireAi = "org.onfirelos.ai".equals(appEntry.info.packageName);
+         if (mHomePackages.contains(appEntry.info.packageName)
+-                || Utils.isSystemPackage(mContext.getResources(), mPm, packageInfo)) {
++                || (!onFireAi && Utils.isSystemPackage(mContext.getResources(), mPm,
++                        packageInfo))) {
+             // Disable button for core system applications.
+             mActionButtons
+                     .setButton1Text(R.string.disable_text)
+diff --git a/src/com/android/settings/applications/appinfo/AppInfoDashboardFragment.java b/src/com/android/settings/applications/appinfo/AppInfoDashboardFragment.java
+index 6f8072e..dc34cbc 100644
+--- a/src/com/android/settings/applications/appinfo/AppInfoDashboardFragment.java
++++ b/src/com/android/settings/applications/appinfo/AppInfoDashboardFragment.java
+@@ -687,6 +687,17 @@ public class AppInfoDashboardFragment extends DashboardFragment
+         @Override
+         protected Object doInBackground(Object... params) {
+             mPm.setApplicationEnabledSetting(mInfo.packageName, mState, 0);
++            // ON-FireLOS: an app turned on again gets no broadcast of its own; ON-FireAI
++            // would wait for the next boot to listen and to set its alarms again.
++            final AppInfoDashboardFragment fragment = mActivity.get();
++            final android.content.Context context = fragment != null
++                    ? fragment.getContext() : null;
++            if (context != null && "org.onfirelos.ai".equals(mInfo.packageName)
++                    && mState != PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER) {
++                context.getApplicationContext().sendBroadcast(
++                        new Intent("org.onfirelos.ai.action.ENABLED").setClassName(
++                                "org.onfirelos.ai", "org.onfirelos.ai.EnabledReceiver"));
++            }
+             return null;
+         }
+     }
 diff --git a/src/com/android/settings/dashboard/DashboardSummary.java b/src/com/android/settings/dashboard/DashboardSummary.java
 index 20033b6..8bb6601 100644
 --- a/src/com/android/settings/dashboard/DashboardSummary.java
@@ -5640,6 +5682,36 @@ index 0000000..42aa04e
 +        });
 +    }
 +}
+diff --git a/src/com/android/settings/fuelgauge/AppButtonsPreferenceController.java b/src/com/android/settings/fuelgauge/AppButtonsPreferenceController.java
+index 5c77373..073fab8 100644
+--- a/src/com/android/settings/fuelgauge/AppButtonsPreferenceController.java
++++ b/src/com/android/settings/fuelgauge/AppButtonsPreferenceController.java
+@@ -557,6 +557,10 @@ public class AppButtonsPreferenceController extends AbstractPreferenceController
+ 
+     @VisibleForTesting
+     boolean isSystemPackage(Resources resources, PackageManager pm, PackageInfo packageInfo) {
++        // ON-FireLOS: ON-FireAI can be disabled, see AppActionButtonPreferenceController.
++        if (packageInfo != null && "org.onfirelos.ai".equals(packageInfo.packageName)) {
++            return false;
++        }
+         return Utils.isSystemPackage(resources, pm, packageInfo);
+     }
+ 
+@@ -673,6 +677,14 @@ public class AppButtonsPreferenceController extends AbstractPreferenceController
+         @Override
+         public void run() {
+             mPm.setApplicationEnabledSetting(mPackageName, mState, 0);
++            // ON-FireLOS: an app turned on again gets no broadcast of its own; ON-FireAI
++            // would wait for the next boot to listen and to set its alarms again.
++            if ("org.onfirelos.ai".equals(mPackageName)
++                    && mState != PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER) {
++                mActivity.getApplicationContext().sendBroadcast(
++                        new Intent("org.onfirelos.ai.action.ENABLED").setClassName(
++                                "org.onfirelos.ai", "org.onfirelos.ai.EnabledReceiver"));
++            }
+         }
+     }
+ 
 diff --git a/src/com/android/settings/fuelgauge/BatteryProtectionPreferenceController.java b/src/com/android/settings/fuelgauge/BatteryProtectionPreferenceController.java
 new file mode 100644
 index 0000000..38b574b
