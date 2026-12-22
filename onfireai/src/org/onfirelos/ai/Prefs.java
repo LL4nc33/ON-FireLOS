@@ -90,6 +90,10 @@ final class Prefs {
     static final String NEWS_URL = "news_url";
     /** The guided first start was offered once; after that only on request. */
     static final String SETUP_DONE = "setup_done";
+    /** The speech model was deleted by hand: never loaded again on its own. */
+    static final String ASR_DECLINED = "asr_declined";
+    /** The speech model was asked for by hand and is not there yet: go on after a restart. */
+    static final String ASR_REQUESTED = "asr_requested";
     /** When the sleep timer stops what plays (epoch ms); absent when none is set. */
     static final String SLEEP_AT = "sleep_at";
     /** The music volume while the sleep timer fades it out, to restore after a restart. */

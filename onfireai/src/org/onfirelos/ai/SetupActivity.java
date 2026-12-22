@@ -361,8 +361,24 @@ public class SetupActivity extends Activity {
 
     private void listening() {
         final LinearLayout col = page();
+        // The model for listening on the tablet is loaded when wanted (about 130MB).
+        final boolean offerModel = LocalSpeech.possible() && !ModelStore.ready(this);
         heading(col, 2, R.string.setup_listen, LocalSpeech.available(this)
-                ? R.string.setup_listen_local : R.string.setup_listen_line);
+                ? R.string.setup_listen_local : offerModel ? R.string.setup_listen_model
+                : R.string.setup_listen_line);
+        final Switch model = offerModel ? new Switch(this) : null;
+        if (model != null) {
+            model.setText(getString(R.string.setup_asr,
+                    android.text.format.Formatter.formatShortFileSize(this,
+                            ModelStore.totalBytes())));
+            model.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+            model.setTextColor(getColor(R.color.on_background));
+            final ModelStore.State state = ModelStore.state(this);
+            model.setChecked(!Prefs.flag(this, Prefs.ASR_DECLINED, false)
+                    || state == ModelStore.State.LOADING || state == ModelStore.State.WAITING);
+            model.setPadding(0, 0, 0, dp(20));
+            col.addView(model);
+        }
         final EditText stt = field(R.string.setup_whisper_hint,
                 Prefs.string(this, Prefs.STT_URL),
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
@@ -392,6 +408,16 @@ public class SetupActivity extends Activity {
                     if (wake != null) {
                         Prefs.put(this, Prefs.WAKE, wake.isChecked());
                         WakeWord.apply(this);
+                    }
+                    if (model != null) {
+                        final ModelStore.State state = ModelStore.state(this);
+                        final boolean onItsWay = state == ModelStore.State.LOADING
+                                || state == ModelStore.State.WAITING;
+                        if (model.isChecked() && !onItsWay) {
+                            ModelStore.load(this);
+                        } else if (!model.isChecked() && onItsWay) {
+                            ModelStore.cancel(this);
+                        }
                     }
                     show(3);
                 }));

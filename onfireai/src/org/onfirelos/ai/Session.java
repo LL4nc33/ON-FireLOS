@@ -492,6 +492,16 @@ final class Session implements Agent.Callback, Listening.Callback, Speaker.Callb
         }
         mSpeaker.stop();
         mFollowUp = followUp;
+        if (!useWhisper() && ModelStore.wanted(mContext) && LocalSpeech.possible()) {
+            // Meant to be read on the tablet, but its model is not loaded (yet): say what
+            // to do instead of pointing to Google's recognition, which cannot work here.
+            final ModelStore.State model = ModelStore.state(mContext);
+            setup(model == ModelStore.State.LOADING ? R.string.asr_hint_loading
+                    : model == ModelStore.State.WAITING ? R.string.asr_hint_waiting
+                    : R.string.asr_hint_missing);
+            setState(State.IDLE);
+            return;
+        }
         mListening = useWhisper() ? mWhisper : mGoogle;
         if (mListening == mGoogle) {
             WakeWord.dropHandoff();

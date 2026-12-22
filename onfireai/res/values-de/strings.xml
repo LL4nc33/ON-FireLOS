@@ -542,4 +542,29 @@
         <item>Orange</item>
         <item>Rot</item>
     </string-array>
+    <!-- The speech model on the tablet, loaded once (ModelStore). -->
+    <string name="pref_asr">Erkennungsmodell</string>
+    <string name="asr_state_missing">Nicht geladen · %1$s</string>
+    <string name="asr_state_ready">Geladen · %1$s</string>
+    <string name="asr_state_loading">Lädt %1$s von %2$s · %3$d%%</string>
+    <string name="asr_state_waiting">Wartet auf eine Verbindung</string>
+    <string name="asr_state_waiting_charger">Lädt im WLAN am Ladegerät</string>
+    <string name="asr_error_space">Zu wenig Speicher frei, um es zu laden.</string>
+    <string name="asr_error_checksum">Der Download passte nicht zu seiner Prüfsumme und wurde verworfen. Versuch es später noch einmal.</string>
+    <string name="asr_error_download">Der Download ist abgebrochen. Er geht von selbst weiter, sobald eine Verbindung da ist.</string>
+    <string name="asr_load_title">Erkennungsmodell laden?</string>
+    <string name="asr_load_message">Einmalig %1$s, am besten im WLAN. Danach verstehe ich dich gleich hier auf dem Tablet, ohne Server und ohne dass etwas das Gerät verlässt.</string>
+    <string name="asr_load">Laden</string>
+    <string name="asr_delete_title">Erkennungsmodell löschen?</string>
+    <string name="asr_delete_message">Gibt %1$s frei. Danach verstehe ich dich nur noch über einen Whisper-Server. Laden geht jederzeit wieder.</string>
+    <string name="asr_delete">Löschen</string>
+    <string name="asr_cancel_title">Laden abbrechen?</string>
+    <string name="asr_cancel_message">Was schon geladen ist, bleibt. Beim nächsten Mal geht es dort weiter.</string>
+    <string name="asr_cancel">Abbrechen</string>
+    <string name="asr_go_on">Weiterladen</string>
+    <string name="asr_hint_missing">Um dich hier auf dem Tablet zu verstehen, brauche ich erst mein Erkennungsmodell: Einstellungen, Zuhören. Oder richte einen Whisper-Server ein. Schreiben geht immer.</string>
+    <string name="asr_hint_loading">Das Erkennungsmodell lädt gerade. Sobald es da ist, verstehe ich dich hier auf dem Tablet. Bis dahin schreib mir.</string>
+    <string name="asr_hint_waiting">Das Erkennungsmodell lädt, sobald das Tablet im WLAN am Ladegerät hängt. Bis dahin schreib mir, oder lade es gleich in den Einstellungen unter Zuhören.</string>
+    <string name="setup_listen_model">Ich kann dich gleich hier auf dem Tablet verstehen, ohne Server und ohne dass etwas das Gerät verlässt. Dafür lade ich einmalig ein Erkennungsmodell. Ein Whisper-Server (optional, z. B. faster-whisper mit Grafikkarte) ist noch schneller.</string>
+    <string name="setup_asr">Auf dem Tablet verstehen (lädt einmalig %1$s)</string>
 </resources>

@@ -154,12 +154,23 @@ device's makefile adds it when it is there. Its wake word needs sherpa-onnx's
 Android library (Apache-2.0, with onnxruntime, MIT) and a keyword spotting model
 (Apache-2.0); `scripts/fetch-onfireai-kws.sh` fetches both, checked against pinned
 SHA-256, into `onfireai/jni/` and `onfireai/assets/kws/` (not in the repository). The
-same script fetches the speech recognition model, NVIDIA's
-`stt_de_fastconformer_hybrid_large_pc` (CC-BY-4.0, about 130MB), into
-`onfireai/assets/asr/` with a NOTICE naming its source and licence, and Silero's voice
-activity model (MIT, 0.6MB) into `onfireai/assets/vad/`. Without them ON-FireAI builds
-and works, only without a wake word and without speech recognition of its own (a
-Whisper server then).
+same script fetches Silero's voice activity model (MIT, 0.6MB) into
+`onfireai/assets/vad/`, and the speech recognition model, NVIDIA's
+`stt_de_fastconformer_hybrid_large_pc` (CC-BY-4.0, about 136MB), into `onfireai-asr/`
+beside `onfireai/`: it is not part of the app or the ROM. Those files belong to the
+release `onfireai-asr-1`, from which ON-FireAI loads them once when someone wants speech
+read on the tablet; `ModelStore.java` lists them with their SHA-256 and the script stops
+if they differ. Only the model's NOTICE (source and licence) stays in the app. Without
+these files ON-FireAI builds and works, only without a wake word (a Whisper server or
+typing then).
+
+ON-FireAI's version code is the time of its last change (UTC, to the minute, the year
+counted from 2020), as ON-Jelly's: `onfireai-into-tree.sh` writes it into the tree as
+`version.txt`. `mka ONFireAIUpdate` builds the same app as an update for the updater's
+*Apps* section (see [Installation](INSTALLATION.md#app-updates)): an update lives in
+`/data` and may not load libraries from `/system/lib64`, so this one carries sherpa-onnx
+and the echo canceller in the APK (about 31MB); the ROM's own copy stays small (about
+6MB).
 
 ## Signing keys
 

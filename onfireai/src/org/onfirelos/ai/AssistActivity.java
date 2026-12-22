@@ -373,7 +373,7 @@ public class AssistActivity extends Activity implements Session.Ui {
                     break;
                 case Session.SETUP:
                     mLast = answerView(item.text);
-                    addSetupButton();
+                    addSetupButton(item.text);
                     break;
                 case Session.CONFIRM:
                     mLast = answerView(item.text);
@@ -525,13 +525,20 @@ public class AssistActivity extends Activity implements Session.Ui {
         return t;
     }
 
-    private void addSetupButton() {
+    private void addSetupButton(String text) {
         final Button setup = new Button(this, null, 0, R.style.Pill);
         setup.setText(R.string.setup);
+        // The speech model is missing: straight to where it is loaded.
+        final boolean model = text.equals(getString(R.string.asr_hint_missing))
+                || text.equals(getString(R.string.asr_hint_waiting));
         // Not set up yet: the guided first start; else the settings.
         setup.setOnClickListener(v -> unlockThen(() -> {
-            startActivity(new Intent(this, Prefs.configured(this) ? SettingsActivity.class
-                    : SetupActivity.class));
+            final Intent intent = new Intent(this, Prefs.configured(this)
+                    ? SettingsActivity.class : SetupActivity.class);
+            if (model) {
+                intent.putExtra(SettingsActivity.EXTRA_ASR, true);
+            }
+            startActivity(intent);
             close();
         }));
         final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(

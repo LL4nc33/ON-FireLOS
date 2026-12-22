@@ -191,6 +191,12 @@ public class WakeWord extends Service {
             new Thread(() -> testSource(source), "ONFireAI-mic-test").start();
             return START_NOT_STICKY;
         }
+        // The speech model on the tablet (ModelStore) on a WAV: the text in the log only.
+        final String asr = intent == null ? null : intent.getStringExtra("test_asr");
+        if (asr != null) {
+            new Thread(() -> testAsr(asr), "ONFireAI-asr-test").start();
+            return START_NOT_STICKY;
+        }
         final String test = intent == null ? null : intent.getStringExtra("test_wav");
         if (test != null) {
             // test_quiet: only the log, no sound and no sheet (checks at night).
@@ -218,6 +224,22 @@ public class WakeWord extends Service {
     @Override
     public IBinder onBind(Intent intent) {
         return null;
+    }
+
+    private void testAsr(String path) {
+        if (!LocalSpeech.available(this)) {
+            Log.i(TAG, "asr test: model not there (" + ModelStore.state(this) + ")");
+            return;
+        }
+        try {
+            final byte[] all = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(path));
+            final long start = android.os.SystemClock.elapsedRealtime();
+            final String text = LocalSpeech.transcribe(this, all, 44);
+            Log.i(TAG, "asr test: '" + text + "' in "
+                    + (android.os.SystemClock.elapsedRealtime() - start) + " ms");
+        } catch (java.io.IOException | RuntimeException e) {
+            Log.w(TAG, "asr test", e);
+        }
     }
 
     private void testFile(String path, boolean quiet) {

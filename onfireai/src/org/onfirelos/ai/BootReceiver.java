@@ -72,6 +72,7 @@ public class BootReceiver extends BroadcastReceiver {
             () -> Proactive.schedule(context),
             () -> Ambient.becomeDefault(context),
             () -> HomeWatch.apply(context),
+            () -> ModelStore.loadLaterIfUsed(context),
         };
         for (Runnable step : steps) {
             try {

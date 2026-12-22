@@ -483,14 +483,27 @@ Google's services); it speaks German with its network voice, so only online
 
 - **On the tablet** (the default without a server): NVIDIA's German FastConformer
   (`stt_de_fastconformer_hybrid_large_pc`, CC-BY-4.0, 115M parameters, int8, about
-  130MB in the app) through sherpa-onnx. Nothing leaves the tablet.
+  136MB) through sherpa-onnx. Nothing leaves the tablet.
+  - The model is not part of the ROM: it took the room Google's apps and an update's
+    backup need in the system partition. It is loaded once, only when wanted: the switch
+    *Understand me on the tablet* at the end of the setup (on by default), *Erkennungsmodell*
+    / *Speech model on the tablet* under Listening in the settings, or choosing *On the
+    tablet* there. Each file is checked against its size and SHA-256 before it counts; a
+    broken-off download goes on where it stopped (also after a restart), a wrong file is
+    thrown away. The row shows the progress, a tap stops it (what was loaded stays) or,
+    once loaded, deletes the model.
+  - Updating from a ROM that still carried the model: whoever used it (a language model
+    set, listening on the tablet or automatic without a Whisper server) gets it loaded
+    once on its own, on Wi-Fi while charging. Until it is there, the sheet says so
+    instead of listening, and offers to load it now. Stopped or deleted by hand, it is
+    never loaded again on its own; one started by hand goes on after a restart.
   - Measured on the test device: a 4s sentence in about 1s, with punctuation and capitals; 4
     other models compared (Canary 180M, Parakeet v3, a multilingual FastConformer,
     Kroko streaming) were slower, worse in German or not freely licensed.
   - While you speak, each stretch up to a short pause (300ms, at least 1.5s of speech)
     is read at once and shows in the bubble; at the end only the last bit is left, so
     the text is there about 0.5s after you stop.
-  - The model loads in about 4.5s when listening starts (on the wake word already) and
+  - The model loads in about 4s when listening starts (on the wake word already) and
     is let go 5 minutes after the last use (about 200MB of memory meanwhile).
 - **Whisper server**: the tablet records, notices the pause at the end
   and sends what was said to an OpenAI-compatible `/v1/audio/transcriptions`

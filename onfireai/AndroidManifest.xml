@@ -5,9 +5,9 @@
     voice. See docs/ONFIREAI.md.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.onfirelos.ai"
-    android:versionCode="1"
-    android:versionName="1.0">
+    package="org.onfirelos.ai">
+    <!-- versionCode and versionName come from Android.mk (the time of the last change);
+         aapt does not replace values written here. -->
 
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28" />
 
@@ -238,6 +238,12 @@
             android:showWhenLocked="true"
             android:turnScreenOn="true"
             android:theme="@style/Theme.Page" />
+
+        <!-- Loads the speech model once (ModelStore), as a job that waits for the network. -->
+        <service
+            android:name=".ModelJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Turned on again in Settings (app info): the same as a start. Only Settings
              may send it, which holds the right to turn apps on and off. -->

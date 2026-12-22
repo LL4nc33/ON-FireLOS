@@ -7,8 +7,10 @@
 #   files, into onfireai/assets/kws/ (the "mobile" variant does not run with this
 #   sherpa-onnx: its encoder expects other chunk sizes)
 # - the speech recognition model NVIDIA stt_de_fastconformer_hybrid_large_pc (CC-BY-4.0,
-#   German, 115M parameters, int8, as converted by sherpa-onnx), into onfireai/assets/asr/:
-#   ON-FireAI then understands speech on the tablet itself, without a server
+#   German, 115M parameters, int8, as converted by sherpa-onnx), into onfireai-asr/ beside
+#   onfireai/: not into the app (about 130MB, too much for the system partition), but for
+#   the release "onfireai-asr-1" from which ON-FireAI loads it once when it is wanted
+#   (ModelStore.java lists the files with their SHA-256); its NOTICE stays in the app
 # - Silero's voice activity model (MIT, 0.6 MB), into onfireai/assets/vad/: it tells when
 #   one has finished speaking, where loudness alone mistook steady noise for a voice
 # All are checked against their SHA-256. Without them ON-FireAI builds and works, only
@@ -53,17 +55,27 @@ cp "$m/decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx" "$app/assets/kws/decod
 cp "$m/joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx" "$app/assets/kws/joiner.onnx"
 cp "$m/tokens.txt" "$app/assets/kws/tokens.txt"
 
-mkdir -p "$app/assets/asr"
+asr="$here/onfireai-asr"
+mkdir -p "$app/assets/asr" "$asr"
+# Left over from when the model was part of the app.
+rm -f "$app/assets/asr/"*.onnx "$app/assets/asr/tokens.txt"
 tar -xjf "$tmp/asr.tar.bz2" -C "$tmp"
 m="$tmp/sherpa-onnx-nemo-transducer-stt_de_fastconformer_hybrid_large_pc-int8"
-cp "$m/encoder.int8.onnx" "$app/assets/asr/encoder.onnx"
-cp "$m/decoder.int8.onnx" "$app/assets/asr/decoder.onnx"
-cp "$m/joiner.int8.onnx" "$app/assets/asr/joiner.onnx"
-cp "$m/tokens.txt" "$app/assets/asr/tokens.txt"
+cp "$m/encoder.int8.onnx" "$asr/encoder.onnx"
+cp "$m/decoder.int8.onnx" "$asr/decoder.onnx"
+cp "$m/joiner.int8.onnx" "$asr/joiner.onnx"
+cp "$m/tokens.txt" "$asr/tokens.txt"
+# The app checks each file against what ModelStore.java lists; they must agree.
+for f in encoder.onnx decoder.onnx joiner.onnx tokens.txt; do
+    sha=$(sha256sum "$asr/$f" | cut -c1-64)
+    grep -q "$sha" "$app/src/org/onfirelos/ai/ModelStore.java"         || { echo "$f: $sha is not the one in ModelStore.java" >&2; exit 1; }
+done
 cat > "$app/assets/asr/NOTICE.txt" <<'EOF'
 Speech recognition model: NVIDIA stt_de_fastconformer_hybrid_large_pc
 https://huggingface.co/nvidia/stt_de_fastconformer_hybrid_large_pc
 Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Converted to ONNX and quantized to int8 by the sherpa-onnx project (k2-fsa).
 EOF
-echo "wake word and speech files in $app/jni, $app/assets/kws, $app/assets/asr and $app/assets/vad"
+cp "$app/assets/asr/NOTICE.txt" "$asr/NOTICE.txt"
+echo "wake word files in $app/jni, $app/assets/kws and $app/assets/vad"
+echo "speech recognition model for the release onfireai-asr-1 in $asr"

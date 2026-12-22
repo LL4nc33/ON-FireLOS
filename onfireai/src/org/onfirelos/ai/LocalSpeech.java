@@ -36,17 +36,16 @@ import java.io.IOException;
  * Speech to text on the tablet itself, without any server: NVIDIA's German FastConformer
  * (stt_de_fastconformer_hybrid_large_pc, CC-BY-4.0, 115M parameters, int8) through
  * sherpa-onnx. Measured on the test device: a 4s sentence in about 1s, with punctuation and
- * capital letters. The model (about 130MB) is loaded when listening starts and let go
- * a few minutes after the last use.
+ * capital letters. The model (about 130MB) is not part of the app: ModelStore loads it once
+ * into the app's storage. It is loaded into memory when listening starts and let go a few
+ * minutes after the last use.
  */
 final class LocalSpeech {
 
-    private static final String DIR = "asr/";
     private static final long KEEP = 5 * 60_000;
 
     private static final Object LOCK = new Object();
     private static volatile OfflineRecognizer sRecognizer;
-    private static Boolean sAvailable;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Runnable RELEASE = () -> new Thread(() -> {
         synchronized (LOCK) {
@@ -61,19 +60,29 @@ final class LocalSpeech {
     private LocalSpeech() {
     }
 
-    /** The model is in this build, and the library to run it. */
+    /** The library is in this build and the model was loaded and checked. */
     static boolean available(Context context) {
-        if (sAvailable == null) {
-            boolean model;
-            try {
-                context.getAssets().openFd(DIR + "encoder.onnx").close();
-                model = true;
-            } catch (IOException e) {
-                model = false;
+        return ModelStore.ready(context) && WakeWord.available();
+    }
+
+    /** The library to run a model is in this build: the model can be loaded. */
+    static boolean possible() {
+        return WakeWord.available();
+    }
+
+    /**
+     * Lets go of the model in memory at once and runs what deletes its files while no
+     * transcription can start (the native library ends the process on a missing file).
+     */
+    static void releaseThen(Runnable whileLocked) {
+        synchronized (LOCK) {
+            MAIN.removeCallbacks(RELEASE);
+            if (sRecognizer != null) {
+                sRecognizer.release();
+                sRecognizer = null;
             }
-            sAvailable = model && WakeWord.available();
+            whileLocked.run();
         }
-        return sAvailable;
     }
 
     /** Loaded and free to use now. */
@@ -100,21 +109,26 @@ final class LocalSpeech {
     private static OfflineRecognizer recognizer(Context context) {
         synchronized (LOCK) {
             if (sRecognizer == null) {
+                if (!ModelStore.ready(context)) {
+                    // Deleted meanwhile: never hand missing files to the native library.
+                    throw new IllegalStateException("speech model not there");
+                }
                 final long start = SystemClock.elapsedRealtime();
                 final OfflineRecognizerConfig config = OfflineRecognizerConfig.builder()
                         .setOfflineModelConfig(OfflineModelConfig.builder()
                                 .setTransducer(OfflineTransducerModelConfig.builder()
-                                        .setEncoder(DIR + "encoder.onnx")
-                                        .setDecoder(DIR + "decoder.onnx")
-                                        .setJoiner(DIR + "joiner.onnx")
+                                        .setEncoder(ModelStore.path(context, "encoder.onnx"))
+                                        .setDecoder(ModelStore.path(context, "decoder.onnx"))
+                                        .setJoiner(ModelStore.path(context, "joiner.onnx"))
                                         .build())
-                                .setTokens(DIR + "tokens.txt")
+                                .setTokens(ModelStore.path(context, "tokens.txt"))
                                 .setModelType("nemo_transducer")
                                 .setNumThreads(4)
                                 .build())
                         .setDecodingMethod("greedy_search")
                         .build();
-                sRecognizer = new OfflineRecognizer(context.getAssets(), config);
+                // From files: null instead of the assets makes the library read the paths.
+                sRecognizer = new OfflineRecognizer(null, config);
                 Log.i(TAG, "speech model loaded in "
                         + (SystemClock.elapsedRealtime() - start) + " ms");
             }

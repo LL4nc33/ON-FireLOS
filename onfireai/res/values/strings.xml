@@ -547,4 +547,29 @@
         <item>Orange</item>
         <item>Red</item>
     </string-array>
+    <!-- The speech model on the tablet, loaded once (ModelStore). -->
+    <string name="pref_asr">Speech model on the tablet</string>
+    <string name="asr_state_missing">Not loaded · %1$s</string>
+    <string name="asr_state_ready">Loaded · %1$s</string>
+    <string name="asr_state_loading">Loading %1$s of %2$s · %3$d%%</string>
+    <string name="asr_state_waiting">Waiting for a connection</string>
+    <string name="asr_state_waiting_charger">Loads on Wi-Fi while charging</string>
+    <string name="asr_error_space">Not enough storage free to load it.</string>
+    <string name="asr_error_checksum">The download did not match its checksum and was thrown away. Try again later.</string>
+    <string name="asr_error_download">The download broke off. It goes on by itself once there is a connection.</string>
+    <string name="asr_load_title">Load the speech model?</string>
+    <string name="asr_load_message">Once %1$s, best on Wi-Fi. Then I understand you right here on the tablet, without a server and without anything leaving the device.</string>
+    <string name="asr_load">Load</string>
+    <string name="asr_delete_title">Delete the speech model?</string>
+    <string name="asr_delete_message">Frees %1$s. After that I only understand you through a Whisper server. You can load it again any time.</string>
+    <string name="asr_delete">Delete</string>
+    <string name="asr_cancel_title">Stop loading?</string>
+    <string name="asr_cancel_message">What has been loaded stays, so it goes on from there next time.</string>
+    <string name="asr_cancel">Stop</string>
+    <string name="asr_go_on">Keep loading</string>
+    <string name="asr_hint_missing">To understand you here on the tablet I need its speech model first: settings, Listening. Or set up a Whisper server. Writing always works.</string>
+    <string name="asr_hint_loading">The speech model is loading right now. Once it is there I understand you here on the tablet. Until then, write to me.</string>
+    <string name="asr_hint_waiting">The speech model loads as soon as the tablet is on Wi-Fi and charging. Until then, write to me, or load it now in settings, Listening.</string>
+    <string name="setup_listen_model">I can understand you right here on the tablet, without a server and without anything leaving the device. For that I load a speech model once. A Whisper server (optional, e.g. faster-whisper with a graphics card) is faster still.</string>
+    <string name="setup_asr">Understand me on the tablet (loads %1$s once)</string>
 </resources>

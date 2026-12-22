@@ -38,6 +38,9 @@ import org.json.JSONObject;
 /** Settings > System > ON-FireAI: the language model, the voice, how it starts, the memory. */
 public class SettingsActivity extends Activity {
 
+    /** Opened from the hint that the speech model is missing: show it and offer to load. */
+    static final String EXTRA_ASR = "asr";
+
     private final Handler mMain = new Handler(Looper.getMainLooper());
     private Page mPage;
     private TextView mUrl;
@@ -54,6 +57,10 @@ public class SettingsActivity extends Activity {
     private TextView mEmbed;
     private TextView mWakeWord;
     private TextView mStt;
+    /** The speech model on the tablet: loaded, loading or not; null without the library. */
+    private TextView mAsr;
+    // The whole page: "automatic" reads "here on the tablet" only while the model is there.
+    private final ModelStore.Listener mAsrListener = this::refresh;
     private TextView mSttUrl;
     private TextView mSttModel;
     private TextView mMemory;
@@ -181,6 +188,9 @@ public class SettingsActivity extends Activity {
 
         mPage.section(R.string.section_listen);
         mStt = mPage.row(getString(R.string.pref_stt), "", true, v -> pickStt());
+        if (LocalSpeech.possible()) {
+            mAsr = mPage.row(getString(R.string.pref_asr), "", true, v -> asrTapped());
+        }
         mSttUrl = mPage.row(getString(R.string.pref_stt_url), "", true, v -> ask(
                 R.string.pref_stt_url, getString(R.string.pref_stt_url_help),
                 Prefs.string(this, Prefs.STT_URL),
@@ -398,8 +408,120 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        ModelStore.addListener(mAsrListener);
         refresh();
         checkStatus();
+        if (getIntent().getBooleanExtra(EXTRA_ASR, false) && mAsr != null) {
+            // Once: back here later shows the page as it is.
+            getIntent().removeExtra(EXTRA_ASR);
+            mAsr.post(this::showAsr);
+        }
+    }
+
+    /** Scrolls to the listening rows and offers the speech model when it is not there. */
+    private void showAsr() {
+        android.view.ViewParent p = mStt.getParent();
+        while (p != null && !(p instanceof android.widget.ScrollView)) {
+            p = p.getParent();
+        }
+        if (p != null) {
+            final android.widget.ScrollView scroll = (android.widget.ScrollView) p;
+            final android.graphics.Rect r = new android.graphics.Rect();
+            mStt.getDrawingRect(r);
+            scroll.offsetDescendantRectToMyCoords(mStt, r);
+            // The section's title above the first row stays in sight.
+            scroll.smoothScrollTo(0, Math.max(0, r.top - mPage.dp(160)));
+        }
+        final ModelStore.State state = ModelStore.state(this);
+        if (state == ModelStore.State.MISSING || state == ModelStore.State.FAILED) {
+            offerAsr();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        ModelStore.removeListener(mAsrListener);
+        super.onPause();
+    }
+
+    /** The speech model's row: what it is now, with the progress while it loads. */
+    private void refreshAsr() {
+        if (mAsr == null || isDestroyed()) {
+            return;
+        }
+        final String total = android.text.format.Formatter.formatShortFileSize(this,
+                ModelStore.totalBytes());
+        final String summary;
+        switch (ModelStore.state(this)) {
+            case READY:
+                summary = getString(R.string.asr_state_ready, total);
+                break;
+            case LOADING:
+                summary = getString(R.string.asr_state_loading,
+                        android.text.format.Formatter.formatShortFileSize(this,
+                                ModelStore.done()), total,
+                        (int) (100 * ModelStore.done() / ModelStore.totalBytes()));
+                break;
+            case WAITING:
+                summary = getString(ModelStore.waitingForCharger(this)
+                        ? R.string.asr_state_waiting_charger : R.string.asr_state_waiting);
+                break;
+            case FAILED:
+                summary = getString(ModelStore.error());
+                break;
+            default:
+                summary = getString(R.string.asr_state_missing, total);
+                break;
+        }
+        Page.setSummary(mAsr, summary);
+    }
+
+    private void asrTapped() {
+        final String total = android.text.format.Formatter.formatShortFileSize(this,
+                ModelStore.totalBytes());
+        switch (ModelStore.state(this)) {
+            case READY:
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.asr_delete_title)
+                        .setMessage(getString(R.string.asr_delete_message, total))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.asr_delete, (d, w) -> {
+                            ModelStore.delete(this);
+                            refresh();
+                        })
+                        .show();
+                break;
+            case LOADING:
+            case WAITING:
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.asr_cancel_title)
+                        .setMessage(R.string.asr_cancel_message)
+                        .setNegativeButton(R.string.asr_go_on, null)
+                        .setPositiveButton(R.string.asr_cancel, (d, w) -> {
+                            ModelStore.cancel(this);
+                            refresh();
+                        })
+                        .show();
+                break;
+            default:
+                offerAsr();
+                break;
+        }
+    }
+
+    /** Asks before loading the speech model (about 130MB). */
+    private void offerAsr() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.asr_load_title)
+                .setMessage(getString(R.string.asr_load_message,
+                        android.text.format.Formatter.formatShortFileSize(this,
+                                ModelStore.totalBytes())))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.asr_load, (d, w) -> {
+                    ModelStore.load(this);
+                    refresh();
+                })
+                .show();
     }
 
     /** The card at the top: ready (and with which model), or what is missing. */
@@ -452,6 +574,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void refresh() {
+        refreshAsr();
         final String name = Prefs.string(this, Prefs.USER_NAME);
         Page.setSummary(mName, name.isEmpty() ? getString(R.string.pref_name_empty) : name);
         final String home = Prefs.string(this, Prefs.HOME_PLACE);
@@ -662,7 +785,8 @@ public class SettingsActivity extends Activity {
     }
 
     private void pickStt() {
-        final boolean tablet = LocalSpeech.available(this);
+        // On the tablet is offered where the library is; its model is loaded when chosen.
+        final boolean tablet = LocalSpeech.possible();
         final String[] modes = tablet ? new String[] { "auto", "tablet", "server", "google" }
                 : new String[] { "auto", "google", "server" };
         final String[] names = tablet
@@ -683,6 +807,13 @@ public class SettingsActivity extends Activity {
                     Prefs.get(this).edit().putString(Prefs.STT_MODE, modes[which]).apply();
                     d.dismiss();
                     refresh();
+                    // Chosen to be read here (or automatic without a server): its model
+                    // is offered when it is not there and not on its way.
+                    final ModelStore.State model = ModelStore.state(this);
+                    if (tablet && ModelStore.wanted(this) && (model == ModelStore.State.MISSING
+                            || model == ModelStore.State.FAILED)) {
+                        offerAsr();
+                    }
                 })
                 .show();
     }

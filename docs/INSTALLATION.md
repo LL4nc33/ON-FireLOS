@@ -199,8 +199,9 @@ installed build, and switching between the two by hand needs a `/data` wipe
 
 ### App updates
 
-Some apps can update on their own, without a new ROM: ON-Jelly (the browser)
-first, later the WebView. The section is built but stays hidden until a release
+Some apps can update on their own, without a new ROM: ON-Jelly (the browser),
+ON-FireAI (the assistant; its update is built as `ONFireAIUpdate`, which carries its
+libraries, see [Building](BUILDING.md)), later the WebView. The section is built but stays hidden until a release
 sets the list's address (see [Status](STATUS.md#not-yet)). Then they show up in
 the same window under **Apps**, one card each with
 the installed and the available version. *Update* downloads, checks and

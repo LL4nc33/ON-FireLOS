@@ -14,7 +14,7 @@ Every script explains itself in its first lines. This is the map.
 | `build-skia-stub.sh` | The 2 libskia stubs the camera blobs need |
 | `fetch-androidx-webkit.sh`, `fetch-exoplayer.sh`, `fetch-store-apps.sh`, `fetch-onfireai-kws.sh` | Third-party parts, each checked against a pinned SHA-256 |
 | `strip-type-annotations.py` | Strips the Java 8 attributes from ExoPlayer and Guava that Gallery2's jarjar fails on |
-| `onfireai-into-tree.sh` | Puts `onfireai/` into the tree as packages/apps/ONFireAI |
+| `onfireai-into-tree.sh` | Puts `onfireai/` into the tree as packages/apps/ONFireAI, with its version (`version.txt`) |
 | `make-ota-json.sh` | The updater's JSON for a finished ZIP |
 | `make-apps-json.sh` | The list for the updater's *Apps* section (`apps.json`) |
 | `fetch-public-suffix-list.sh` | Refreshes the Public Suffix List bundled for Jelly's passkeys |
