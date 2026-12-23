@@ -9,7 +9,7 @@
 # The working directory is the Jelly root ($JELLY). Stops at the first failure (exit != 0).
 set -u
 
-JELLY="${JELLY:-/root/los16/packages/apps/Jelly}"
+JELLY="${JELLY:-$(cd "$(dirname "$0")/.." && pwd)/jelly}"
 JDK="${JDK:-/root/los16/prebuilts/jdk/jdk9/linux-x86/bin}"
 MAIN="$JELLY/app/src/main/java/org/lineageos/jelly/passkeys"
 TEST="$JELLY/app/src/test/java"

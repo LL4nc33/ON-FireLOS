@@ -15,6 +15,9 @@
 -->
 <resources>
     <string name="app_name">Browser</string>
+    <!-- The full name: app info, notifications, the default browser setting.
+         Under the launcher icon the short app_name, which fits the grid. -->
+    <string name="app_name_full">ON-Jelly</string>
 
     <!-- Menu action: create new tab -->
     <string name="menu_new_tab">New tab</string>
@@ -111,10 +114,6 @@
     <string name="pref_do_not_track_summary">Send a Do Not Track request to websites you visit</string>
     <!-- Settings: suggestions provider title -->
     <string name="pref_suggestions_provider">Suggestions provider</string>
-    <!-- Settings: reach mode title -->
-    <string name="pref_reach_mode_title">Reach mode</string>
-    <!-- Settings: reach mode summary -->
-    <string name="pref_reach_mode_summary">Relocate interface elements for easier one-hand usage</string>
     <!-- Settings: clear traffic title -->
     <string name="pref_clear_text_traffic_title">Allow unsecure websites</string>
     <!-- Settings: clear traffic summary on -->
@@ -199,4 +198,157 @@
     <string name="ssl_cert_dialog_issued_on">Issued On</string>
     <string name="ssl_cert_dialog_expires_on">Expires On</string>
     <string name="ssl_cert_dialog_dismiss">Dismiss</string>
+
+    <!-- Installable web apps (ON-FireLOS) -->
+    <string name="webapp_install_button">Install app</string>
+    <string name="webapp_open_button">Open in app</string>
+    <string name="webapp_install_title">Install app?</string>
+    <string name="webapp_install_message">Opens in its own window without the address bar and gets an icon on the home screen.</string>
+    <string name="webapp_install_positive">Install</string>
+    <string name="webapp_installed">%1$s installed</string>
+    <string name="webapp_open">Open</string>
+    <string name="webapp_install_unsupported">The home screen does not accept app shortcuts</string>
+    <string name="webapp_back_to_app">Back to the app</string>
+
+    <!-- Location per site (ON-FireLOS) -->
+    <string name="location_prompt_title">Share location?</string>
+    <string name="location_prompt_message">%1$s wants to use your location.</string>
+    <string name="location_prompt_allow">Allow</string>
+    <string name="location_prompt_block">Block</string>
+
+    <!-- Picture in picture (ON-FireLOS) -->
+    <string name="pref_pip_title">Picture in picture</string>
+    <string name="pref_pip_summary">A playing video keeps running in a small window when you leave the browser</string>
+    <string name="menu_dark_pages">Dark pages</string>
+    <string name="pref_dark_pages_title">Dark pages</string>
+    <string name="pref_dark_pages_summary">Sites with a dark design of their own use it, all others are darkened</string>
+    <string name="renderer_halted">This page ran out of memory several times in a row and was stopped</string>
+    <string name="pip_play">Play</string>
+    <string name="pip_pause">Pause</string>
+    <string name="webapp_controls_channel">Web app controls</string>
+    <string name="webapp_controls_text_blocking">%1$s · ads blocked</string>
+    <string name="webapp_controls_text_allowed">%1$s · ads allowed on this site</string>
+    <string name="webapp_controls_text_off_everywhere">%1$s · ad blocking is off in the browser settings</string>
+    <string name="webapp_action_block_ads">Block ads</string>
+    <string name="webapp_action_allow_ads">Allow ads</string>
+    <string name="webapp_action_open_browser">Open in browser</string>
+
+    <!-- Content blocker (ON-FireLOS) -->
+    <string name="pref_content_blocker_title">Block ads and trackers</string>
+    <string name="pref_content_blocker_summary">Pages load faster and use less memory. The list is updated weekly.</string>
+    <string name="media_prompt_title">Allow access?</string>
+    <string name="media_prompt_camera">%1$s wants to use your camera.</string>
+    <string name="media_prompt_microphone">%1$s wants to use your microphone.</string>
+    <string name="media_prompt_camera_microphone">%1$s wants to use your camera and microphone.</string>
+    <string name="notification_prompt_title">Allow notifications?</string>
+    <string name="notification_prompt_message">%1$s wants to show notifications.</string>
+    <string name="notification_channel_web">Website notifications</string>
+    <string name="notification_channel_web_silent">Silent website notifications</string>
+    <string name="notification_block_site">Block site</string>
+    <string name="media_channel">Media playback</string>
+    <string name="media_next">Next</string>
+    <string name="media_previous">Previous</string>
+    <string name="download_failed">Download failed</string>
+    <string name="pref_light_effects_title">Lighter effects</string>
+    <string name="pref_light_effects_summary">No background blur (frosted glass): this tablet’s graphics chip cannot draw it smoothly</string>
+    <string name="site_settings_title">Site settings</string>
+    <string name="site_settings_summary">Permissions and data of the sites you visited</string>
+    <string name="site_settings_empty">No site has asked for anything yet</string>
+    <string name="site_connection_secure">Connection is secure</string>
+    <string name="site_certificate">Certificate</string>
+    <string name="site_camera">Camera</string>
+    <string name="site_microphone">Microphone</string>
+    <string name="site_location">Location</string>
+    <string name="site_notifications">Notifications</string>
+    <string name="site_ads">Block ads</string>
+    <string name="site_state_ask">Ask</string>
+    <string name="site_state_on">On</string>
+    <string name="site_state_off">Off</string>
+    <string name="site_clear_data">Clear site data</string>
+    <string name="site_clear_data_message">Cookies and stored data of %1$s will be deleted. You will be signed out of it.</string>
+    <string name="site_clear_data_confirm">Clear</string>
+    <string name="site_data_cleared">Site data cleared</string>
+    <string name="site_reset_permissions">Reset permissions</string>
+    <string name="menu_read_aloud">Read aloud</string>
+    <string name="menu_reader">Reader view</string>
+    <string name="menu_downloads">Downloads</string>
+    <string name="read_aloud_stop">Stop reading aloud</string>
+    <string name="read_aloud_stop_short">Stop</string>
+    <string name="reader_unavailable">No article found on this page</string>
+    <string name="read_aloud_unavailable">Reading aloud needs a text-to-speech engine</string>
+    <string name="tabs_title">Tabs</string>
+    <string name="tab_close">Close tab</string>
+    <string name="tabs_close_all">Close all tabs</string>
+    <string name="tabs_private">Private tab</string>
+    <string name="history_search">Search history</string>
+    <string name="tabs_close_others">Close other tabs</string>
+    <string name="tabs_all_closed">%1$d tabs closed</string>
+    <string name="tabs_change_view">Change view</string>
+    <string name="pref_search_engine_custom">Custom search engine</string>
+    <string name="pref_search_engine_custom_message">Address of the search site, such as search.example.org</string>
+    <string name="pref_search_engine_custom_finding">Looking for the site’s search…</string>
+    <string name="pref_search_engine_custom_unreachable">This site could not be reached</string>
+    <string name="pref_address_bar_bottom_title">Address bar at the bottom</string>
+    <string name="pref_address_bar_bottom_summary">Address bar and loading line at the foot of the screen, easy to reach with the thumbs</string>
+    <!-- Passkeys (passkeys/PasskeyDialog, PasskeyBroker) -->
+    <string name="passkey_action_create">Create a passkey for %1$s</string>
+    <string name="passkey_action_create_unnamed">Create a passkey</string>
+    <string name="passkey_action_get">Sign in with a passkey</string>
+    <string name="passkey_passphrase_hint">Passkey passphrase</string>
+    <string name="passkey_passphrase_repeat">Repeat the passphrase</string>
+    <string name="passkey_passphrase_new_info">One passphrase for all passkeys on this tablet: at least 12 characters, 4 or more random words are best. If you forget it, the passkeys can only be deleted.</string>
+    <string name="passkey_passphrase_too_short">At least 12 characters, please.</string>
+    <string name="passkey_passphrase_digits">A passphrase of digits only needs at least 16 digits.</string>
+    <string name="passkey_passphrase_mismatch">The two passphrases differ.</string>
+    <string name="passkey_passphrase_wrong">Wrong passphrase.</string>
+    <string name="passkey_locked">Too many wrong attempts. Try again in %1$s.</string>
+    <string name="passkey_checking">Checking…</string>
+    <string name="passkey_none">No passkey for %1$s on this tablet.</string>
+    <string name="passkey_exists">This account already has a passkey for %1$s on this tablet.</string>
+    <string name="passkey_incognito">No passkeys in incognito tabs.</string>
+    <string name="passkey_choose_account">Choose an account:</string>
+    <string name="passkey_unnamed_account">Account without a name</string>
+    <string name="passkey_error">Passkeys are not available right now. Please try again.</string>
+    <string name="passkey_key_missing">The key that protects your passkeys is gone from this tablet, so they cannot be opened any more. The way out: Settings, Passkeys, Delete all passkeys and reset.</string>
+    <string name="passkey_changed">Your passkeys were changed meanwhile. Please try again.</string>
+    <string name="passkey_confirm">Confirm</string>
+    <string name="passkey_cancel">Cancel</string>
+    <string name="passkey_close">Close</string>
+
+    <!-- Settings > Passkeys (passkeys/PasskeysActivity) -->
+    <string name="passkeys_title">Passkeys</string>
+    <string name="passkeys_summary">Passkeys saved on this tablet and their passphrase</string>
+    <string name="passkeys_intro_locked">Your passkeys and the sites they belong to are locked with your passkey passphrase.</string>
+    <string name="passkeys_intro_unlocked">Unlocked. The page locks again as soon as you leave it.</string>
+    <string name="passkeys_unlock">Unlock</string>
+    <string name="passkeys_unlock_summary">Enter the passkey passphrase to see and manage your passkeys</string>
+    <string name="passkeys_no_store">No passkeys on this tablet yet. You set the passphrase when you create your first passkey.</string>
+    <string name="passkeys_hardware_yes">Protected by the security chip: yes</string>
+    <string name="passkeys_hardware_no">Protected by the security chip: no</string>
+    <string name="passkeys_count">Saved passkeys (%1$d)</string>
+    <string name="passkeys_empty">No passkeys saved.</string>
+    <string name="passkeys_created">Created %1$s</string>
+    <string name="passkeys_last_used">Last used %1$s</string>
+    <string name="passkeys_never_used">Never used for signing in</string>
+    <string name="passkeys_delete">Delete passkey</string>
+    <string name="passkeys_delete_title">Delete passkey?</string>
+    <string name="passkeys_delete_message">The passkey for %1$s (%2$s) is deleted from this tablet. You can then no longer sign in to this account with it. The site may still list it in your account; remove it there too.</string>
+    <string name="passkeys_delete_confirm">Delete</string>
+    <string name="passkeys_deleted">Passkey deleted</string>
+    <string name="passkeys_category_passphrase">Passphrase</string>
+    <string name="passkeys_change">Change passphrase</string>
+    <string name="passkeys_change_summary">Your passkeys stay, only the passphrase changes</string>
+    <string name="passkeys_change_title">New passphrase</string>
+    <string name="passkeys_changed">Passphrase changed</string>
+    <string name="passkeys_lock">Lock now</string>
+    <string name="passkeys_reset">Delete all passkeys and reset</string>
+    <string name="passkeys_reset_summary">For a forgotten passphrase. Works without the passphrase.</string>
+    <string name="passkeys_reset_message">All passkeys on this tablet are deleted and you can no longer sign in with them. The next passkey you create sets a new passphrase.\n\nTo confirm, type %1$s.</string>
+    <!-- Shown word to confirm "Delete all passkeys". Accepted in every language:
+         DELETE, LÖSCHEN, LOESCHEN, case ignored (PasskeyText.isResetWord). -->
+    <string name="passkeys_reset_word">DELETE</string>
+    <string name="passkeys_reset_hint">Confirmation word</string>
+    <string name="passkeys_reset_confirm">Delete all</string>
+    <string name="passkeys_reset_done">All passkeys deleted</string>
+    <string name="passkeys_reset_busy">A passkey dialog is open in a tab. Close it first.</string>
 </resources>

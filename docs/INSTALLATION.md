@@ -240,8 +240,8 @@ the code), `changelog` shows in the system's language
 (German or English, the other one if that is empty). A relative `url` is
 resolved against the address of `apps.json`.
 
-**Version rule.** ON-Jelly's `versionCode` is the time of its last commit in
-UTC to the minute, with the year counted from 2020: `yyMMddHHmm` minus
+**Version rule.** ON-Jelly's `versionCode` is the time of the last commit that
+changed `jelly/`, in UTC to the minute, with the year counted from 2020: `yyMMddHHmm` minus
 2000000000, so 612111332 is 11 December 2026, 13:32 (this stays within 32 bits
 until 2041). Its `versionName` is the same time as people read it,
 `2026.12.11-1332`. The code rises with every change, whether the app comes

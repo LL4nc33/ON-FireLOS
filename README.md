@@ -134,6 +134,7 @@ device/amazon/suez/extract-files.sh /path/to/stock-dump
 scripts/apply-patches.sh
 scripts/build-skia-stub.sh
 scripts/fetch-androidx-webkit.sh
+scripts/jelly-into-tree.sh /root/los16      # the browser
 scripts/fetch-exoplayer.sh
 scripts/fetch-store-apps.sh
 scripts/fetch-onfireai-kws.sh    # optional: ON-FireAI's wake word and speech models

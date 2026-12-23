@@ -17,6 +17,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        android:id="@+id/menu_history_search"
+        android:icon="@drawable/ic_search"
+        android:title="@string/history_search"
+        app:showAsAction="always|collapseActionView" />
+
+    <item
         android:id="@+id/menu_history_delete"
         android:icon="@drawable/ic_delete"
         android:title="@string/history_delete_title"

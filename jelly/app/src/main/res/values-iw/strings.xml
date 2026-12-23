@@ -60,8 +60,6 @@
     <string name="pref_do_not_track_title">אל תעקוב</string>
     <string name="pref_do_not_track_summary">שלח בקשת \"אל תעקוב\" לאתרים שבהם אתה מבקר</string>
     <string name="pref_suggestions_provider">ספק הצעות</string>
-    <string name="pref_reach_mode_title">מצב יד אחת</string>
-    <string name="pref_reach_mode_summary">מאפשר שימוש קל יותר ביד אחת</string>
     <string name="pref_clear_text_traffic_title">התר אתרי אינטרנט לא מאובטחים</string>
     <string name="pref_clear_text_traffic_summary_on">תעבורת נתונים שקופה (ככון http) מאופשרת</string>
     <string name="pref_clear_text_traffic_summary_off">תעבורת נתונים שקופה (כגון http) אינה מאופשרת</string>

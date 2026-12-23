@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (c) 2017 The LineageOS Project
+<!-- Copyright (C) 2017 The LineageOS Project
+     Copyright (C) 2026 ON-FireLOS
 
      Licensed under the Apache License, Version 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -13,61 +14,109 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
+<!-- ON-FireLOS: grouped - tabs, this page, how it is shown, the browser. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
-    <item
-        android:id="@+id/menu_new"
-        android:icon="@drawable/ic_new_tab"
-        android:title="@string/menu_new_tab"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/menu_incognito"
-        android:icon="@drawable/ic_incognito"
-        android:title="@string/menu_incognito"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/menu_reload"
-        android:icon="@drawable/ic_refresh"
-        android:title="@string/menu_reload"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/menu_add_favorite"
-        android:icon="@drawable/ic_favorite_add"
-        android:title="@string/menu_fav_add"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/menu_share"
-        android:icon="@drawable/ic_share"
-        android:title="@string/menu_share"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/menu_search"
-        android:icon="@drawable/ic_search"
-        android:title="@string/menu_search"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/menu_favorite"
-        android:icon="@drawable/ic_favorite"
-        android:title="@string/menu_favorites"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/menu_history"
-        android:icon="@drawable/ic_history"
-        android:title="@string/menu_history"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/menu_shortcut"
-        android:icon="@drawable/ic_shortcut"
-        android:title="@string/menu_shortcut"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/desktop_mode"
-        android:icon="@drawable/ic_desktop"
-        android:title="@string/menu_desktop_mode"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/menu_settings"
-        android:icon="@drawable/ic_settings"
-        android:title="@string/menu_settings"
-        app:showAsAction="never" />
+    <group android:id="@+id/menu_group_tabs">
+        <item
+            android:id="@+id/menu_tabs"
+            android:icon="@drawable/ic_tabs"
+            android:title="@string/tabs_title"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/menu_new"
+            android:icon="@drawable/ic_new_tab"
+            android:title="@string/menu_new_tab"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/menu_incognito"
+            android:icon="@drawable/ic_incognito"
+            android:title="@string/menu_incognito"
+            app:showAsAction="never" />
+    </group>
+    <group android:id="@+id/menu_group_page">
+        <item
+            android:id="@+id/menu_reload"
+            android:icon="@drawable/ic_refresh"
+            android:title="@string/menu_reload"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/menu_search"
+            android:icon="@drawable/ic_search"
+            android:title="@string/menu_search"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/menu_share"
+            android:icon="@drawable/ic_share"
+            android:title="@string/menu_share"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/menu_read_aloud"
+            android:icon="@drawable/ic_read_aloud"
+            android:title="@string/menu_read_aloud"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/menu_reader"
+            android:icon="@drawable/ic_reader"
+            android:title="@string/menu_reader"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/menu_add_favorite"
+            android:icon="@drawable/ic_favorite_add"
+            android:title="@string/menu_fav_add"
+            app:showAsAction="never" />
+        <!-- Shown only when the page can be installed or belongs to an
+             installed app; otherwise the home screen shortcut is offered. -->
+        <item
+            android:id="@+id/menu_install_app"
+            android:icon="@drawable/ic_install_app"
+            android:title="@string/webapp_install_button"
+            android:visible="false"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/menu_shortcut"
+            android:icon="@drawable/ic_shortcut"
+            android:title="@string/menu_shortcut"
+            app:showAsAction="never" />
+    </group>
+    <group android:id="@+id/menu_group_view">
+        <item
+            android:id="@+id/desktop_mode"
+            android:icon="@drawable/ic_desktop"
+            android:title="@string/menu_desktop_mode"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/menu_dark_pages"
+            android:checkable="true"
+            android:icon="@drawable/ic_dark_pages"
+            android:title="@string/menu_dark_pages"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/menu_site_settings"
+            android:icon="@drawable/ic_shield"
+            android:title="@string/site_settings_title"
+            app:showAsAction="never" />
+    </group>
+    <group android:id="@+id/menu_group_browser">
+        <item
+            android:id="@+id/menu_favorite"
+            android:icon="@drawable/ic_favorite"
+            android:title="@string/menu_favorites"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/menu_history"
+            android:icon="@drawable/ic_history"
+            android:title="@string/menu_history"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/menu_downloads"
+            android:icon="@drawable/ic_download"
+            android:title="@string/menu_downloads"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/menu_settings"
+            android:icon="@drawable/ic_settings"
+            android:title="@string/menu_settings"
+            app:showAsAction="never" />
+    </group>
 </menu>

@@ -9,13 +9,6 @@
 
 # Add any project specific keep options here:
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
--keepclassmembers class fqcn.of.javascript.interface.for.webview {
-   public *;
-}
-
 # Uncomment this to preserve the line number information for
 # debugging stack traces.
 #-keepattributes SourceFile,LineNumberTable
@@ -28,3 +21,18 @@
     public <init>(android.content.Context, android.util.AttributeSet);
     public <init>();
 }
+
+# androidx.webkit 1.10.0 talks to the WebView through these interfaces by
+# name. The AAR ships the rules, but the platform build does not read them.
+-keep public class org.chromium.support_lib_boundary.* { public *; }
+-keepnames public class androidx.webkit.WebViewClientCompat
+-keepnames public class androidx.webkit.ProcessGlobalConfig {
+    private static final *** sProcessGlobalConfig;
+}
+# Compile-time annotations and WebViewAssetLoader's use of androidx.core,
+# neither of which is needed at run time.
+-dontwarn androidx.annotation.**
+-dontwarn androidx.core.**
+# Helpers for Android 10 and later, only ever called on those versions.
+-dontwarn androidx.webkit.internal.ApiHelperFor**
+-dontwarn android.webkit.WebViewRenderProcess*

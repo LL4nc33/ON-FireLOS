@@ -31,7 +31,9 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.webkit.HttpAuthHandler;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.EditText;
@@ -43,6 +45,7 @@ import org.lineageos.jelly.R;
 import org.lineageos.jelly.ui.UrlBarController;
 import org.lineageos.jelly.utils.IntentUtils;
 import org.lineageos.jelly.utils.UrlUtils;
+import org.lineageos.jelly.webapp.WebAppManifest;
 
 import java.net.URISyntaxException;
 import java.util.ArrayList;
@@ -60,13 +63,71 @@ class WebClient extends WebViewClient {
     @Override
     public void onPageStarted(WebView view, String url, Bitmap favicon) {
         super.onPageStarted(view, url, favicon);
-        mUrlBarController.onPageLoadStarted(url);
+        if (view instanceof WebViewExt) {
+            ((WebViewExt) view).setPageHost(Uri.parse(url).getHost());
+        }
+        // None in the assistant's hidden tab.
+        if (mUrlBarController != null) {
+            mUrlBarController.onPageLoadStarted(url);
+        }
+        if (view.getContext() instanceof WebViewExtActivity) {
+            ((WebViewExtActivity) view.getContext()).onPageStartedLoading(url);
+        }
+        if (view instanceof WebViewExt) {
+            ((WebViewExt) view).notifyPage(WebViewExt.PAGE_STARTED, url, 0);
+        }
     }
 
     @Override
     public void onPageFinished(WebView view, String url) {
         super.onPageFinished(view, url);
-        mUrlBarController.onPageLoadFinished(view.getContext(), view.getCertificate());
+        if (mUrlBarController != null) {
+            mUrlBarController.onPageLoadFinished(view.getContext(), view.getCertificate());
+        }
+        if (view.getContext() instanceof WebViewExtActivity) {
+            ((WebViewExtActivity) view.getContext()).onPageFinishedLoading(url);
+        }
+        if (view instanceof WebViewExt) {
+            ((WebViewExt) view).notifyPage(WebViewExt.PAGE_FINISHED, url, 100);
+        }
+    }
+
+    @Override
+    public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+        super.doUpdateVisitedHistory(view, url, isReload);
+        // Also for navigation inside the document, which starts no load.
+        if (view instanceof WebViewExt) {
+            ((WebViewExt) view).notifyPage(WebViewExt.PAGE_HISTORY, url, 0);
+        }
+    }
+
+    @Override
+    public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+        // Without this, a renderer killed by the low memory killer - routine on
+        // a 2 GB device with a few tabs open - crashes the browser itself.
+        // The assistant's hidden tab has no window to rebuild it; it just goes.
+        if (view instanceof WebViewExt && ((WebViewExt) view).isBackground()) {
+            ((WebViewExt) view).onBackgroundRendererGone();
+            return true;
+        }
+        if (view.getContext() instanceof WebViewExtActivity && view instanceof WebViewExt) {
+            ((WebViewExtActivity) view.getContext()).onRendererGone((WebViewExt) view,
+                    detail.didCrash());
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+        // Runs on a WebView worker thread; the lookup is lock-free. The page
+        // host comes from a field - view.getUrl() is UI thread only.
+        String pageHost = view instanceof WebViewExt ? ((WebViewExt) view).getPageHost() : null;
+        if (!request.isForMainFrame() && !ContentBlocker.isAllowedSite(pageHost)
+                && ContentBlocker.isBlocked(request.getUrl().getHost())) {
+            return ContentBlocker.emptyResponse();
+        }
+        return super.shouldInterceptRequest(view, request);
     }
 
     @Override
@@ -76,8 +137,16 @@ class WebClient extends WebViewClient {
             String url = request.getUrl().toString();
             boolean needsLookup = request.hasGesture()
                     || !TextUtils.equals(url, webViewExt.getLastLoadedUrl());
+            // Inside an installed web app, its own pages stay in it instead of
+            // being handed to a native app that claims the same links.
+            String scope = webViewExt.getWebAppScope();
+            if (WebAppManifest.isInScope(scope, url)) {
+                needsLookup = false;
+            }
 
+            // The hidden tab never hands a link to another app.
             if (!webViewExt.isIncognito()
+                    && !webViewExt.isBackground()
                     && needsLookup
                     && !request.isRedirect()
                     && startActivityForUrl(view, url)) {
@@ -95,6 +164,11 @@ class WebClient extends WebViewClient {
     public void onReceivedHttpAuthRequest(WebView view,
                                           HttpAuthHandler handler, String host, String realm) {
         Context context = view.getContext();
+        if (!(context instanceof android.app.Activity)) {
+            // The hidden tab: no window to ask in.
+            handler.cancel();
+            return;
+        }
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
         LayoutInflater layoutInflater = LayoutInflater.from(context);
         View dialogView = layoutInflater.inflate(R.layout.auth_dialog, new LinearLayout(context));
@@ -199,7 +273,9 @@ class WebClient extends WebViewClient {
             return TextUtils.equals(lastIntent.getPackage(), ourPackageName) ? null : lastIntent;
         }
 
-        Intent changeIntent = new Intent(IntentUtils.EVENT_URL_RESOLVED)
+        // Only to this app, and only to the window the link was tapped in.
+        Intent changeIntent = new Intent(IntentUtils.urlResolvedAction(context))
+                .setPackage(context.getPackageName())
                 .addFlags(Intent.FLAG_RECEIVER_REGISTERED_ONLY)
                 .putExtra(IntentUtils.EXTRA_URL, url);
         PendingIntent pi = PendingIntent.getBroadcast(context, 0, changeIntent,

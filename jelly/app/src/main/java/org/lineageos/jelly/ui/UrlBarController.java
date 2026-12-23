@@ -21,6 +21,7 @@ import android.net.Uri;
 import android.net.http.SslCertificate;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -39,6 +40,7 @@ public class UrlBarController implements View.OnFocusChangeListener {
     private String mTitle;
     private boolean mLoading;
     private boolean mUrlBarHasFocus;
+    private View.OnFocusChangeListener mFocusListener;
 
     public UrlBarController(EditText editor, ImageView secureIcon) {
         mEditor = editor;
@@ -77,6 +79,18 @@ public class UrlBarController implements View.OnFocusChangeListener {
         mUrlBarHasFocus = hasFocus;
         updateUrlBarText();
         updateSecureIconVisibility();
+        if (mFocusListener != null) {
+            mFocusListener.onFocusChange(view, hasFocus);
+        }
+    }
+
+    /** The editor's own listener is this class; others hook in here. */
+    public void setOnFocusChangeListener(View.OnFocusChangeListener listener) {
+        mFocusListener = listener;
+    }
+
+    public boolean hasFocus() {
+        return mUrlBarHasFocus;
     }
 
     private void updateSecureIconVisibility() {
@@ -86,18 +100,49 @@ public class UrlBarController implements View.OnFocusChangeListener {
 
     private void updateUrlBarText() {
         final String text = !mUrlBarHasFocus && !mLoading && mTitle != null ? mTitle : mUrl;
-        mEditor.setTextKeepState(text != null ? text : "");
+        if (mEditor instanceof AutoCompleteTextView) {
+            // Without "false" every page load - its address, then its title -
+            // went to the search engine as a suggestion query. Only what the
+            // user types should.
+            ((AutoCompleteTextView) mEditor).setText(text != null ? text : "", false);
+        } else {
+            mEditor.setTextKeepState(text != null ? text : "");
+        }
     }
 
     private boolean isSecure() {
         return mUrl != null && mUrl.startsWith("https");
     }
 
+    private SslCertificate mCertificate;
+    private Runnable mSiteInfo;
+
+    /** The lock opens this (the site settings) instead of the certificate. */
+    public void setOnSiteInfo(Runnable siteInfo) {
+        mSiteInfo = siteInfo;
+    }
+
     private void updateSSLCertificateDialog(Context context, SslCertificate certificate) {
         if (certificate == null) return;
+        mCertificate = certificate;
 
-        // Show the dialog if you tap the lock icon and the cert is valid
         mSecureIcon.setOnClickListener((v) -> {
+            if (mSiteInfo != null) {
+                mSiteInfo.run();
+            } else {
+                showCertificate(context);
+            }
+        });
+    }
+
+    public boolean hasCertificate() {
+        return mCertificate != null && isSecure();
+    }
+
+    public void showCertificate(Context context) {
+        final SslCertificate certificate = mCertificate;
+        if (certificate == null) return;
+        {
             View view = LayoutInflater.from(context).
                     inflate(R.layout.dialog_ssl_certificate_info, new LinearLayout(context));
 
@@ -145,6 +190,6 @@ public class UrlBarController implements View.OnFocusChangeListener {
                     .setNegativeButton(R.string.ssl_cert_dialog_dismiss, null)
                     .create()
                     .show();
-        });
+        }
     }
 }

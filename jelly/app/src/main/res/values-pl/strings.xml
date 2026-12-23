@@ -60,8 +60,6 @@
     <string name="pref_do_not_track_title">Nie Śledź</string>
     <string name="pref_do_not_track_summary">Wysyłaj żądanie Nie Śledź do stron które odwiedzasz</string>
     <string name="pref_suggestions_provider">Dostawca sugestii</string>
-    <string name="pref_reach_mode_title">Tryb zasięgu</string>
-    <string name="pref_reach_mode_summary">Zmień położenie elementów interfejsu dla łatwiejszej obsługi jedną ręką</string>
     <string name="pref_clear_text_traffic_title">Zezwalaj na niezabezpieczone strony internetowe</string>
     <string name="pref_clear_text_traffic_summary_on">Transfer otwartego tekstu (np. http) jest dozwolony</string>
     <string name="pref_clear_text_traffic_summary_off">Transfer otwartego tekstu (np. http) jest niedozwolony</string>

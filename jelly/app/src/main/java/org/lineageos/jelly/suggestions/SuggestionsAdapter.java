@@ -33,6 +33,7 @@ import org.lineageos.jelly.R;
 import org.lineageos.jelly.utils.PrefsUtils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -122,6 +123,14 @@ public class SuggestionsAdapter extends BaseAdapter implements Filterable {
             if (results.values != null) {
                 List<String> items = (List<String>) results.values;
                 mItems.addAll(items);
+                // ON-FireLOS: from a bar at the foot the best one is next to it - the best
+                // five, as a longer list would open scrolled to its far end, away from it.
+                if (PrefsUtils.getAddressBarBottom(mContext)) {
+                    while (mItems.size() > 5) {
+                        mItems.remove(mItems.size() - 1);
+                    }
+                    Collections.reverse(mItems);
+                }
             }
             mQueryText = constraint != null
                     ? constraint.toString().toLowerCase(Locale.getDefault()).trim() : null;

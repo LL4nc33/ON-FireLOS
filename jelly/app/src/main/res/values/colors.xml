@@ -14,7 +14,8 @@
      limitations under the License.
 -->
 <resources>
-    <color name="colorPrimary">#fafafa</color>
+    <!-- ON-FireLOS: the design's background tone (bars without a page colour). -->
+    <color name="colorPrimary">#F6F8F3</color>
     <color name="colorPrimaryDark">#E0E0E0</color>
     <color name="colorAccent">#2962FF</color>
 

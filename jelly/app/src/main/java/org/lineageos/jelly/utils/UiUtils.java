@@ -123,15 +123,6 @@ public final class UiUtils {
         button.setAlpha(enabled ? 1.0f : 0.4f);
     }
 
-    public static boolean isTablet(Context context) {
-        return context.getResources().getBoolean(R.bool.is_tablet);
-    }
-
-    public static boolean isReachModeEnabled(Context context) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        return prefs.getBoolean("key_reach_mode", false);
-    }
-
     public static float getDimenAttr(Context context, @StyleRes int style, @AttrRes int dimen) {
         int[] args = { dimen };
         TypedArray array = context.obtainStyledAttributes(style, args);

@@ -20,15 +20,32 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Held by this app alone (signature): its own receivers - link chooser
+         result, picture in picture buttons, web app controls, pinned app -
+         accept broadcasts only from itself. Registered at run time they are
+         otherwise open to every app. -->
+    <permission
+        android:name="org.lineageos.jelly.permission.INTERNAL"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="org.lineageos.jelly.permission.INTERNAL" />
+    <!-- Media controls of a playing page; bringing a page's window back from
+         its notification. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.REORDER_TASKS" />
 
     <application
         android:name=".JellyApp"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_descriptor"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:label="@string/app_name_full"
         android:appCategory="productivity"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
@@ -36,12 +53,13 @@
 
         <activity
             android:name="org.lineageos.jelly.MainActivity"
-            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
+            android:supportsPictureInPicture="true"
             android:documentLaunchMode="always"
             android:hardwareAccelerated="true"
             android:label="@string/app_name"
             android:theme="@style/AppTheme.NoActionBar"
-            android:windowSoftInputMode="stateHidden">
+            android:windowSoftInputMode="stateHidden|adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -75,6 +93,23 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- Installed web apps. intoExisting: one task per app, keyed by its
+             start URL, so reopening an app returns to where it was.
+             Not exported: another app could otherwise open any address in a
+             window that looks like the installed app. The launcher starts
+             pinned shortcuts on Jelly's behalf, so it does not need it. -->
+        <activity
+            android:name="org.lineageos.jelly.webapp.WebAppActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
+            android:supportsPictureInPicture="true"
+            android:documentLaunchMode="intoExisting"
+            android:exported="false"
+            android:hardwareAccelerated="true"
+            android:label="@string/app_name"
+            android:taskAffinity=""
+            android:theme="@style/AppTheme.NoActionBar"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name="org.lineageos.jelly.history.HistoryActivity"
             android:label="@string/history_title"
@@ -87,6 +122,7 @@
 
         <activity
             android:name="org.lineageos.jelly.SettingsActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
             android:label="@string/settings_title"
             android:theme="@style/AppTheme.NoActionBar" />
 
@@ -109,6 +145,87 @@
             android:name=".history.HistoryProvider"
             android:authorities="org.lineageos.jelly.history"
             android:exported="false" />
+
+        <activity
+            android:name="org.lineageos.jelly.TabsActivity"
+            android:label="@string/tabs_title"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <activity
+            android:name="org.lineageos.jelly.SiteSettingsActivity"
+            android:label="@string/site_settings_title"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <!-- ON-FireLOS: Settings > Passkeys; not exported, relocks when left. -->
+        <activity
+            android:name=".passkeys.PasskeysActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
+            android:exported="false"
+            android:label="@string/passkeys_title"
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <!-- ON-FireLOS: "Open in browser" in a web app's long-press menu; only opens the
+             start address of a web app installed here. -->
+        <activity
+            android:name=".webapp.OpenInBrowserActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="org.lineageos.jelly.action.OPEN_WEBAPP_IN_BROWSER" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- ON-FireLOS: the web apps a new installation starts with. -->
+        <receiver android:name=".webapp.WebAppPresets$BootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name=".webapp.WebAppPresets$Job"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <activity
+            android:name=".webview.TaskFrontActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <receiver
+            android:name=".webview.WebNotify$Receiver"
+            android:exported="false" />
+
+        <service
+            android:name=".webview.WebMedia"
+            android:exported="false" />
+
+        <service
+            android:name=".webview.ReadAloud"
+            android:exported="false" />
+
+        <!-- The browser bridge for the assistant (ON-FireAI): tabs, reading
+             pages, acting in them. Exported, but every call is checked and only
+             platform-signed callers get an answer (control/BrowserControl). -->
+        <service
+            android:name=".control.BrowserControl"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="org.lineageos.jelly.action.BROWSER_CONTROL" />
+            </intent-filter>
+        </service>
+
+        <!-- The WebView asks Play services for barcode detection and takes the
+             whole app down if this is missing: any page could do that. -->
+        <meta-data
+            android:name="com.google.android.gms.version"
+            android:value="12451000" />
 
         <meta-data
             android:name="android.webkit.WebView.EnableSafeBrowsing"

@@ -15,13 +15,34 @@
  */
 package org.lineageos.jelly.utils;
 
+import android.app.Activity;
+import android.content.Context;
+import android.content.ContextWrapper;
+
 public final class IntentUtils {
     public static final String EXTRA_DESKTOP_MODE = "extra_desktop_mode";
     public static final String EXTRA_INCOGNITO = "extra_incognito";
     public static final String EXTRA_URL = "extra_url";
     public static final String EXTRA_UI_MODE = "extra_ui_mode";
 
-    public static final String EVENT_CHANGE_UI_MODE = "intent_change_ui_mode";
-
     public static final String EVENT_URL_RESOLVED = "intent_url_resolved";
+    /** Signature permission guarding the app's own receivers. */
+    public static final String PERMISSION_INTERNAL = "org.lineageos.jelly.permission.INTERNAL";
+
+    private IntentUtils() {
+    }
+
+    /**
+     * The chooser's answer belongs to the window it was opened from. Every
+     * browser window is a task of its own; two started side by side would
+     * otherwise both open the link.
+     */
+    public static String urlResolvedAction(Context context) {
+        while (context instanceof ContextWrapper && !(context instanceof Activity)) {
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+        return context instanceof Activity
+                ? EVENT_URL_RESOLVED + "." + ((Activity) context).getTaskId()
+                : EVENT_URL_RESOLVED;
+    }
 }

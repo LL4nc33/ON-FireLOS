@@ -24,6 +24,8 @@ import android.database.Cursor;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
+import android.text.TextUtils;
+import androidx.appcompat.widget.SearchView;
 import com.google.android.material.snackbar.Snackbar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -43,6 +45,8 @@ public class HistoryActivity extends AppCompatActivity {
     private View mEmptyView;
 
     private HistoryAdapter mAdapter;
+    private LoaderManager.LoaderCallbacks<Cursor> mCallbacks;
+    private String mQuery;
     private final RecyclerView.AdapterDataObserver mAdapterDataObserver =
             new RecyclerView.AdapterDataObserver() {
         @Override
@@ -67,11 +71,20 @@ public class HistoryActivity extends AppCompatActivity {
 
         mAdapter = new HistoryAdapter(this);
 
-        getLoaderManager().initLoader(0, null, new LoaderManager.LoaderCallbacks<Cursor>() {
+        mCallbacks = new LoaderManager.LoaderCallbacks<Cursor>() {
             @Override
             public Loader<Cursor> onCreateLoader(int id, Bundle args) {
+                String selection = null;
+                String[] selectionArgs = null;
+                if (!TextUtils.isEmpty(mQuery)) {
+                    selection = HistoryProvider.Columns.TITLE + " LIKE ? OR "
+                            + HistoryProvider.Columns.URL + " LIKE ?";
+                    String like = "%" + mQuery + "%";
+                    selectionArgs = new String[]{like, like};
+                }
                 return new CursorLoader(HistoryActivity.this, HistoryProvider.Columns.CONTENT_URI,
-                        null, null, null, HistoryProvider.Columns.TIMESTAMP + " DESC");
+                        null, selection, selectionArgs,
+                        HistoryProvider.Columns.TIMESTAMP + " DESC");
             }
 
             @Override
@@ -83,7 +96,8 @@ public class HistoryActivity extends AppCompatActivity {
             public void onLoaderReset(Loader<Cursor> loader) {
                 mAdapter.swapCursor(null);
             }
-        });
+        };
+        getLoaderManager().initLoader(0, null, mCallbacks);
 
         list.setLayoutManager(new LinearLayoutManager(this));
         list.addItemDecoration(new HistoryAnimationDecorator(this));
@@ -125,6 +139,24 @@ public class HistoryActivity extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_history, menu);
+        // Made here, not named in the menu: ProGuard drops a class that is
+        // only ever created by name.
+        SearchView search = new SearchView(this);
+        menu.findItem(R.id.menu_history_search).setActionView(search);
+        search.setQueryHint(getString(R.string.history_search));
+        search.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                return false;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String text) {
+                mQuery = text;
+                getLoaderManager().restartLoader(0, null, mCallbacks);
+                return true;
+            }
+        });
         return true;
     }
 

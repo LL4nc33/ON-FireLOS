@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 ON-FireLOS, Apache-2.0. Material icon "view_carousel". -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="24dp"
+        android:height="24dp"
+        android:viewportWidth="24.0"
+        android:viewportHeight="24.0">
+    <path
+        android:fillColor="@color/menu_icon"
+        android:pathData="M7,19h10V4H7V19zM2,17h4V6H2V17zM18,6v11h4V6H18z"/>
+</vector>

@@ -60,8 +60,6 @@
     <string name="pref_do_not_track_title">Aktivitäten nicht verfolgen</string>
     <string name="pref_do_not_track_summary">Websites mitteilen, meine Aktivitäten nicht zu verfolgen</string>
     <string name="pref_suggestions_provider">Anbieter für Vorschläge</string>
-    <string name="pref_reach_mode_title">Einhandmodus</string>
-    <string name="pref_reach_mode_summary">Elemente der Benutzeroberfläche für einfache Einhand-Nutzung verschieben</string>
     <string name="pref_clear_text_traffic_title">Unsichere Websites zulassen</string>
     <string name="pref_clear_text_traffic_summary_on">Klartext-Datenverkehr (wie z. B. http) ist erlaubt</string>
     <string name="pref_clear_text_traffic_summary_off">Klartext-Datenverkehr (wie z. B. http) ist nicht erlaubt</string>
@@ -103,4 +101,158 @@
     <string name="ssl_cert_dialog_issued_on">Ausgestellt am</string>
     <string name="ssl_cert_dialog_expires_on">Gültig bis</string>
     <string name="ssl_cert_dialog_dismiss">Verwerfen</string>
+
+    <!-- Installierbare Web-Apps (ON-FireLOS) -->
+    <string name="webapp_install_button">App installieren</string>
+    <string name="webapp_open_button">In App öffnen</string>
+    <string name="webapp_install_title">App installieren?</string>
+    <string name="webapp_install_message">Öffnet sich in einem eigenen Fenster ohne Adressleiste und bekommt ein Symbol auf dem Startbildschirm.</string>
+    <string name="webapp_install_positive">Installieren</string>
+    <string name="webapp_installed">„%1$s“ installiert</string>
+    <string name="webapp_open">Öffnen</string>
+    <string name="webapp_install_unsupported">Der Startbildschirm nimmt keine App-Verknüpfungen an</string>
+    <string name="webapp_back_to_app">Zurück zur App</string>
+
+    <!-- Standort je Website (ON-FireLOS) -->
+    <string name="location_prompt_title">Standort freigeben?</string>
+    <string name="location_prompt_message">%1$s möchte deinen Standort verwenden.</string>
+    <string name="location_prompt_allow">Zulassen</string>
+    <string name="location_prompt_block">Blockieren</string>
+
+    <!-- Bild im Bild (ON-FireLOS) -->
+    <string name="pref_pip_title">Bild im Bild</string>
+    <string name="pref_pip_summary">Ein laufendes Video spielt in einem kleinen Fenster weiter, wenn du den Browser verlässt</string>
+    <string name="menu_dark_pages">Dunkle Webseiten</string>
+    <string name="pref_dark_pages_title">Dunkle Webseiten</string>
+    <string name="pref_dark_pages_summary">Seiten mit eigenem dunklen Design nutzen es, alle anderen werden abgedunkelt</string>
+    <string name="app_name_full">ON-Jelly</string>
+    <string name="renderer_halted">Diese Seite hat mehrmals hintereinander zu wenig Speicher gehabt und wurde angehalten</string>
+    <string name="pip_play">Abspielen</string>
+    <string name="pip_pause">Pause</string>
+    <string name="webapp_controls_channel">Steuerung für Web-Apps</string>
+    <string name="webapp_controls_text_blocking">%1$s · Werbung blockiert</string>
+    <string name="webapp_controls_text_allowed">%1$s · Werbung auf dieser Seite erlaubt</string>
+    <string name="webapp_controls_text_off_everywhere">%1$s · Werbeblocker in den Browser-Einstellungen aus</string>
+    <string name="webapp_action_block_ads">Werbung blockieren</string>
+    <string name="webapp_action_allow_ads">Werbung erlauben</string>
+    <string name="webapp_action_open_browser">Im Browser öffnen</string>
+
+    <!-- Inhaltsblocker (ON-FireLOS) -->
+    <string name="pref_content_blocker_title">Werbung und Tracker blockieren</string>
+    <string name="pref_content_blocker_summary">Seiten laden schneller und brauchen weniger Speicher. Die Liste wird wöchentlich aktualisiert.</string>
+    <string name="media_prompt_title">Zugriff erlauben?</string>
+    <string name="media_prompt_camera">%1$s möchte deine Kamera verwenden.</string>
+    <string name="media_prompt_microphone">%1$s möchte dein Mikrofon verwenden.</string>
+    <string name="media_prompt_camera_microphone">%1$s möchte deine Kamera und dein Mikrofon verwenden.</string>
+    <string name="notification_prompt_title">Benachrichtigungen erlauben?</string>
+    <string name="notification_prompt_message">%1$s möchte Benachrichtigungen anzeigen.</string>
+    <string name="notification_channel_web">Benachrichtigungen von Websites</string>
+    <string name="notification_channel_web_silent">Lautlose Benachrichtigungen von Websites</string>
+    <string name="notification_block_site">Website blockieren</string>
+    <string name="media_channel">Medienwiedergabe</string>
+    <string name="media_next">Weiter</string>
+    <string name="media_previous">Zurück</string>
+    <string name="download_failed">Download fehlgeschlagen</string>
+    <string name="pref_light_effects_title">Leichtere Effekte</string>
+    <string name="pref_light_effects_summary">Kein Weichzeichner hinter Elementen (Milchglas): der Grafikchip dieses Tablets zeichnet ihn nicht flüssig</string>
+    <string name="site_settings_title">Website-Einstellungen</string>
+    <string name="site_settings_summary">Berechtigungen und Daten besuchter Websites</string>
+    <string name="site_settings_empty">Noch keine Website hat etwas angefragt</string>
+    <string name="site_connection_secure">Verbindung ist sicher</string>
+    <string name="site_certificate">Zertifikat</string>
+    <string name="site_camera">Kamera</string>
+    <string name="site_microphone">Mikrofon</string>
+    <string name="site_location">Standort</string>
+    <string name="site_notifications">Benachrichtigungen</string>
+    <string name="site_ads">Werbung blockieren</string>
+    <string name="site_state_ask">Fragen</string>
+    <string name="site_state_on">An</string>
+    <string name="site_state_off">Aus</string>
+    <string name="site_clear_data">Websitedaten löschen</string>
+    <string name="site_clear_data_message">Cookies und gespeicherte Daten von %1$s werden gelöscht. Du wirst dort abgemeldet.</string>
+    <string name="site_clear_data_confirm">Löschen</string>
+    <string name="site_data_cleared">Websitedaten gelöscht</string>
+    <string name="site_reset_permissions">Berechtigungen zurücksetzen</string>
+    <string name="menu_read_aloud">Vorlesen</string>
+    <string name="menu_reader">Lesemodus</string>
+    <string name="menu_downloads">Downloads</string>
+    <string name="read_aloud_stop">Vorlesen beenden</string>
+    <string name="read_aloud_stop_short">Stopp</string>
+    <string name="reader_unavailable">Auf dieser Seite wurde kein Artikel gefunden</string>
+    <string name="read_aloud_unavailable">Zum Vorlesen wird eine Sprachausgabe benötigt</string>
+    <string name="tabs_title">Tabs</string>
+    <string name="tab_close">Tab schließen</string>
+    <string name="tabs_close_all">Alle Tabs schließen</string>
+    <string name="tabs_private">Privater Tab</string>
+    <string name="history_search">Verlauf durchsuchen</string>
+    <string name="tabs_close_others">Andere Tabs schließen</string>
+    <string name="tabs_all_closed">%1$d Tabs geschlossen</string>
+    <string name="tabs_change_view">Ansicht wechseln</string>
+    <string name="pref_search_engine_custom">Eigene Suchmaschine</string>
+    <string name="pref_search_engine_custom_message">Adresse der Suchseite, zum Beispiel search.example.org</string>
+    <string name="pref_search_engine_custom_finding">Suche der Seite wird erkannt…</string>
+    <string name="pref_search_engine_custom_unreachable">Die Seite ist nicht erreichbar</string>
+    <string name="pref_address_bar_bottom_title">Adressleiste unten</string>
+    <string name="pref_address_bar_bottom_summary">Adressleiste und Ladebalken am unteren Bildschirmrand, gut mit den Daumen erreichbar</string>
+    <!-- Passkeys (passkeys/PasskeyDialog, PasskeyBroker) -->
+    <string name="passkey_action_create">Passkey für %1$s erstellen</string>
+    <string name="passkey_action_create_unnamed">Passkey erstellen</string>
+    <string name="passkey_action_get">Mit Passkey anmelden</string>
+    <string name="passkey_passphrase_hint">Passkey-Passwort</string>
+    <string name="passkey_passphrase_repeat">Passwort wiederholen</string>
+    <string name="passkey_passphrase_new_info">Ein Passwort für alle Passkeys auf diesem Tablet: mindestens 12 Zeichen, am besten 4 oder mehr zufällige Wörter. Vergessen heißt: Passkeys löschen.</string>
+    <string name="passkey_passphrase_too_short">Bitte mindestens 12 Zeichen.</string>
+    <string name="passkey_passphrase_digits">Ein Passwort nur aus Ziffern braucht mindestens 16 Ziffern.</string>
+    <string name="passkey_passphrase_mismatch">Die beiden Passwörter sind verschieden.</string>
+    <string name="passkey_passphrase_wrong">Falsches Passwort.</string>
+    <string name="passkey_locked">Zu viele Fehlversuche. Erneut versuchen in %1$s.</string>
+    <string name="passkey_checking">Wird geprüft…</string>
+    <string name="passkey_none">Kein Passkey für %1$s auf diesem Tablet.</string>
+    <string name="passkey_exists">Dieses Konto hat auf diesem Tablet schon einen Passkey für %1$s.</string>
+    <string name="passkey_incognito">Keine Passkeys in Inkognito-Tabs.</string>
+    <string name="passkey_choose_account">Konto wählen:</string>
+    <string name="passkey_unnamed_account">Konto ohne Namen</string>
+    <string name="passkey_error">Passkeys sind gerade nicht verfügbar. Bitte erneut versuchen.</string>
+    <string name="passkey_key_missing">Der Schlüssel, der deine Passkeys schützt, fehlt auf diesem Tablet; sie lassen sich nicht mehr öffnen. Der Ausweg: Einstellungen, Passkeys, Alle Passkeys löschen und zurücksetzen.</string>
+    <string name="passkey_changed">Deine Passkeys wurden inzwischen geändert. Bitte erneut versuchen.</string>
+    <string name="passkey_confirm">Bestätigen</string>
+    <string name="passkey_cancel">Abbrechen</string>
+    <string name="passkey_close">Schließen</string>
+
+    <!-- Einstellungen > Passkeys (passkeys/PasskeysActivity) -->
+    <string name="passkeys_title">Passkeys</string>
+    <string name="passkeys_summary">Passkeys auf diesem Tablet und ihr Passwort</string>
+    <string name="passkeys_intro_locked">Deine Passkeys und die Websites dazu sind mit deinem Passkey-Passwort gesperrt.</string>
+    <string name="passkeys_intro_unlocked">Entsperrt. Die Seite sperrt sich wieder, sobald du sie verlässt.</string>
+    <string name="passkeys_unlock">Entsperren</string>
+    <string name="passkeys_unlock_summary">Passkey-Passwort eingeben, um deine Passkeys zu sehen und zu verwalten</string>
+    <string name="passkeys_no_store">Noch keine Passkeys auf diesem Tablet. Das Passwort legst du beim ersten Passkey fest.</string>
+    <string name="passkeys_hardware_yes">Geschützt durch den Sicherheitschip: ja</string>
+    <string name="passkeys_hardware_no">Geschützt durch den Sicherheitschip: nein</string>
+    <string name="passkeys_count">Gespeicherte Passkeys (%1$d)</string>
+    <string name="passkeys_empty">Keine Passkeys gespeichert.</string>
+    <string name="passkeys_created">Erstellt am %1$s</string>
+    <string name="passkeys_last_used">Zuletzt benutzt am %1$s</string>
+    <string name="passkeys_never_used">Noch nie zum Anmelden benutzt</string>
+    <string name="passkeys_delete">Passkey löschen</string>
+    <string name="passkeys_delete_title">Passkey löschen?</string>
+    <string name="passkeys_delete_message">Der Passkey für %1$s (%2$s) wird von diesem Tablet gelöscht. Danach kannst du dich mit ihm nicht mehr bei diesem Konto anmelden. Die Website führt ihn eventuell noch in deinem Konto, entferne ihn dort auch.</string>
+    <string name="passkeys_delete_confirm">Löschen</string>
+    <string name="passkeys_deleted">Passkey gelöscht</string>
+    <string name="passkeys_category_passphrase">Passwort</string>
+    <string name="passkeys_change">Passwort ändern</string>
+    <string name="passkeys_change_summary">Deine Passkeys bleiben, nur das Passwort ändert sich</string>
+    <string name="passkeys_change_title">Neues Passwort</string>
+    <string name="passkeys_changed">Passwort geändert</string>
+    <string name="passkeys_lock">Jetzt sperren</string>
+    <string name="passkeys_reset">Alle Passkeys löschen und zurücksetzen</string>
+    <string name="passkeys_reset_summary">Für ein vergessenes Passwort. Geht ohne das Passwort.</string>
+    <string name="passkeys_reset_message">Alle Passkeys auf diesem Tablet werden gelöscht, du kannst dich dann nicht mehr mit ihnen anmelden. Der nächste neue Passkey legt ein neues Passwort fest.\n\nZum Bestätigen %1$s eingeben (oder LOESCHEN).</string>
+    <!-- Angezeigtes Bestätigungswort für "Alle Passkeys löschen". Akzeptiert werden immer
+         DELETE, LÖSCHEN und LOESCHEN, Groß-/Kleinschreibung egal (PasskeyText.isResetWord). -->
+    <string name="passkeys_reset_word">LÖSCHEN</string>
+    <string name="passkeys_reset_hint">Bestätigungswort</string>
+    <string name="passkeys_reset_confirm">Alle löschen</string>
+    <string name="passkeys_reset_done">Alle Passkeys gelöscht</string>
+    <string name="passkeys_reset_busy">In einem Tab ist ein Passkey-Fenster offen. Schließe es zuerst.</string>
 </resources>

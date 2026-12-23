@@ -56,8 +56,6 @@
     <string name="pref_cookie_clear_done">ล้างคุกกี้ทั้งหมด</string>
     <string name="pref_do_not_track_title">ไม่ต้องติดตาม</string>
     <string name="pref_do_not_track_summary">ส่งข้อมูลไม่ติดตามไปยังเว็บไซต์ที่คุณเยี่ยมชม</string>
-    <string name="pref_reach_mode_title">โหมดการเข้าถึง</string>
-    <string name="pref_reach_mode_summary">ย้ายองค์ประกอบของอินเทอร์เฟซสำหรับการใช้งานมือเดียวได้ง่ายขึ้น</string>
     <string name="pref_clear_text_traffic_title">อนุญาตเว็บไซต์ที่ไม่ปลอดภัย</string>
     <string name="pref_clear_text_traffic_summary_on">อนุญาตลบข้อความทราฟฟิก (เช่น http)</string>
     <string name="pref_clear_text_traffic_summary_off">ไม่อนุญาตลบข้อความทราฟฟิก (เช่น http)</string>

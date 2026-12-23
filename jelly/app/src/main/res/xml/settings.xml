@@ -42,14 +42,48 @@
         android:title="@string/pref_screenshot_snap_title" />
 
     <SwitchPreference
+        android:defaultValue="1"
+        android:key="key_picture_in_picture"
+        android:summary="@string/pref_pip_summary"
+        android:title="@string/pref_pip_title" />
+
+    <SwitchPreference
         android:defaultValue="0"
-        android:key="key_reach_mode"
-        android:summary="@string/pref_reach_mode_summary"
-        android:title="@string/pref_reach_mode_title" />
+        android:key="key_dark_pages"
+        android:summary="@string/pref_dark_pages_summary"
+        android:title="@string/pref_dark_pages_title" />
+
+    <SwitchPreference
+        android:defaultValue="0"
+        android:key="key_light_effects"
+        android:summary="@string/pref_light_effects_summary"
+        android:title="@string/pref_light_effects_title" />
+
+    <!-- ON-FireLOS: in place of reach mode, for tablets too. -->
+    <SwitchPreference
+        android:defaultValue="false"
+        android:key="key_address_bar_bottom"
+        android:summary="@string/pref_address_bar_bottom_summary"
+        android:title="@string/pref_address_bar_bottom_title" />
 
     <PreferenceCategory
         android:key="category_security"
         android:title="@string/pref_privacy_security">
+
+        <Preference
+            android:key="key_site_settings"
+            android:summary="@string/site_settings_summary"
+            android:title="@string/site_settings_title">
+            <intent
+                android:targetClass="org.lineageos.jelly.SiteSettingsActivity"
+                android:targetPackage="org.lineageos.jelly" />
+        </Preference>
+
+        <!-- ON-FireLOS: opened by SettingsActivity (the page itself is not exported). -->
+        <Preference
+            android:key="key_passkeys"
+            android:summary="@string/passkeys_summary"
+            android:title="@string/passkeys_title" />
 
         <SwitchPreference
             android:defaultValue="0"
@@ -68,6 +102,12 @@
             android:key="key_location"
             android:summary="@string/pref_location_summary"
             android:title="@string/pref_location_title" />
+
+        <SwitchPreference
+            android:defaultValue="1"
+            android:key="key_content_blocker"
+            android:summary="@string/pref_content_blocker_summary"
+            android:title="@string/pref_content_blocker_title" />
 
         <SwitchPreference
             android:defaultValue="0"

@@ -20,14 +20,29 @@ import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 
 import org.lineageos.jelly.utils.NetworkSecurityPolicyUtils;
+import org.lineageos.jelly.utils.PrefsUtils;
+import org.lineageos.jelly.webview.ContentBlocker;
 
 public class JellyApp extends Application {
+
+    // Held here: SharedPreferences keeps its listeners only weakly.
+    private final SharedPreferences.OnSharedPreferenceChangeListener mPrefListener =
+            (prefs, key) -> {
+                if (PrefsUtils.KEY_CONTENT_BLOCKER.equals(key)) {
+                    ContentBlocker.setEnabled(PrefsUtils.getContentBlocker(this));
+                }
+            };
 
     @Override
     public void onCreate() {
         super.onCreate();
 
         setClearTextTrafficConfig();
+
+        ContentBlocker.setEnabled(PrefsUtils.getContentBlocker(this));
+        ContentBlocker.init(this);
+        PreferenceManager.getDefaultSharedPreferences(this)
+                .registerOnSharedPreferenceChangeListener(mPrefListener);
     }
 
     private void setClearTextTrafficConfig() {

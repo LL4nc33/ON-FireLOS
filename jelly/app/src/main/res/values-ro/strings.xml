@@ -60,8 +60,6 @@
     <string name="pref_do_not_track_title">Nu Urmări</string>
     <string name="pref_do_not_track_summary">Trimite o cerere Nu Urmări site-urilor web pe care le vizitați</string>
     <string name="pref_suggestions_provider">Furnizor de sugestii</string>
-    <string name="pref_reach_mode_title">Mod Ajungere</string>
-    <string name="pref_reach_mode_summary">Relocalizează elementele de interfață pentru o utilizare mai simplă cu o singură mână</string>
     <string name="pref_clear_text_traffic_title">Permite site-uri nesigure</string>
     <string name="pref_clear_text_traffic_summary_on">Traficul de text curat (cum este http) este permis</string>
     <string name="pref_clear_text_traffic_summary_off">Traficul de text curat (cum este http) nu este permis</string>

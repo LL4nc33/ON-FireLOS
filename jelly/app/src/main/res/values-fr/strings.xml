@@ -60,8 +60,6 @@
     <string name="pref_do_not_track_title">Ne pas me pister</string>
     <string name="pref_do_not_track_summary">Envoyer une requête \"ne pas me pister\" aux sites web que vous visitez</string>
     <string name="pref_suggestions_provider">Fournisseur de suggestions</string>
-    <string name="pref_reach_mode_title">Mode Accès simplifié</string>
-    <string name="pref_reach_mode_summary">Modifier l\'emplacement des éléments de l\'interface pour faciliter l\'utilisation à une main</string>
     <string name="pref_clear_text_traffic_title">Autoriser les sites non sécurisés</string>
     <string name="pref_clear_text_traffic_summary_on">La transmission de texte en clair (par exemple, via le protocole HTTP) est autorisée</string>
     <string name="pref_clear_text_traffic_summary_off">La transmission de texte en clair (par exemple, via le protocole HTTP) n\'est pas autorisée</string>

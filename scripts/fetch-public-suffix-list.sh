@@ -4,14 +4,14 @@
 # Why: a site may only create or use a passkey for its own registrable domain,
 # never for a public suffix such as "com", "co.uk" or "github.io". The list
 # (ICANN and PRIVATE sections) is bundled as res/raw/public_suffix_list.dat and
-# kept byte for byte as downloaded. It is part of the Jelly patch; run this
-# script only to refresh it, then re-export the patch.
+# kept byte for byte as downloaded. It is part of jelly/; run this
+# script only to refresh it, then commit it.
 #
 # MPL 2.0, from publicsuffix.org. Prints the sha256 and the download date
 # (UTC) for the commit message.
 set -eu
-W=${W:-/root/los16}
-TARGET=$W/packages/apps/Jelly/app/src/main/res/raw/public_suffix_list.dat
+HERE=$(cd "$(dirname "$0")/.." && pwd)
+TARGET=$HERE/jelly/app/src/main/res/raw/public_suffix_list.dat
 URL=https://publicsuffix.org/list/public_suffix_list.dat
 
 mkdir -p "$(dirname "$TARGET")"

@@ -23,6 +23,7 @@ device/amazon/suez/extract-files.sh /path/to/stock-dump   # into vendor/amazon/s
 scripts/apply-patches.sh         # once more: now the blob patchers find the drivers
 scripts/build-skia-stub.sh       # the two libskia stubs, not shipped as binaries
 scripts/fetch-androidx-webkit.sh # androidx.webkit 1.10.0 for the browser, checksum-verified
+scripts/jelly-into-tree.sh /root/los16      # ON-Jelly (jelly/) in place of packages/apps/Jelly
 scripts/fetch-exoplayer.sh       # ExoPlayer 2.19.1 and Guava for the gallery's video player
 scripts/fetch-store-apps.sh      # Droid-ify, Aurora Store, eSpeak from F-Droid, checksum-verified
 scripts/fetch-onfireai-kws.sh    # ON-FireAI's wake word and speech recognition: sherpa-onnx library and models, checksum-verified
@@ -91,7 +92,7 @@ applied — before that, the camera never gets that far.
 ## Patches in this repository
 
 Each directory name maps to its project: `frameworks_av` to `frameworks/av`,
-and so on. Together they are about 96,000 changed lines across some 2,450
+and so on. Together they are about 83,000 changed lines across some 2,470
 files; about 10,000 of those lines are the root certificates, much of the
 `frameworks` patches is the device tree's own MediaTek port, carried here in
 its final form.
@@ -107,7 +108,6 @@ its final form.
 | `patches/frameworks_native/` | MediaTek colour formats, `ro.sf.hwrotation`, the `BufferQueueConsumer` null check |
 | `patches/packages_apps_Gallery2/` | a navigation rail instead of the bottom bar and a flat top bar; Immich as its own section: albums and photos from the server, camera backup, share-to-Immich, settings; the selection bar readable in dark mode; album counts measured and set flush right with a thousands separator (a fixed slot held two digits); the navigation bar slot opens the settings |
 | `patches/packages_apps_Camera2/` | removes `DisableCameraReceiver`, keeps the app on the plain camera module (`useCaptureModule = false`), and opens its mode options (timer, grid, HDR, camera switch) from the navigation bar's context button, the mode list on a long press; the round options button stays out of the picture |
-| `patches/packages_apps_Jelly/` | the browser, developed in its own repository ON-Jelly; this patch is its state against LineageOS' Jelly: installable web apps, ad and tracker blocking, renderer loss handling, pull to refresh, camera and microphone for sites (asked once per site), passkeys (with the Public Suffix List, `fetch-public-suffix-list.sh`) |
 | `patches/packages_apps_Trebuchet/` | installed web apps as apps: no badge, in all apps, uninstallable; a fix for icons of unpinned shortcuts left on the home screen; the system usage widget; a *Style* entry in the home screen's long-press menu |
 | `patches/packages_apps_LineageParts/` | "Hide in apps" for the status bar: one switch, the home screen keeps its bar; the *Default* accent swatch in the logo's green; the lock screen rotation switch on by default |
 | `patches/packages_apps_AudioFX/` | effects rebuilt after an audioserver restart; bass and virtualizer usable on the built-in speaker |
@@ -148,6 +148,15 @@ F-Droid's signature, so Droid-ify can update them; eSpeak's library has to be
 stored uncompressed, which breaks that signature, so it is signed with the
 ROM's key and updated with the ROM.
 
+ON-Jelly, the browser, is source in this repository
+([`jelly/`](../jelly/README.md)), not a patch: `scripts/jelly-into-tree.sh` places it
+in the tree in place of LineageOS' Jelly. The first commit in that folder is
+LineageOS' version as published, so the changes stay visible. On top of it come
+installable web apps, ad and tracker blocking, renderer loss handling, pull to
+refresh, camera and microphone for sites (asked once per site) and passkeys (with
+the Public Suffix List, `fetch-public-suffix-list.sh`). A tree that still has the
+former Jelly patch applied needs no cleaning up, the script replaces the files.
+
 ON-FireAI, the assistant, is source in this repository (`onfireai/`, see
 [ON-FireAI](ONFIREAI.md)); `scripts/onfireai-into-tree.sh` places it in the tree and the
 device's makefile adds it when it is there. Its wake word needs sherpa-onnx's
@@ -165,7 +174,7 @@ these files ON-FireAI builds and works, only without a wake word (a Whisper serv
 typing then).
 
 ON-FireAI's version code is the time of its last change (UTC, to the minute, the year
-counted from 2020), as ON-Jelly's: `onfireai-into-tree.sh` writes it into the tree as
+counted from 2020), as ON-Jelly's: `onfireai-into-tree.sh` (for the browser `jelly-into-tree.sh`) writes it into the tree as
 `version.txt`. `mka ONFireAIUpdate` builds the same app as an update for the updater's
 *Apps* section (see [Installation](INSTALLATION.md#app-updates)): an update lives in
 `/data` and may not load libraries from `/system/lib64`, so this one carries sherpa-onnx

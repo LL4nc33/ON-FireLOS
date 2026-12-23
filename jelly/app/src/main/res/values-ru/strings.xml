@@ -60,8 +60,6 @@
     <string name="pref_do_not_track_title">Не отслеживать</string>
     <string name="pref_do_not_track_summary">Браузер будет сообщать сайтам, что Вы не хотите, чтобы Вас отслеживали</string>
     <string name="pref_suggestions_provider">Провайдер поисковых предложений</string>
-    <string name="pref_reach_mode_title">Управление одной рукой</string>
-    <string name="pref_reach_mode_summary">Изменение расположения элементов интерфейса для удобного управления одной рукой</string>
     <string name="pref_clear_text_traffic_title">Разрешить небезопасные веб-сайты</string>
     <string name="pref_clear_text_traffic_summary_on">Незащищенный трафик (например, http) разрешен</string>
     <string name="pref_clear_text_traffic_summary_off">Незащищенный трафик (например, http) не разрешен</string>

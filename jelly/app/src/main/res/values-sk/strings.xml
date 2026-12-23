@@ -60,8 +60,6 @@
     <string name="pref_do_not_track_title">Funkcia Nesledovať</string>
     <string name="pref_do_not_track_summary">Odošle webovým stránkam požiadavku, aby vás nesledovali</string>
     <string name="pref_suggestions_provider">Poskytovateľ návrhov</string>
-    <string name="pref_reach_mode_title">Režim dosahu</string>
-    <string name="pref_reach_mode_summary">Zmena umiestnenia prvkov rozhrania pre jednoduchšie ovládanie jednou rukou</string>
     <string name="pref_clear_text_traffic_title">Povoliť nezabezpečené internetové stránky</string>
     <string name="pref_clear_text_traffic_summary_on">Nešifrovaná textová prevádzka (napríklad http) je povolená</string>
     <string name="pref_clear_text_traffic_summary_off">Nešifrovaná textová prevádzka (napríklad http) nie je povolená</string>
