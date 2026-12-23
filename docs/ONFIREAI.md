@@ -486,15 +486,16 @@ Google's services); it speaks German with its network voice, so only online
   136MB) through sherpa-onnx. Nothing leaves the tablet.
   - The model is not part of the ROM: it took the room Google's apps and an update's
     backup need in the system partition. It is loaded once, only when wanted: the switch
-    *Understand me on the tablet* at the end of the setup (on by default), *Erkennungsmodell*
-    / *Speech model on the tablet* under Listening in the settings, or choosing *On the
-    tablet* there. Each file is checked against its size and SHA-256 before it counts; a
+    *Understand German on the tablet* at the end of the setup (on by default on a German
+    tablet), *Erkennungsmodell* / *German speech model on the tablet* under Listening in the
+    settings, or choosing *On the tablet* there. It understands German only: on a tablet set
+    to another language it is never loaded on its own, English goes through a Whisper server. Each file is checked against its size and SHA-256 before it counts; a
     broken-off download goes on where it stopped (also after a restart), a wrong file is
     thrown away. The row shows the progress, a tap stops it (what was loaded stays) or,
     once loaded, deletes the model.
   - Updating from a ROM that still carried the model: whoever used it (a language model
-    set, listening on the tablet or automatic without a Whisper server) gets it loaded
-    once on its own, on Wi-Fi while charging. Until it is there, the sheet says so
+    set, listening on the tablet or automatic without a Whisper server, a German tablet)
+    gets it loaded once on its own, on Wi-Fi while charging. Until it is there, the sheet says so
     instead of listening, and offers to load it now. Stopped or deleted by hand, it is
     never loaded again on its own; one started by hand goes on after a restart.
   - Measured on the test device: a 4s sentence in about 1s, with punctuation and capitals; 4

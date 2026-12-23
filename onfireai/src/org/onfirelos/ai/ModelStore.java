@@ -233,6 +233,9 @@ final class ModelStore {
         if (!wanted(context)
                 // In use: a language model is set (opened once and left is not using it).
                 || !Prefs.configured(context)
+                // The model understands German only: on a tablet set to another language it
+                // is no use without being asked for (English goes through a Whisper server).
+                || !Spoken.germanLocale()
                 || Prefs.flag(context, Prefs.ASR_DECLINED, false)) {
             return;
         }

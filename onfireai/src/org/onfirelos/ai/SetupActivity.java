@@ -374,7 +374,8 @@ public class SetupActivity extends Activity {
             model.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
             model.setTextColor(getColor(R.color.on_background));
             final ModelStore.State state = ModelStore.state(this);
-            model.setChecked(!Prefs.flag(this, Prefs.ASR_DECLINED, false)
+            // On by default only on a German tablet: the model understands German only.
+            model.setChecked(Spoken.germanLocale() && !Prefs.flag(this, Prefs.ASR_DECLINED, false)
                     || state == ModelStore.State.LOADING || state == ModelStore.State.WAITING);
             model.setPadding(0, 0, 0, dp(20));
             col.addView(model);
