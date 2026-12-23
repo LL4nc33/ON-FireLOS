@@ -28,3 +28,7 @@
 # The device tree's camera profiles have CRLF; their patch must keep it or it
 # no longer applies.
 patches/device_amazon_suez/0002-camera-video-profiles.patch -text
+
+# The browser (jelly/) byte for byte: it starts from LineageOS' files as they are, and
+# the Public Suffix List in it has to stay exactly as downloaded.
+jelly/** -text
