@@ -30,3 +30,7 @@ findings/camera-verify/
 onfireai/jni/arm64-v8a/
 onfireai/assets/kws/
 onfireai/assets/asr/
+# The speech model for its own release (scripts/fetch-onfireai-kws.sh)
+onfireai-asr/
+# Written by scripts/onfireai-into-tree.sh into the build tree
+onfireai/version.txt
