@@ -188,6 +188,18 @@ writes `/cache/recovery/command` instead. And since TWRP cannot mount the
 f2fs `/data` where the download lies, it reads the zip through a block map
 that the shutdown writes for it, straight from the partition.
 
+**With GApps** the update saves them, writes the new system and copies them
+back. From 1.31 on it first checks that they fit: the updater says so before
+the download and the restart, and the zip checks again in TWRP (`E3010`) before
+it writes anything. If they do not fit, nothing is changed: TWRP goes back to its
+menu (the message is in its log), and after *Reboot → System* the tablet starts as
+before. 1.31 leaves about 370MB for them, the versions before it about 235MB.
+OpenGApps lists pico at about 270MB without Google's speech engine and about 335MB
+with it. Its installer wants more room than that and stopped with it even on a
+/system emptier than that of 1.31, so the `GoogleTTS` line of step 4 stays
+necessary. If a larger package is
+installed, flash the ROM and pico by hand (step 4).
+
 **By hand:** install the new zip in TWRP over the old one, without wiping -
 or `scripts/flash-rom.sh` without `--wipe-data` and `--f2fs`. GApps flashed
 earlier survive either way: the ROM's backup script keeps them.
@@ -201,8 +213,7 @@ installed build, and switching between the two by hand needs a `/data` wipe
 
 Some apps can update on their own, without a new ROM: ON-Jelly (the browser),
 ON-FireAI (the assistant; its update is built as `ONFireAIUpdate`, which carries its
-libraries, see [Building](BUILDING.md)), later the WebView. The section is built but stays hidden until a release
-sets the list's address (see [Status](STATUS.md#not-yet)). Then they show up in
+libraries, see [Building](BUILDING.md)), later the WebView. Since 1.30 they show up in
 the same window under **Apps**, one card each with
 the installed and the available version. *Update* downloads, checks and
 installs the app in the background; if the app is open, Android closes it,

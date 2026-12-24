@@ -1677,3 +1677,31 @@ entry still dated from the day before although the APK was newer. Deleting
 the entry and restarting fixed it. A flashed ROM rebuilds the cache with its
 new fingerprint, so this only concerns testing by hand: after copying a system
 app, delete its cache entry too.
+
+### An update could leave GApps restored only in part
+
+Reported after an update from 1.28 to 1.29 with GApps added by hand: an endless
+boot animation (#4). `backuptool.sh` saves the added files, the new system is
+written over the partition, and the files are copied back. Nothing compared
+their size with the room that is left, and failed copies went unnoticed.
+
+The sizes in the releases' transfer lists: 1.26 to 1.30 fill 1344MiB of the
+partition's 1589MiB, 245MiB stay free, and 16MiB of those nobody can write:
+ext4 keeps them back, in TWRP too (tried). OpenGApps lists pico at about 257MiB
+without Google's speech engine and 319MiB with it, less the apps it replaces;
+measured, it took about 250MB without it. So there was not enough room. 1.31
+fills about 1215MiB and leaves about 355MiB.
+
+That this was the cause of the report is likely, not proven: 1.27 to 1.28
+worked for the same person, and all of these versions are the same size.
+
+Fixed for the future in 2 places. The package compares the saved files with the
+new system's size (second line of `system.transfer.list`) and stops with
+`E3010` before it writes. The updater does the same before the download and
+before the restart, with a message that names both sizes.
+
+Tested on a Fire HD 10 (2017) with placeholder files and an `addon.d` script in place
+of real GApps: 366MiB, more than the 354MiB left: the package stopped with `E3010`,
+TWRP went back to its menu without a loop, the tablet started unchanged and the updater
+reported the failed update. 298MiB: the update went through, the files came back byte
+for byte. The updater warned before the download and again before the restart.

@@ -31,6 +31,9 @@ NAME=$(basename "$ZIP")
 TIMESTAMP=$(unzip -p "$ZIP" META-INF/com/android/metadata 2>/dev/null | sed -n 's/^post-timestamp=//p' || true)
 SIZE=$(stat -c %s "$ZIP")
 ID=$(sha256sum "$ZIP" | cut -d' ' -f1)
+# What /system takes, from the transfer list (blocks of 4KiB): the updater checks with it
+# before the download whether apps added to the system (GApps) still fit.
+BLOCKS=$(unzip -p "$ZIP" system.transfer.list 2>/dev/null | sed -n 2p || true)
 # ON-FireLOS-16.0-20261104-UNOFFICIAL-suez.zip
 VERSION=$(printf '%s\n' "$NAME" | sed -n 's/^ON-FireLOS-\([0-9.]*\)-.*/\1/p')
 TYPE=$(printf '%s\n' "$NAME" | sed -n 's/^ON-FireLOS-[0-9.]*-[0-9]*-\([A-Z]*\)-.*/\1/p')
@@ -65,6 +68,7 @@ cat <<EOF
       "id": "$ID",
       "romtype": "$TYPE",
       "size": $SIZE,
+      "system_size": $((${BLOCKS:-0} * 4096)),
       "url": "https://github.com/LL4nc33/ON-FireLOS/releases/download/$TAG/$NAME",
       "version": "$VERSION"
     }

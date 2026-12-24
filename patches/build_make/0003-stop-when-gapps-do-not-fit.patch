@@ -1,0 +1,22 @@
+diff --git a/tools/releasetools/edify_generator.py b/tools/releasetools/edify_generator.py
+index c936343..ad71932 100644
+--- a/tools/releasetools/edify_generator.py
++++ b/tools/releasetools/edify_generator.py
+@@ -167,6 +167,17 @@ class EdifyGenerator(object):
+   def RunBackup(self, command, mount_point):
+     if self.fstab:
+       p = self.fstab[mount_point]
++    # ON-FireLOS: the backup looks whether the added files fit next to the new system;
++    # if not, stop here, with nothing written yet. 2560 is its exit code 10 as a wait
++    # status; any other failure goes on as before, a broken check must not block updates.
++    if command == "backup":
++      self.script.append('package_extract_file("system.transfer.list", '
++                         '"/tmp/system.transfer.list");')
++      self.script.append(
++          ('run_program("/tmp/install/bin/backuptool.sh", "%s", "%s", "%s") != "2560" ||\n'
++           '  abort("E3010: " + file_getprop("/tmp/addon-space.prop", "reason") + '
++           '" Nothing was changed.");' % (command, p.device, p.fs_type)))
++      return
+     self.script.append(('run_program("/tmp/install/bin/backuptool.sh", "%s", "%s", "%s");' % (
+         command, p.device, p.fs_type)))
+ 

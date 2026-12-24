@@ -1,0 +1,66 @@
+diff --git a/prebuilt/common/bin/backuptool.sh b/prebuilt/common/bin/backuptool.sh
+index 7ab703e..79c57e5 100755
+--- a/prebuilt/common/bin/backuptool.sh
++++ b/prebuilt/common/bin/backuptool.sh
+@@ -65,6 +65,47 @@ if [ -d /tmp/addon.d/ ]; then
+ fi
+ }
+ 
++# ON-FireLOS: stop before anything is written when the saved files would not fit next to
++# the new system. Restored only in part, GApps no longer match their data and the
++# tablet hangs in the boot animation. The new system's size is the second line of the
++# package's transfer list, in blocks of 4 KiB.
++check_space() {
++  local list=/tmp/system.transfer.list
++  [ -r $list ] || return 0
++  local new=$(( $(sed -n 2p $list) * 4 ))
++  local need=0 dir size
++  # Large OpenGApps packages save themselves to /sdcard/tmp-gapps.
++  for dir in $C /sdcard/tmp-gapps; do
++    if [ -d $dir ]; then
++      size=$(du -sk $dir | tail -n 1 | awk '{print $1}')
++      need=$((need + size))
++      # A full backup target means an incomplete backup.
++      size=$(df -k $dir | tail -n 1 | awk '{print $(NF-2)}')
++      if [ "$size" -lt 1024 ]; then
++        stop_update "The backup of the added apps (GApps) ran out of space."
++        return 1
++      fi
++    fi
++  done
++  local total=$(df -k $SYSMOUNT | tail -n 1 | awk '{print $(NF-4)}')
++  # ext4 keeps 16 MiB back that nobody can write; 4 MiB more for directories and what
++  # the scripts write themselves.
++  local free=$((total - new - 20480))
++  echo "Added files: $need KiB, room for them: $free KiB"
++  if [ $need -gt 0 ] && [ $need -gt $free ]; then
++    stop_update "The added apps (GApps) need $((need / 1024)) MB, the update leaves $((free / 1024)) MB."
++    return 1
++  fi
++  return 0
++}
++
++# ON-FireLOS: leaves the reason for the updater-script, removes the backup.
++stop_update() {
++  echo "$1"
++  echo "reason=$1" > /tmp/addon-space.prop
++  rm -rf $C /tmp/addon.d /sdcard/tmp-gapps
++}
++
+ determine_system_mount() {
+   if grep -q -e"^$SYSDEV" /proc/mounts; then
+     umount $(grep -e"^$SYSDEV" /proc/mounts | cut -d" " -f2)
+@@ -99,6 +140,7 @@ case "$1" in
+         run_stage pre-backup
+         run_stage backup
+         run_stage post-backup
++        check_space || RESULT=10
+     fi
+     unmount_system
+   ;;
+@@ -119,4 +161,4 @@ case "$1" in
+     exit 1
+ esac
+ 
+-exit 0
++exit ${RESULT:-0}

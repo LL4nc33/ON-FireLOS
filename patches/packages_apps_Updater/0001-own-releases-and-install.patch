@@ -1138,6 +1138,18 @@ index 0000000..9e5ab17
 +    <string name="onfirelos_history_title">Versionsverlauf</string>
 +    <string name="onfirelos_history_installed">Installiert</string>
 +</resources>
+diff --git a/res/values-de/onfirelos_no_room_strings.xml b/res/values-de/onfirelos_no_room_strings.xml
+new file mode 100644
+index 0000000..751fbfa
+--- /dev/null
++++ b/res/values-de/onfirelos_no_room_strings.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (AddonSpace). -->
++<resources>
++    <string name="onfirelos_no_room_title">Zu wenig Platz für die zusätzlichen Apps</string>
++    <string name="onfirelos_no_room_message">Im System stecken zusätzliche Apps, etwa die GApps. Sie brauchen %1$s, nach diesem Update bleiben aber nur %2$s dafür. Das Tablet würde danach vielleicht nicht mehr starten, deshalb beginnt das Update nicht und alles bleibt, wie es ist.\n\nMit einem kleineren GApps-Paket (pico) passt es.</string>
++</resources>
 diff --git a/res/values-de/strings.xml b/res/values-de/strings.xml
 index 65f901d..47a28ea 100644
 --- a/res/values-de/strings.xml
@@ -1861,6 +1873,18 @@ index 0000000..e8ced90
 +    <string name="onfirelos_history_title">Version history</string>
 +    <string name="onfirelos_history_installed">Installed</string>
 +</resources>
+diff --git a/res/values/onfirelos_no_room_strings.xml b/res/values/onfirelos_no_room_strings.xml
+new file mode 100644
+index 0000000..e71199e
+--- /dev/null
++++ b/res/values/onfirelos_no_room_strings.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (AddonSpace). -->
++<resources>
++    <string name="onfirelos_no_room_title">Not enough room for the added apps</string>
++    <string name="onfirelos_no_room_message">Apps were added to the system, such as GApps. They need %1$s, but this update leaves only %2$s for them. The tablet might not start afterwards, so the update does not begin and nothing changes.\n\nWith a smaller GApps package (pico) it fits.</string>
++</resources>
 diff --git a/res/values/onfirelos_release_name.xml b/res/values/onfirelos_release_name.xml
 new file mode 100644
 index 0000000..60d4dcd
@@ -2468,10 +2492,18 @@ index d0769cf..5ccd1a1 100644
          final File jsonNew = new File(json.getAbsolutePath() + UUID.randomUUID());
          String url = Utils.getServerURL(context);
 diff --git a/src/org/lineageos/updater/UpdatesListAdapter.java b/src/org/lineageos/updater/UpdatesListAdapter.java
-index a1aa944..c9ccd27 100644
+index a1aa944..1d61cda 100644
 --- a/src/org/lineageos/updater/UpdatesListAdapter.java
 +++ b/src/org/lineageos/updater/UpdatesListAdapter.java
-@@ -181,7 +181,8 @@ public class UpdatesListAdapter extends RecyclerView.Adapter<UpdatesListAdapter.
+@@ -47,6 +47,7 @@ import android.widget.TextView;
+ 
+ import org.lineageos.updater.controller.UpdaterController;
+ import org.lineageos.updater.controller.UpdaterService;
++import org.lineageos.updater.misc.AddonSpace;
+ import org.lineageos.updater.misc.BuildInfoUtils;
+ import org.lineageos.updater.misc.Constants;
+ import org.lineageos.updater.misc.PermissionsUtils;
+@@ -181,7 +182,8 @@ public class UpdatesListAdapter extends RecyclerView.Adapter<UpdatesListAdapter.
                  viewHolder.mBuildDate));
          viewHolder.mProgressBar.setVisibility(View.VISIBLE);
          viewHolder.mProgressText.setVisibility(View.VISIBLE);
@@ -2481,7 +2513,7 @@ index a1aa944..c9ccd27 100644
      }
  
      private void handleNotActiveStatus(ViewHolder viewHolder, UpdateInfo update) {
-@@ -208,8 +209,8 @@ public class UpdatesListAdapter extends RecyclerView.Adapter<UpdatesListAdapter.
+@@ -208,8 +210,8 @@ public class UpdatesListAdapter extends RecyclerView.Adapter<UpdatesListAdapter.
          String fileSize = Formatter.formatShortFileSize(mActivity, update.getFileSize());
          viewHolder.mBuildSize.setText(fileSize);
  
@@ -2492,7 +2524,7 @@ index a1aa944..c9ccd27 100644
          viewHolder.mBuildSize.setVisibility(View.VISIBLE);
      }
  
-@@ -254,6 +255,20 @@ public class UpdatesListAdapter extends RecyclerView.Adapter<UpdatesListAdapter.
+@@ -254,6 +256,20 @@ public class UpdatesListAdapter extends RecyclerView.Adapter<UpdatesListAdapter.
          viewHolder.mBuildVersion.setText(buildVersion);
          viewHolder.mBuildVersion.setCompoundDrawables(null, null, null, null);
  
@@ -2513,6 +2545,44 @@ index a1aa944..c9ccd27 100644
          if (activeLayout) {
              handleActiveStatus(viewHolder, update);
          } else {
+@@ -287,7 +303,26 @@ public class UpdatesListAdapter extends RecyclerView.Adapter<UpdatesListAdapter.
+         notifyItemRangeChanged(position, getItemCount());
+     }
+ 
++    /** ON-FireLOS: null, or why the update can't go in: the added apps don't fit after it. */
++    private AlertDialog.Builder getNoRoomDialog(final String downloadId) {
++        final AddonSpace space = AddonSpace.check(mUpdaterController.getUpdate(downloadId));
++        if (space == null || space.fits()) {
++            return null;
++        }
++        return new AlertDialog.Builder(mActivity)
++                .setTitle(R.string.onfirelos_no_room_title)
++                .setMessage(mActivity.getString(R.string.onfirelos_no_room_message,
++                        Formatter.formatShortFileSize(mActivity, space.needed),
++                        Formatter.formatShortFileSize(mActivity, space.free)))
++                .setPositiveButton(android.R.string.ok, null);
++    }
++
+     private void startDownloadWithWarning(final String downloadId) {
++        final AlertDialog.Builder noRoom = getNoRoomDialog(downloadId);
++        if (noRoom != null) {
++            noRoom.show();
++            return;
++        }
+         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(mActivity);
+         boolean warn = preferences.getBoolean(Constants.PREF_MOBILE_DATA_WARNING, true);
+         if (Utils.isOnWifiOrEthernet(mActivity) || !warn) {
+@@ -440,6 +475,10 @@ public class UpdatesListAdapter extends RecyclerView.Adapter<UpdatesListAdapter.
+                     .setMessage(message)
+                     .setPositiveButton(android.R.string.ok, null);
+         }
++        final AlertDialog.Builder noRoom = getNoRoomDialog(downloadId);
++        if (noRoom != null) {
++            return noRoom;
++        }
+         UpdateInfo update = mUpdaterController.getUpdate(downloadId);
+         int resId;
+         try {
 diff --git a/src/org/lineageos/updater/apps/AppInstallReceiver.java b/src/org/lineageos/updater/apps/AppInstallReceiver.java
 new file mode 100644
 index 0000000..8514c27
@@ -3478,12 +3548,152 @@ index a4eff38..57ed9b4 100644
      private synchronized void prepareForUncryptAndInstall(UpdateInfo update) {
          String uncryptFilePath = update.getFile().getAbsolutePath() + Constants.UNCRYPT_FILE_EXT;
          File uncryptFile = new File(uncryptFilePath);
+diff --git a/src/org/lineageos/updater/misc/AddonSpace.java b/src/org/lineageos/updater/misc/AddonSpace.java
+new file mode 100644
+index 0000000..8f9a470
+--- /dev/null
++++ b/src/org/lineageos/updater/misc/AddonSpace.java
+@@ -0,0 +1,134 @@
++/*
++ * Copyright (C) 2026 The ON-FireLOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.lineageos.updater.misc;
++
++import android.os.StatFs;
++import android.util.Log;
++
++import org.lineageos.updater.model.UpdateInfo;
++
++import java.io.BufferedReader;
++import java.io.File;
++import java.io.FileReader;
++import java.io.IOException;
++import java.io.InputStreamReader;
++import java.util.HashSet;
++import java.util.Set;
++import java.util.zip.ZipEntry;
++import java.util.zip.ZipFile;
++
++/**
++ * ON-FireLOS: whether what was added to /system (GApps) still fits after an update. The
++ * recovery saves the files the scripts in /system/addon.d name, writes the new system and
++ * copies them back; without room for all of them the tablet hangs in the boot animation.
++ * The package itself checks the same in the recovery (backuptool.sh); this one says so
++ * before the download and the restart.
++ */
++public final class AddonSpace {
++
++    private static final String TAG = "AddonSpace";
++    private static final File SYSTEM = new File("/system");
++    private static final long BLOCK = 4096;
++    // What ext4 keeps back (16 MiB), and 4 for directories and what the scripts write
++    // themselves, as in backuptool.sh.
++    private static final long RESERVE = 20L << 20;
++
++    /** What the added files take, and what the update leaves for them, in bytes. */
++    public final long needed;
++    public final long free;
++
++    private AddonSpace(long needed, long free) {
++        this.needed = needed;
++        this.free = free;
++    }
++
++    public boolean fits() {
++        return needed == 0 || needed <= free;
++    }
++
++    /** Null when the update does not say how large its system is. */
++    public static AddonSpace check(UpdateInfo update) {
++        long system = systemSize(update.getFile());
++        if (system <= 0) {
++            final ReleaseInfo.Entry release = ReleaseInfo.get(update.getDownloadId());
++            system = release == null ? 0 : release.systemSize;
++        }
++        if (system <= 0) {
++            return null;
++        }
++        final long total = new StatFs(SYSTEM.getPath()).getTotalBytes();
++        final AddonSpace space = new AddonSpace(addedSize(),
++                Math.max(0, total - system - RESERVE));
++        Log.i(TAG, "added to /system: " + space.needed + ", free after the update: "
++                + space.free);
++        return space;
++    }
++
++    /** The size of the package's system, from the second line of its transfer list. */
++    private static long systemSize(File zip) {
++        if (zip == null || !zip.isFile()) {
++            return 0;
++        }
++        try (ZipFile file = new ZipFile(zip)) {
++            final ZipEntry list = file.getEntry("system.transfer.list");
++            if (list == null) {
++                return 0;
++            }
++            try (BufferedReader reader = new BufferedReader(
++                    new InputStreamReader(file.getInputStream(list)))) {
++                reader.readLine();
++                return Long.parseLong(String.valueOf(reader.readLine()).trim()) * BLOCK;
++            }
++        } catch (IOException | NumberFormatException e) {
++            // Not complete yet, or not a package of this kind.
++            return 0;
++        }
++    }
++
++    /** The files the scripts in /system/addon.d save: the list between "<<EOF" and "EOF". */
++    private static long addedSize() {
++        final File[] scripts = new File(SYSTEM, "addon.d").listFiles();
++        if (scripts == null) {
++            return 0;
++        }
++        final Set<String> seen = new HashSet<>();
++        long size = 0;
++        for (File script : scripts) {
++            try (BufferedReader reader = new BufferedReader(new FileReader(script))) {
++                boolean list = false;
++                String line;
++                while ((line = reader.readLine()) != null) {
++                    line = line.trim();
++                    if (!list) {
++                        list = line.startsWith("cat <<");
++                    } else if (line.equals("EOF")) {
++                        list = false;
++                    } else if (!line.isEmpty()) {
++                        // "file" or "file replaced-file"
++                        final String name = line.split("\\s+")[0];
++                        final File file = new File(SYSTEM, name);
++                        if (seen.add(name) && file.isFile()) {
++                            size += (file.length() + BLOCK - 1) / BLOCK * BLOCK;
++                        }
++                    }
++                }
++            } catch (IOException e) {
++                Log.w(TAG, "Could not read " + script, e);
++            }
++        }
++        return size;
++    }
++}
 diff --git a/src/org/lineageos/updater/misc/ReleaseInfo.java b/src/org/lineageos/updater/misc/ReleaseInfo.java
 new file mode 100644
-index 0000000..d11a572
+index 0000000..d428119
 --- /dev/null
 +++ b/src/org/lineageos/updater/misc/ReleaseInfo.java
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,54 @@
 +/*
 + * Copyright (C) 2026 The ON-FireLOS Project
 + *
@@ -3513,8 +3723,11 @@ index 0000000..d11a572
 +    public static final class Entry {
 +        public final String name;
 +        public final String changelog;
++        /** The size of its system in bytes, 0 when the list does not say. */
++        public final long systemSize;
 +
-+        Entry(String name, String changelog) {
++        Entry(String name, String changelog, long systemSize) {
++            this.systemSize = systemSize;
 +            this.name = name;
 +            this.changelog = changelog;
 +        }
@@ -3525,9 +3738,10 @@ index 0000000..d11a572
 +    private ReleaseInfo() {
 +    }
 +
-+    static synchronized void put(String downloadId, String name, String changelog) {
++    static synchronized void put(String downloadId, String name, String changelog,
++            long systemSize) {
 +        sEntries.put(downloadId, new Entry(name == null ? "" : name.trim(),
-+                changelog == null ? "" : changelog.trim()));
++                changelog == null ? "" : changelog.trim(), systemSize));
 +    }
 +
 +    public static synchronized Entry get(String downloadId) {
@@ -3535,7 +3749,7 @@ index 0000000..d11a572
 +    }
 +}
 diff --git a/src/org/lineageos/updater/misc/Utils.java b/src/org/lineageos/updater/misc/Utils.java
-index eed4d56..21a1e36 100644
+index eed4d56..66824fe 100644
 --- a/src/org/lineageos/updater/misc/Utils.java
 +++ b/src/org/lineageos/updater/misc/Utils.java
 @@ -91,6 +91,9 @@ public class Utils {
@@ -3544,7 +3758,7 @@ index eed4d56..21a1e36 100644
          update.setVersion(object.getString("version"));
 +        // ON-FireLOS: the release's own name and notes, where the list has them.
 +        ReleaseInfo.put(update.getDownloadId(), object.optString("version_name", ""),
-+                object.optString("changelog", ""));
++                object.optString("changelog", ""), object.optLong("system_size", 0));
          return update;
      }
  

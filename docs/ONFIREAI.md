@@ -20,8 +20,10 @@ Opened without a server, ON-FireAI goes straight into a short guided setup
    8000, 5001) and lists them with their model; tap one, or type an address
    and, if needed, a key. *Connect* checks the server at once and goes on
    only when it answers. The search takes about 25s on the test device.
-3. listening: the Whisper server (optional; without it you write) and the
-   wake word, when the build has it
+3. listening: on the tablet itself in German or English (loads the speech model
+   once, about 136MB), or through a Whisper server (optional), and the wake word,
+   when the build has it. On a tablet set to a third language you write until a
+   Whisper server is set
 
 *Done* opens the sheet for a first question.
 

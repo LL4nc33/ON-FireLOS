@@ -19,7 +19,7 @@ later.
 - **No Amazon:** no apps, no lock screen ads
 - **System updates** built in with what's new and a version history, tested on a Fire HD 10 (2017); the browser also updates on its own between releases
 - **Fast:** boots in 25s, 1GB compressed RAM
-- **Assistant (optional):** [ON-FireAI](docs/ONFIREAI.md) with wake word, Home Assistant control and a doorbell window
+- **Assistant (optional):** [ON-FireAI](docs/ONFIREAI.md) with wake word, speech recognition on the tablet (German and English), Home Assistant control and a doorbell window
 - Game controllers, edge swipes, double tap to wake, battery protection
 
 <details>
@@ -89,8 +89,9 @@ Apps come from **Droid-ify** (F-Droid catalogue) and **Aurora Store** (Play
 catalogue, anonymously), both built in. No Google account needed.
 
 **Updates:** *Settings → System → System updates* downloads, checks the
-signature and installs; apps and data stay. From a build before 2026-11-08:
-install the new zip in TWRP, no wipe.
+signature and installs; apps and data stay. GApps you added are kept; from
+1.31 on the update stops before changing anything if they no longer fit.
+From a build before 2026-11-08: install the new zip in TWRP, no wipe.
 
 <details>
 <summary>Optional: Play Store</summary>

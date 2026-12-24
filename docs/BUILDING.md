@@ -120,8 +120,8 @@ its final form.
 | `patches/packages_apps_Backgrounds/`, `Calendar`, `Contacts`, `DocumentsUI`, `Eleven`, `ExactCalculator`, `Recorder` | the project's design ([DESIGN.md](DESIGN.md)): flat bars, the surface tones, cards, large titles where a list has one |
 | `patches/packages_overlays_Lineage/` | the dark theme's floating surfaces in the design's tone instead of grey |
 | `patches/vendor_amazon_suez/` | `Android.bp` for the blobs, and four blob patchers: the gralloc loop, the `GraphicBuffer` allocation size in the camera and encoder blobs, the library paths in MediaTek's codec driver, and guiext-server's buffer queue pool |
-| `patches/vendor_lineage/` | branding, the boot animation step that composites the device logo, the Updater pointed at this project's releases and allowed to install app updates, the accent colour taken from the logo, the design's corner radii, the ringtones, LockClock and Exchange left out |
-| `patches/build_make/` | telephony packages removed from the core product lists; Email and Traceur left out |
+| `patches/vendor_lineage/` | branding, the boot animation step that composites the device logo, the Updater pointed at this project's releases and allowed to install app updates, the accent colour taken from the logo, the design's corner radii, the ringtones, LockClock and Exchange left out; `backuptool.sh` checks the room for added GApps |
+| `patches/build_make/` | telephony packages removed from the core product lists; Email and Traceur left out; an update stops before it writes when the added GApps would not fit |
 | `patches/external_noto-fonts/` | the serif CJK font left out ([DEFECTS.md](DEFECTS.md), the largest single file under `/system/fonts`) |
 | `patches/system_ca-certificates/` | the root certificates brought up to Mozilla's list of October 2026 |
 | `patches/system_sepolicy/` | `adbd` on the `dac_override` allowlist |
