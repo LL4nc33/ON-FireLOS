@@ -29,6 +29,6 @@ while read -r MODULE APK SHA256; do
     echo "  $MODULE ($APK)"
 done <<EOF
 Droidify com.looker.droidify_780.apk bb23d12e8b82a5cba906e61def49dc39c11468d2333633a72e107ca422e8f879
-AuroraStore com.aurora.store_76.apk fd9c75d90d0f4a7c132b9b4a5a2cf1992a45e03b8d8ff988b7dcfbc0db2c4d11
+AuroraStore com.aurora.store_78.apk 83ead2873f1615e4ac87eafcba80dfb3f8c3969849f05faf1bcebeb9c1be2267
 ESpeak com.reecedunn.espeak_22.apk 0a7822fec54d7f7ae759ffedc9afeaa77f809587b171fb2101998787821ec790
 EOF

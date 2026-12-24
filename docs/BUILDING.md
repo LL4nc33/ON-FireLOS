@@ -54,7 +54,7 @@ Patchers and `.patch` files are idempotent; running the script twice is safe,
 and any of them failing fails the run. An `Android.bp` in a patch directory is
 copied into the project as it is (the Soong declaration of one vendor blob).
 
-Expect around 1.2GiB of system content, an OTA zip of about 630MB (1.29) and several hours on
+Expect around 1.2GiB of system content, an OTA zip of about 530MB (1.31) and several hours on
 a machine with enough cores. The build needs roughly 250GB of disk.
 
 On a tight disk, about 10GB can go without touching the build: the macOS

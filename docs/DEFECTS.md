@@ -1627,6 +1627,17 @@ contains both. A failure there points at memory, not at logic. All 97
 packages still ended at `status=speed`, so nothing was left uncompiled. One
 abort in more than a hundred compilations; watched, not chased.
 
+### A bright line above and left of the notification cards on the lock screen
+
+One pixel of undimmed wallpaper showed above and left of the cards (#7).
+`NotificationStackScrollLayout` drew the rounded background behind them in
+`SRC` mode. Its anti-aliased edge pixels replaced the dimming scrim instead of
+blending with it, and the GPU fills such pixels only at the top and on the
+left. The background is now always blended normally; the scrim leaves that area
+out anyway, so the colour inside stays the same. Measured on the device: the row
+above the card is (75, 97, 95) next to (76, 98, 96) in the scrim, before it was
+(186, 241, 236). Shrinking the area the scrim leaves out had not helped.
+
 ## Looked wrong, was not
 
 ### Headphones distorted above 80%

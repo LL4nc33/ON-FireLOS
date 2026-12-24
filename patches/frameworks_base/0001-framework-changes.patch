@@ -9116,7 +9116,7 @@ index 49cd427f..ae568e3f 100644
          int visibility = visible ? View.VISIBLE : View.GONE;
          setVisibility(visibility);
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/stack/NotificationStackScrollLayout.java b/packages/SystemUI/src/com/android/systemui/statusbar/stack/NotificationStackScrollLayout.java
-index 5727b9a0..7b99e545 100644
+index 5727b9a0..d49d4ef1 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/stack/NotificationStackScrollLayout.java
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/stack/NotificationStackScrollLayout.java
 @@ -599,6 +599,12 @@ public class NotificationStackScrollLayout extends ViewGroup
@@ -9132,6 +9132,21 @@ index 5727b9a0..7b99e545 100644
      private void initView(Context context) {
          mScroller = new OverScroller(getContext());
          setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
+@@ -640,8 +646,12 @@ public class NotificationStackScrollLayout extends ViewGroup
+             return;
+         }
+ 
+-        mBackgroundPaint.setXfermode(mDrawBackgroundAsSrc && !mFadingOut && !mParentNotFullyVisible
+-                ? mSrcMode : null);
++        // ON-FireLOS: always blend normally. In SRC mode the anti-aliased edge of the rounded
++        // background replaced the scrim with transparent pixels, which left a 1px line of
++        // undimmed wallpaper above and left of the notification cards on the lock screen (the
++        // GPU only fills edge pixels on the top and left sides). The scrim leaves the background
++        // area out anyway, so normal blending gives the same colour inside it.
++        mBackgroundPaint.setXfermode(null);
+         invalidate();
+     }
+ 
 diff --git a/services/accessibility/java/com/android/server/accessibility/AccessibilityServiceConnection.java b/services/accessibility/java/com/android/server/accessibility/AccessibilityServiceConnection.java
 index 012666ce..0c0ac3bc 100644
 --- a/services/accessibility/java/com/android/server/accessibility/AccessibilityServiceConnection.java
