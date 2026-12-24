@@ -34,8 +34,8 @@ import java.io.IOException;
 
 /**
  * Speech to text on the tablet itself, without any server: NVIDIA's German FastConformer
- * (stt_de_fastconformer_hybrid_large_pc, CC-BY-4.0, 115M parameters, int8) through
- * sherpa-onnx. Measured on the test device: a 4s sentence in about 1s, with punctuation and
+ * (stt_de_fastconformer_hybrid_large_pc, 115M parameters) or English Parakeet
+ * (parakeet-tdt_ctc-110m), both CC-BY-4.0 and int8, through sherpa-onnx. Measured on the test device: a 4s sentence in about 1s, with punctuation and
  * capital letters. The model (about 130MB) is not part of the app: ModelStore loads it once
  * into the app's storage. It is loaded into memory when listening starts and let go a few
  * minutes after the last use.
@@ -46,6 +46,8 @@ final class LocalSpeech {
 
     private static final Object LOCK = new Object();
     private static volatile OfflineRecognizer sRecognizer;
+    /** Whose files sRecognizer was made from. */
+    private static ModelStore.Model sModel;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Runnable RELEASE = () -> new Thread(() -> {
         synchronized (LOCK) {
@@ -108,8 +110,14 @@ final class LocalSpeech {
 
     private static OfflineRecognizer recognizer(Context context) {
         synchronized (LOCK) {
+            final ModelStore.Model model = ModelStore.current(context);
+            if (sRecognizer != null && sModel != model) {
+                // The language was changed: the other model's turn.
+                sRecognizer.release();
+                sRecognizer = null;
+            }
             if (sRecognizer == null) {
-                if (!ModelStore.ready(context)) {
+                if (!ModelStore.ready(context, model)) {
                     // Deleted meanwhile: never hand missing files to the native library.
                     throw new IllegalStateException("speech model not there");
                 }
@@ -117,11 +125,11 @@ final class LocalSpeech {
                 final OfflineRecognizerConfig config = OfflineRecognizerConfig.builder()
                         .setOfflineModelConfig(OfflineModelConfig.builder()
                                 .setTransducer(OfflineTransducerModelConfig.builder()
-                                        .setEncoder(ModelStore.path(context, "encoder.onnx"))
-                                        .setDecoder(ModelStore.path(context, "decoder.onnx"))
-                                        .setJoiner(ModelStore.path(context, "joiner.onnx"))
+                                        .setEncoder(ModelStore.path(context, model, "encoder.onnx"))
+                                        .setDecoder(ModelStore.path(context, model, "decoder.onnx"))
+                                        .setJoiner(ModelStore.path(context, model, "joiner.onnx"))
                                         .build())
-                                .setTokens(ModelStore.path(context, "tokens.txt"))
+                                .setTokens(ModelStore.path(context, model, "tokens.txt"))
                                 .setModelType("nemo_transducer")
                                 .setNumThreads(4)
                                 .build())
@@ -129,7 +137,8 @@ final class LocalSpeech {
                         .build();
                 // From files: null instead of the assets makes the library read the paths.
                 sRecognizer = new OfflineRecognizer(null, config);
-                Log.i(TAG, "speech model loaded in "
+                sModel = model;
+                Log.i(TAG, "speech model (" + model.language + ") loaded in "
                         + (SystemClock.elapsedRealtime() - start) + " ms");
             }
             return sRecognizer;

@@ -94,6 +94,8 @@ final class Prefs {
     static final String ASR_DECLINED = "asr_declined";
     /** The speech model was asked for by hand and is not there yet: go on after a restart. */
     static final String ASR_REQUESTED = "asr_requested";
+    /** The speech model's language, "de" or "en"; empty for the tablet's own. */
+    static final String ASR_LANGUAGE = "asr_language";
     /** When the sleep timer stops what plays (epoch ms); absent when none is set. */
     static final String SLEEP_AT = "sleep_at";
     /** The music volume while the sleep timer fades it out, to restore after a restart. */

@@ -59,6 +59,7 @@ public class SettingsActivity extends Activity {
     private TextView mStt;
     /** The speech model on the tablet: loaded, loading or not; null without the library. */
     private TextView mAsr;
+    private TextView mAsrLanguage;
     // The whole page: "automatic" reads "here on the tablet" only while the model is there.
     private final ModelStore.Listener mAsrListener = this::refresh;
     private TextView mSttUrl;
@@ -189,6 +190,8 @@ public class SettingsActivity extends Activity {
         mPage.section(R.string.section_listen);
         mStt = mPage.row(getString(R.string.pref_stt), "", true, v -> pickStt());
         if (LocalSpeech.possible()) {
+            mAsrLanguage = mPage.row(getString(R.string.pref_asr_language), "", true,
+                    v -> pickAsrLanguage());
             mAsr = mPage.row(getString(R.string.pref_asr), "", true, v -> asrTapped());
         }
         mSttUrl = mPage.row(getString(R.string.pref_stt_url), "", true, v -> ask(
@@ -450,7 +453,7 @@ public class SettingsActivity extends Activity {
             return;
         }
         final String total = android.text.format.Formatter.formatShortFileSize(this,
-                ModelStore.totalBytes());
+                ModelStore.totalBytes(this));
         final String summary;
         switch (ModelStore.state(this)) {
             case READY:
@@ -459,26 +462,57 @@ public class SettingsActivity extends Activity {
             case LOADING:
                 summary = getString(R.string.asr_state_loading,
                         android.text.format.Formatter.formatShortFileSize(this,
-                                ModelStore.done()), total,
-                        (int) (100 * ModelStore.done() / ModelStore.totalBytes()));
+                                ModelStore.done(this)), total,
+                        (int) (100 * ModelStore.done(this) / ModelStore.totalBytes(this)));
                 break;
             case WAITING:
                 summary = getString(ModelStore.waitingForCharger(this)
                         ? R.string.asr_state_waiting_charger : R.string.asr_state_waiting);
                 break;
             case FAILED:
-                summary = getString(ModelStore.error());
+                summary = getString(ModelStore.error(this));
                 break;
             default:
                 summary = getString(R.string.asr_state_missing, total);
                 break;
         }
         Page.setSummary(mAsr, summary);
+        final String name = asrLanguage(ModelStore.current(this));
+        Page.setSummary(mAsrLanguage, Prefs.string(this, Prefs.ASR_LANGUAGE).isEmpty()
+                ? getString(R.string.asr_language_auto, name) : name);
+    }
+
+    private String asrLanguage(ModelStore.Model model) {
+        return getString(model == ModelStore.GERMAN ? R.string.asr_language_de
+                : R.string.asr_language_en);
+    }
+
+    private void pickAsrLanguage() {
+        final String[] values = { "", "de", "en" };
+        final String[] names = {
+            getString(R.string.asr_language_auto, getString(Spoken.germanLocale()
+                    ? R.string.asr_language_de : R.string.asr_language_en)),
+            getString(R.string.asr_language_de), getString(R.string.asr_language_en) };
+        final int checked = Math.max(0, java.util.Arrays.asList(values).indexOf(
+                Prefs.string(this, Prefs.ASR_LANGUAGE)));
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.pref_asr_language)
+                .setSingleChoiceItems(names, checked, (d, which) -> {
+                    ModelStore.setLanguage(this, values[which]);
+                    d.dismiss();
+                    refresh();
+                    final ModelStore.State model = ModelStore.state(this);
+                    if (ModelStore.wanted(this) && (model == ModelStore.State.MISSING
+                            || model == ModelStore.State.FAILED)) {
+                        offerAsr();
+                    }
+                })
+                .show();
     }
 
     private void asrTapped() {
         final String total = android.text.format.Formatter.formatShortFileSize(this,
-                ModelStore.totalBytes());
+                ModelStore.totalBytes(this));
         switch (ModelStore.state(this)) {
             case READY:
                 new AlertDialog.Builder(this)
@@ -515,7 +549,8 @@ public class SettingsActivity extends Activity {
                 .setTitle(R.string.asr_load_title)
                 .setMessage(getString(R.string.asr_load_message,
                         android.text.format.Formatter.formatShortFileSize(this,
-                                ModelStore.totalBytes())))
+                                ModelStore.totalBytes(this)),
+                        asrLanguage(ModelStore.current(this))))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.asr_load, (d, w) -> {
                     ModelStore.load(this);

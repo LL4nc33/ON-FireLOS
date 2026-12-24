@@ -36,11 +36,13 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * The model for speech recognition on the tablet (NVIDIA's German FastConformer, about
- * 130MB, CC-BY-4.0). It used to sit inside the app, in the system partition, where it took
+ * The models for speech recognition on the tablet, one per language (NVIDIA's German
+ * FastConformer and English Parakeet, about 130MB each, CC-BY-4.0). The one in use follows
+ * the tablet's language unless another is chosen in the settings. The model used to sit inside the app, in the system partition, where it took
  * the room Google's apps and an update's backup need. Now it is loaded once, only by those
  * who want speech read on the tablet, into the app's own storage, and checked file by file
  * against its size and SHA-256 before it counts as there.
@@ -52,13 +54,43 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 final class ModelStore {
 
-    /** Where the files are, unless a test sets persist.onfirelos.ai.asr.uri. */
+    /** Where the sets are, unless a test sets persist.onfirelos.ai.asr.uri. */
     private static final String BASE =
-            "https://github.com/LL4nc33/ON-FireLOS/releases/download/onfireai-asr-1/";
+            "https://github.com/LL4nc33/ON-FireLOS/releases/download/";
     private static final String BASE_PROPERTY = "persist.onfirelos.ai.asr.uri";
 
-    /** The files, their sizes and SHA-256, as LocalSpeech reads them. */
-    static final String[][] FILES = {
+    /** One language's model: its files with size and SHA-256, and how far loading is. */
+    static final class Model {
+        final String language;
+        /** The folder in the app's storage. */
+        final String folder;
+        /** The release it comes from; also written into the marker. */
+        final String set;
+        final String[][] files;
+
+        volatile boolean loading;
+        volatile long done;
+        /** Why the last attempt failed (R.string), 0 when it did not. */
+        volatile int error;
+        volatile Boolean ready;
+
+        Model(String language, String folder, String set, String[][] files) {
+            this.language = language;
+            this.folder = folder;
+            this.set = set;
+            this.files = files;
+        }
+
+        long totalBytes() {
+            long total = 0;
+            for (String[] f : files) {
+                total += Long.parseLong(f[1]);
+            }
+            return total;
+        }
+    }
+
+    static final Model GERMAN = new Model("de", "asr", "onfireai-asr-1", new String[][] {
         { "encoder.onnx", "131114014",
                 "10fbb959c36c461afb02ea87c109119eb001f30e91a130663bd6d5bbcba74ba9" },
         { "decoder.onnx", "3955863",
@@ -67,10 +99,19 @@ final class ModelStore {
                 "bac3af36a9bd66bfcad2ae6a35f17c7853e034e497134a8b0cbe48a8e954bd9f" },
         { "tokens.txt", "10686",
                 "abb1136142604d6d1766ad5060bd4f4b1048d7a096cd094b2d40eec3e666be9f" },
-    };
+    });
+    static final Model ENGLISH = new Model("en", "asr-en", "onfireai-asr-en-1", new String[][] {
+        { "encoder.onnx", "131113202",
+                "0f35509ddeb9b39002fb077d979a9fe74f06eb0bc4dd5c34f512f82e5111d657" },
+        { "decoder.onnx", "3955863",
+                "f7c331c5504c2e593c76ed22b728e3f554af6c4a383dde862e719ced08b1da19" },
+        { "joiner.onnx", "1411403",
+                "bf7dff69e9f2cdbe9943d70da358f38b361c115ba0105bae7e908e0d6ec782f6" },
+        { "tokens.txt", "9953",
+                "450e56bd2f036fe5b6aa821865838cc5aa9d8b0106134ce9a9ba0664abe6cd10" },
+    });
     /** Written after every file was checked; its content names the set of files. */
     private static final String MARKER = "ready";
-    private static final String SET = "onfireai-asr-1";
 
     static final int JOB_BY_HAND = 4201;
     static final int JOB_LATER = 4202;
@@ -84,49 +125,77 @@ final class ModelStore {
 
     private static final CopyOnWriteArrayList<Listener> LISTENERS = new CopyOnWriteArrayList<>();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    private static volatile boolean sLoading;
-    private static volatile long sDone;
     private static volatile boolean sCancel;
-    /** Why the last attempt failed (R.string), 0 when it did not. */
-    private static volatile int sError;
-    private static Boolean sReady;
 
     private ModelStore() {
     }
 
-    static File dir(Context context) {
-        return new File(context.getNoBackupFilesDir(), "asr");
-    }
-
-    static String path(Context context, String name) {
-        return new File(dir(context), name).getAbsolutePath();
-    }
-
-    static long totalBytes() {
-        long total = 0;
-        for (String[] f : FILES) {
-            total += Long.parseLong(f[1]);
+    /** The model in use: the language chosen in the settings, else the tablet's. */
+    static Model current(Context context) {
+        final String chosen = Prefs.string(context, Prefs.ASR_LANGUAGE);
+        if (chosen.isEmpty()) {
+            return Spoken.germanLocale() ? GERMAN : ENGLISH;
         }
-        return total;
+        return GERMAN.language.equals(chosen) ? GERMAN : ENGLISH;
     }
 
-    /** All files are there and were checked. */
+    /** There is a model for what is spoken here: chosen, or the tablet's own language. */
+    static boolean languageFits(Context context) {
+        return !Prefs.string(context, Prefs.ASR_LANGUAGE).isEmpty()
+                || Spoken.germanLocale()
+                || "en".equals(Locale.getDefault().getLanguage());
+    }
+
+    /**
+     * Another language ("de", "en", or "" for the tablet's). A running download of the old
+     * one ends, its part stays; what was loaded stays too, until it is deleted.
+     */
+    static void setLanguage(Context context, String language) {
+        final Model before = current(context);
+        Prefs.put(context, Prefs.ASR_LANGUAGE, language);
+        if (current(context) != before) {
+            Prefs.put(context, Prefs.ASR_REQUESTED, false);
+            sCancel = true;
+            final JobScheduler js = context.getSystemService(JobScheduler.class);
+            js.cancel(JOB_BY_HAND);
+            js.cancel(JOB_LATER);
+        }
+        changed();
+    }
+
+    private static File dir(Context context, Model model) {
+        return new File(context.getNoBackupFilesDir(), model.folder);
+    }
+
+    static String path(Context context, Model model, String name) {
+        return new File(dir(context, model), name).getAbsolutePath();
+    }
+
+    static long totalBytes(Context context) {
+        return current(context).totalBytes();
+    }
+
+    /** All files of the model in use are there and were checked. */
     static boolean ready(Context context) {
-        Boolean ready = sReady;
+        return ready(context, current(context));
+    }
+
+    static boolean ready(Context context, Model model) {
+        Boolean ready = model.ready;
         if (ready == null) {
-            ready = check(context);
-            sReady = ready;
+            ready = check(context, model);
+            model.ready = ready;
         }
         return ready;
     }
 
-    private static boolean check(Context context) {
-        final File marker = new File(dir(context), MARKER);
-        if (!marker.isFile() || !SET.equals(readSmall(marker))) {
+    private static boolean check(Context context, Model model) {
+        final File marker = new File(dir(context, model), MARKER);
+        if (!marker.isFile() || !model.set.equals(readSmall(marker))) {
             return false;
         }
-        for (String[] f : FILES) {
-            if (new File(dir(context), f[0]).length() != Long.parseLong(f[1])) {
+        for (String[] f : model.files) {
+            if (new File(dir(context, model), f[0]).length() != Long.parseLong(f[1])) {
                 return false;
             }
         }
@@ -154,10 +223,11 @@ final class ModelStore {
     }
 
     static State state(Context context) {
-        if (ready(context)) {
+        final Model model = current(context);
+        if (ready(context, model)) {
             return State.READY;
         }
-        if (sLoading) {
+        if (model.loading) {
             return State.LOADING;
         }
         // A broken-off download with its next try planned waits (and can be stopped).
@@ -165,7 +235,7 @@ final class ModelStore {
         if (js.getPendingJob(JOB_BY_HAND) != null || js.getPendingJob(JOB_LATER) != null) {
             return State.WAITING;
         }
-        if (sError != 0) {
+        if (model.error != 0) {
             return State.FAILED;
         }
         return State.MISSING;
@@ -178,12 +248,12 @@ final class ModelStore {
     }
 
     /** Bytes loaded so far in this run, counting what a broken-off run left. */
-    static long done() {
-        return sDone;
+    static long done(Context context) {
+        return current(context).done;
     }
 
-    static int error() {
-        return sError;
+    static int error(Context context) {
+        return current(context).error;
     }
 
     static void addListener(Listener l) {
@@ -207,13 +277,22 @@ final class ModelStore {
         Prefs.put(context, Prefs.ASR_DECLINED, false);
         // Jobs do not outlast a restart or an update: this brings it back (loadLaterIfUsed).
         Prefs.put(context, Prefs.ASR_REQUESTED, true);
-        sError = 0;
+        final Model model = current(context);
+        if (!roomFor(context, model)) {
+            // Said at once: with the storage full Android may not even start the job.
+            context.getSystemService(JobScheduler.class).cancel(JOB_LATER);
+            Prefs.put(context, Prefs.ASR_REQUESTED, false);
+            model.error = R.string.asr_error_space;
+            changed();
+            return;
+        }
+        model.error = 0;
         schedule(context, JOB_BY_HAND, JobInfo.NETWORK_TYPE_ANY, false);
         changed();
     }
 
     /**
-     * For those who used the model before it left the app: once on a network that is not
+     * For those who listen on the tablet (it was so before the model left the app): once on a network that is not
      * metered and while charging. Called at every start; does nothing when not wanted,
      * already there or already waiting.
      */
@@ -233,16 +312,16 @@ final class ModelStore {
         if (!wanted(context)
                 // In use: a language model is set (opened once and left is not using it).
                 || !Prefs.configured(context)
-                // The model understands German only: on a tablet set to another language it
-                // is no use without being asked for (English goes through a Whisper server).
-                || !Spoken.germanLocale()
+                // There are models for German and English only: on a tablet set to another
+                // language they are no use without being asked for.
+                || !languageFits(context)
                 || Prefs.flag(context, Prefs.ASR_DECLINED, false)) {
             return;
         }
         if (js.getPendingJob(JOB_BY_HAND) != null || js.getPendingJob(JOB_LATER) != null) {
             return;
         }
-        Log.i(TAG, "speech model: used before, loading it on Wi-Fi while charging");
+        Log.i(TAG, "speech model: wanted, loading it on Wi-Fi while charging");
         schedule(context, JOB_LATER, JobInfo.NETWORK_TYPE_UNMETERED, true);
     }
 
@@ -279,8 +358,9 @@ final class ModelStore {
      * own after this; only by hand.
      */
     static void delete(Context context) {
+        final Model model = current(context);
         // Not there any more from now on: nothing starts loading it into memory again.
-        sReady = false;
+        model.ready = false;
         cancel(context);
         final Context app = context.getApplicationContext();
         new Thread(() -> {
@@ -288,16 +368,16 @@ final class ModelStore {
             synchronized (ModelStore.class) {
                 // Waits for a transcription to finish; none can start while the files go.
                 LocalSpeech.releaseThen(() -> {
-                    final File[] files = dir(app).listFiles();
+                    final File[] files = dir(app, model).listFiles();
                     if (files != null) {
                         for (File f : files) {
                             f.delete();
                         }
                     }
                 });
-                sReady = false;
-                sDone = 0;
-                sError = 0;
+                model.ready = false;
+                model.done = 0;
+                model.error = 0;
             }
             changed();
         }, "ONFireAI-asr-delete").start();
@@ -309,64 +389,76 @@ final class ModelStore {
      */
     static boolean run(Context context) {
         synchronized (ModelStore.class) {
-            if (ready(context)) {
+            final Model model = current(context);
+            if (ready(context, model)) {
                 return true;
             }
-            sLoading = true;
+            model.loading = true;
             sCancel = false;
-            sError = 0;
+            model.error = 0;
             changed();
             try {
-                final File dir = dir(context);
+                final File dir = dir(context, model);
                 dir.mkdirs();
                 new File(dir, MARKER).delete();
-                long have = 0;
-                for (String[] f : FILES) {
-                    final File done = new File(dir, f[0]);
-                    have += done.length() == Long.parseLong(f[1]) ? done.length()
-                            : new File(dir, f[0] + ".part").length();
-                }
-                final long need = totalBytes() - have;
-                if (dir.getUsableSpace() < need + 50L * 1024 * 1024) {
-                    sError = R.string.asr_error_space;
+                final long have = have(dir, model);
+                if (!roomFor(context, model)) {
+                    model.error = R.string.asr_error_space;
                     return false;
                 }
-                sDone = have;
-                for (String[] f : FILES) {
+                model.done = have;
+                for (String[] f : model.files) {
                     if (sCancel) {
                         return false;
                     }
-                    fetch(context, dir, f[0], Long.parseLong(f[1]), f[2]);
+                    fetch(model, dir, f[0], Long.parseLong(f[1]), f[2]);
                 }
                 try (FileOutputStream out = new FileOutputStream(new File(dir, MARKER))) {
-                    out.write(SET.getBytes("UTF-8"));
+                    out.write(model.set.getBytes("UTF-8"));
                     out.getFD().sync();
                 }
-                sReady = true;
+                model.ready = true;
                 Prefs.put(context, Prefs.ASR_REQUESTED, false);
-                Log.i(TAG, "speech model loaded and checked");
+                Log.i(TAG, "speech model (" + model.language + ") loaded and checked");
                 return true;
             } catch (BadFileException e) {
                 Log.w(TAG, "speech model: " + e.getMessage());
-                final File[] parts = dir(context).listFiles((d, n) -> n.endsWith(".part"));
+                final File[] parts = dir(context, model).listFiles((d, n) -> n.endsWith(".part"));
                 if (parts != null) {
                     for (File f : parts) {
                         f.delete();
                     }
                 }
-                sError = R.string.asr_error_checksum;
+                model.error = R.string.asr_error_checksum;
                 return false;
             } catch (IOException e) {
                 if (!sCancel) {
                     Log.w(TAG, "speech model: " + e);
-                    sError = R.string.asr_error_download;
+                    model.error = R.string.asr_error_download;
                 }
                 return false;
             } finally {
-                sLoading = false;
+                model.loading = false;
                 changed();
             }
         }
+    }
+
+    /** What is there already, counting what a broken-off run left. */
+    private static long have(File dir, Model model) {
+        long have = 0;
+        for (String[] f : model.files) {
+            final File done = new File(dir, f[0]);
+            have += done.length() == Long.parseLong(f[1]) ? done.length()
+                    : new File(dir, f[0] + ".part").length();
+        }
+        return have;
+    }
+
+    /** Room for what is still to load, and 50MB more. */
+    private static boolean roomFor(Context context, Model model) {
+        return context.getNoBackupFilesDir().getUsableSpace()
+                >= model.totalBytes() - have(dir(context, model), model) + 50L * 1024 * 1024;
     }
 
     /** A download that is complete but not the file it should be. */
@@ -376,7 +468,7 @@ final class ModelStore {
         }
     }
 
-    private static void fetch(Context context, File dir, String name, long size, String sha)
+    private static void fetch(Model model, File dir, String name, long size, String sha)
             throws IOException {
         final File target = new File(dir, name);
         if (target.length() == size) {
@@ -391,7 +483,7 @@ final class ModelStore {
             from = 0;
         }
         if (from < size) {
-            final HttpURLConnection c = (HttpURLConnection) new URL(base() + name)
+            final HttpURLConnection c = (HttpURLConnection) new URL(base() + model.set + "/" + name)
                     .openConnection();
             c.setConnectTimeout(15_000);
             c.setReadTimeout(30_000);
@@ -403,7 +495,7 @@ final class ModelStore {
                 final int code = c.getResponseCode();
                 if (code == 200 && from > 0) {
                     // The server ignored the range: start the file over.
-                    sDone -= from;
+                    model.done -= from;
                     from = 0;
                 } else if (code != 200 && code != 206) {
                     throw new IOException("HTTP " + code + " for " + name);
@@ -423,9 +515,9 @@ final class ModelStore {
                         }
                         out.write(buf, 0, n);
                         have += n;
-                        sDone += n;
-                        if (sDone - lastNote > 1024 * 1024) {
-                            lastNote = sDone;
+                        model.done += n;
+                        if (model.done - lastNote > 1024 * 1024) {
+                            lastNote = model.done;
                             changed();
                         }
                     }
@@ -440,7 +532,7 @@ final class ModelStore {
         }
         if (!sha.equals(sha256(part))) {
             // Corrupt or not ours: never kept, so a next try starts clean.
-            sDone -= part.length();
+            model.done -= part.length();
             part.delete();
             throw new BadFileException(name + " does not match its SHA-256");
         }

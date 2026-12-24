@@ -164,12 +164,14 @@ Android library (Apache-2.0, with onnxruntime, MIT) and a keyword spotting model
 (Apache-2.0); `scripts/fetch-onfireai-kws.sh` fetches both, checked against pinned
 SHA-256, into `onfireai/jni/` and `onfireai/assets/kws/` (not in the repository). The
 same script fetches Silero's voice activity model (MIT, 0.6MB) into
-`onfireai/assets/vad/`, and the speech recognition model, NVIDIA's
-`stt_de_fastconformer_hybrid_large_pc` (CC-BY-4.0, about 136MB), into `onfireai-asr/`
-beside `onfireai/`: it is not part of the app or the ROM. Those files belong to the
-release `onfireai-asr-1`, from which ON-FireAI loads them once when someone wants speech
-read on the tablet; `ModelStore.java` lists them with their SHA-256 and the script stops
-if they differ. Only the model's NOTICE (source and licence) stays in the app. Without
+`onfireai/assets/vad/`, and the speech recognition models, NVIDIA's
+`stt_de_fastconformer_hybrid_large_pc` (German) and `parakeet-tdt_ctc-110m` (English), both
+CC-BY-4.0 and about 136MB, into `onfireai-asr/` and `onfireai-asr-en/` beside `onfireai/`:
+they are not part of the app or the ROM. Those files belong to the releases
+`onfireai-asr-1` and `onfireai-asr-en-1`, from which ON-FireAI loads the one it needs once
+when someone wants speech read on the tablet; `ModelStore.java` lists them with their
+SHA-256 and the script stops if they differ. Only the models' NOTICE (source and licence)
+stays in the app. Without
 these files ON-FireAI builds and works, only without a wake word (a Whisper server or
 typing then).
 

@@ -483,24 +483,30 @@ Google's services); it speaks German with its network voice, so only online
 
 - **On the tablet** (the default without a server): NVIDIA's German FastConformer
   (`stt_de_fastconformer_hybrid_large_pc`, CC-BY-4.0, 115M parameters, int8, about
-  136MB) through sherpa-onnx. Nothing leaves the tablet.
+  136MB) through sherpa-onnx, or for English its Parakeet (`parakeet-tdt_ctc-110m`,
+  CC-BY-4.0, also about 136MB). Nothing leaves the tablet.
+  - One model at a time: the tablet's language decides, *Spoken language on the tablet*
+    under Listening chooses the other one. A loaded model stays until it is deleted.
   - The model is not part of the ROM: it took the room Google's apps and an update's
     backup need in the system partition. It is loaded once, only when wanted: the switch
-    *Understand German on the tablet* at the end of the setup (on by default on a German
-    tablet), *Erkennungsmodell* / *German speech model on the tablet* under Listening in the
-    settings, or choosing *On the tablet* there. It understands German only: on a tablet set
-    to another language it is never loaded on its own, English goes through a Whisper server. Each file is checked against its size and SHA-256 before it counts; a
+    *Understand German/English on the tablet* at the end of the setup (on by default on a
+    German or English tablet), *Erkennungsmodell* / *Speech model on the tablet* under Listening in the
+    settings, or choosing *On the tablet* there. On a tablet set
+    to a third language nothing is loaded on its own; those go through a Whisper server. Each file is checked against its size and SHA-256 before it counts; a
     broken-off download goes on where it stopped (also after a restart), a wrong file is
     thrown away. The row shows the progress, a tap stops it (what was loaded stays) or,
     once loaded, deletes the model.
   - Updating from a ROM that still carried the model: whoever used it (a language model
-    set, listening on the tablet or automatic without a Whisper server, a German tablet)
+    set, listening on the tablet or automatic without a Whisper server, a German or
+    English tablet)
     gets it loaded once on its own, on Wi-Fi while charging. Until it is there, the sheet says so
     instead of listening, and offers to load it now. Stopped or deleted by hand, it is
     never loaded again on its own; one started by hand goes on after a restart.
   - Measured on the test device: a 4s sentence in about 1s, with punctuation and capitals; 4
     other models compared (Canary 180M, Parakeet v3, a multilingual FastConformer,
     Kroko streaming) were slower, worse in German or not freely licensed.
+  - English on the same device: as fast as German (a 4.7s sentence in about 1s), 1.6% of
+    the words wrong on 51 sentences by 26 speakers (LibriSpeech dev-clean-2).
   - While you speak, each stretch up to a short pause (300ms, at least 1.5s of speech)
     is read at once and shows in the bubble; at the end only the last bit is left, so
     the text is there about 0.5s after you stop.

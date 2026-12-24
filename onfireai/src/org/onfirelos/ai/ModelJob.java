@@ -35,7 +35,7 @@ public class ModelJob extends JobService {
             final boolean ok = ModelStore.run(getApplicationContext());
             if (!mStopped) {
                 // A wrong file is not tried again on its own; a broken connection is.
-                jobFinished(params, !ok && ModelStore.error() == R.string.asr_error_download);
+                jobFinished(params, !ok && ModelStore.error(this) == R.string.asr_error_download);
             }
         }, "ONFireAI-asr-load").start();
         return true;

@@ -370,12 +370,14 @@ public class SetupActivity extends Activity {
         if (model != null) {
             model.setText(getString(R.string.setup_asr,
                     android.text.format.Formatter.formatShortFileSize(this,
-                            ModelStore.totalBytes())));
+                            ModelStore.totalBytes(this)),
+                    getString(ModelStore.current(this) == ModelStore.GERMAN
+                            ? R.string.asr_language_de : R.string.asr_language_en)));
             model.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
             model.setTextColor(getColor(R.color.on_background));
             final ModelStore.State state = ModelStore.state(this);
-            // On by default only on a German tablet: the model understands German only.
-            model.setChecked(Spoken.germanLocale() && !Prefs.flag(this, Prefs.ASR_DECLINED, false)
+            // On by default only where the tablet's language has a model (German, English).
+            model.setChecked(ModelStore.languageFits(this) && !Prefs.flag(this, Prefs.ASR_DECLINED, false)
                     || state == ModelStore.State.LOADING || state == ModelStore.State.WAITING);
             model.setPadding(0, 0, 0, dp(20));
             col.addView(model);
