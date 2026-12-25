@@ -12372,7 +12372,7 @@ index 0000000..9d95adb
 +     with getColor() by the Java-drawn month, week, day and agenda views
 +     (DayView, MonthWeekEventsView, SimpleWeekView, AgendaAdapter); the rest
 +     are layout backgrounds and text. The design's dark tones (docs/DESIGN.md): #1A1C18
-+     content, #24271F for the hour column and past days, #2F332B for today
++     content and past hours, #24271F for the hours to come, #2F332B for today
 +     and raised surfaces; light text; #1FFFFFFF grid lines.
 +     Left as they are on purpose: event chips and their white text, the
 +     selection/pressed blues, the widget (appwidget_*) colours and the alert
@@ -12383,9 +12383,9 @@ index 0000000..9d95adb
 +<resources>
 +    <!-- window and day/week view -->
 +    <color name="background_color">#1A1C18</color>
-+    <color name="calendar_future_bg_color">#1A1C18</color>
-+    <color name="calendar_hour_background">#24271F</color>
-+    <color name="day_past_background_color">#24271F</color>
++    <color name="calendar_future_bg_color">#24271F</color>
++    <color name="calendar_hour_background">#1A1C18</color>
++    <color name="day_past_background_color">#1A1C18</color>
 +    <color name="calendar_date_banner_background">#24271F</color>
 +    <color name="calendar_date_banner_text_color">#B3FFFFFF</color>
 +    <color name="calendar_hour_label">#B3FFFFFF</color>

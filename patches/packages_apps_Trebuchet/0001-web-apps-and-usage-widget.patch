@@ -1589,7 +1589,7 @@ index 0000000..29762f4
 +-->
 +<resources>
 +    <string name="webapp_uninstall_title">„%1$s“ deinstallieren?</string>
-+    <string name="webapp_uninstall_message">Die Web-App und ihre Symbole werden entfernt. Was die Seite gespeichert hat, bleibt im Browser.</string>
++    <string name="webapp_uninstall_message">Die Web-App und ihre Symbole werden entfernt. Gespeicherte Daten der Website bleiben im Browser.</string>
 +
 +    <string name="system_monitor_label">Auslastung</string>
 +    <string name="system_monitor_cpu">CPU</string>

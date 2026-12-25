@@ -3228,7 +3228,7 @@ index 0000000..a42be6c
 +    <string name="onfirelos_wifi_show_password">Passwort anzeigen</string>
 +    <string name="onfirelos_wifi_signal">Signal %1$s von 4</string>
 +    <string name="onfirelos_wifi_ssid">Netzwerkname</string>
-+    <string name="onfirelos_wifi_summary">Verbinde dich mit dem Internet oder überspringe das für später.</string>
++    <string name="onfirelos_wifi_summary">Verbinde dich mit dem Internet oder überspringe diesen Schritt.</string>
 +</resources>
 diff --git a/res/values-el/onfirelos_strings.xml b/res/values-el/onfirelos_strings.xml
 new file mode 100644

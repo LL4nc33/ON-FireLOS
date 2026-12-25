@@ -1099,31 +1099,31 @@ index 0000000..bb20b6c
 +    <string name="onfirelos_apps_title">Apps</string>
 +    <string name="onfirelos_apps_checking">Suche nach App-Updates</string>
 +    <string name="onfirelos_apps_no_connection">Die App-Liste ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut.</string>
-+    <string name="onfirelos_apps_bad_list">Die App-Liste ist fehlerhaft und wurde nicht verwendet.</string>
-+    <string name="onfirelos_apps_none">Keine der gelisteten Apps ist installiert.</string>
++    <string name="onfirelos_apps_bad_list">Die App-Liste ist fehlerhaft. Versuche es später noch einmal.</string>
++    <string name="onfirelos_apps_none">Keine der Apps, die hier Updates bekommen, ist installiert.</string>
 +    <string name="onfirelos_apps_current">Aktuell</string>
 +    <string name="onfirelos_apps_update">Aktualisieren</string>
 +    <string name="onfirelos_apps_retry">Erneut versuchen</string>
 +    <string name="onfirelos_apps_version_installed">Installiert: <xliff:g id="version">%1$s</xliff:g></string>
 +    <string name="onfirelos_apps_versions">Installiert: <xliff:g id="installed">%1$s</xliff:g>\nVerfügbar: <xliff:g id="available">%2$s</xliff:g> · <xliff:g id="size">%3$s</xliff:g></string>
-+    <string name="onfirelos_apps_closes">Ist <xliff:g id="app">%1$s</xliff:g> gerade offen, schließt Android die App für das Update.</string>
++    <string name="onfirelos_apps_closes">Falls <xliff:g id="app">%1$s</xliff:g> gerade offen ist, wird die App für das Update geschlossen.</string>
 +    <string name="onfirelos_apps_downloading">Lädt <xliff:g id="done">%1$s</xliff:g> von <xliff:g id="size">%2$s</xliff:g> · <xliff:g id="percent">%3$d</xliff:g>%%</string>
 +    <string name="onfirelos_apps_verifying">Download wird geprüft</string>
 +    <string name="onfirelos_apps_installing"><xliff:g id="app">%1$s</xliff:g> wird installiert</string>
 +    <string name="onfirelos_apps_installed">Aktualisiert auf <xliff:g id="version">%1$s</xliff:g></string>
 +    <string name="onfirelos_apps_dialog_title"><xliff:g id="app">%1$s</xliff:g> aktualisieren?</string>
-+    <string name="onfirelos_apps_dialog_message"><xliff:g id="app">%1$s</xliff:g> <xliff:g id="version">%2$s</xliff:g> (<xliff:g id="size">%3$s</xliff:g>) wird geladen, geprüft und installiert. Ist <xliff:g id="app">%1$s</xliff:g> gerade offen, schließt Android die App. Ihre Daten bleiben erhalten.</string>
++    <string name="onfirelos_apps_dialog_message"><xliff:g id="app">%1$s</xliff:g> <xliff:g id="version">%2$s</xliff:g> (<xliff:g id="size">%3$s</xliff:g>) wird heruntergeladen, geprüft und installiert. Falls die App gerade offen ist, wird sie geschlossen. Deine Daten bleiben erhalten.</string>
 +    <string name="onfirelos_apps_error_download">Der Download ist fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.</string>
-+    <string name="onfirelos_apps_error_size">Der Download hat nicht die gelistete Größe. Es wurde nichts installiert.</string>
-+    <string name="onfirelos_apps_error_checksum">Der Download passt nicht zur gelisteten Prüfsumme (SHA-256). Er ist beschädigt oder untergeschoben. Es wurde nichts installiert.</string>
-+    <string name="onfirelos_apps_error_package">Der Download ist nicht die gelistete Version von <xliff:g id="app">%1$s</xliff:g>. Es wurde nichts installiert.</string>
-+    <string name="onfirelos_apps_error_signature">Das Update ist mit einem anderen Schlüssel signiert als das installierte <xliff:g id="app">%1$s</xliff:g>, deshalb hat Android es abgelehnt. <xliff:g id="app">%1$s</xliff:g> bleibt unverändert.</string>
-+    <string name="onfirelos_apps_error_older">Das Update ist älter als das installierte <xliff:g id="app">%1$s</xliff:g>, deshalb hat Android es abgelehnt.</string>
-+    <string name="onfirelos_apps_error_storage">Es ist nicht genug Speicher frei, um das Update zu installieren.</string>
-+    <string name="onfirelos_apps_error_install">Android konnte das Update nicht installieren (<xliff:g id="detail">%2$s</xliff:g>). <xliff:g id="app">%1$s</xliff:g> bleibt unverändert.</string>
++    <string name="onfirelos_apps_error_size">Die heruntergeladene Datei hat die falsche Größe. Es wurde nichts installiert.</string>
++    <string name="onfirelos_apps_error_checksum">Die heruntergeladene Datei ist beschädigt oder wurde verändert (SHA-256 stimmt nicht). Es wurde nichts installiert.</string>
++    <string name="onfirelos_apps_error_package">Die heruntergeladene Datei ist nicht die erwartete Version von <xliff:g id="app">%1$s</xliff:g>. Es wurde nichts installiert.</string>
++    <string name="onfirelos_apps_error_signature">Das Update ist anders signiert als die installierte App und wurde deshalb abgelehnt. <xliff:g id="app">%1$s</xliff:g> bleibt unverändert.</string>
++    <string name="onfirelos_apps_error_older">Das Update ist älter als die installierte Version von <xliff:g id="app">%1$s</xliff:g> und wurde deshalb abgelehnt.</string>
++    <string name="onfirelos_apps_error_storage">Für das Update ist nicht genug Speicher frei.</string>
++    <string name="onfirelos_apps_error_install">Das Update ließ sich nicht installieren (<xliff:g id="detail">%2$s</xliff:g>). <xliff:g id="app">%1$s</xliff:g> bleibt unverändert.</string>
 +    <string name="onfirelos_apps_channel">App-Updates</string>
 +    <string name="onfirelos_apps_notification">App-Updates verfügbar</string>
-+    <string name="onfirelos_apps_notification_text">Antippen zum Ansehen und Installieren.</string>
++    <string name="onfirelos_apps_notification_text">Zum Ansehen und Installieren tippen</string>
 +    <string name="onfirelos_check_now">Suchen</string>
 +</resources>
 diff --git a/res/values-de/onfirelos_history_strings.xml b/res/values-de/onfirelos_history_strings.xml
@@ -1147,8 +1147,8 @@ index 0000000..751fbfa
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- Copyright (C) 2026 The ON-FireLOS Project, Apache-2.0 (AddonSpace). -->
 +<resources>
-+    <string name="onfirelos_no_room_title">Zu wenig Platz für die zusätzlichen Apps</string>
-+    <string name="onfirelos_no_room_message">Im System stecken zusätzliche Apps, etwa die GApps. Sie brauchen %1$s, nach diesem Update bleiben aber nur %2$s dafür. Das Tablet würde danach vielleicht nicht mehr starten, deshalb beginnt das Update nicht und alles bleibt, wie es ist.\n\nMit einem kleineren GApps-Paket (pico) passt es.</string>
++    <string name="onfirelos_no_room_title">Zu wenig Platz für deine zusätzlichen Apps</string>
++    <string name="onfirelos_no_room_message">Du hast zusätzliche Apps im System, zum Beispiel GApps. Sie brauchen %1$s, nach diesem Update wären aber nur noch %2$s frei. Das Tablet würde dann vielleicht nicht mehr starten, deshalb wird das Update nicht installiert.\n\nMit einem kleineren GApps-Paket (pico) passt es.</string>
 +</resources>
 diff --git a/res/values-de/strings.xml b/res/values-de/strings.xml
 index 65f901d..47a28ea 100644

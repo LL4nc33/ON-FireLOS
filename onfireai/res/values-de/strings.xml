@@ -131,9 +131,9 @@
     <string name="chip_calc">Berechnet</string>
     <string name="section_mcp">MCP-Server</string>
     <string name="mcp_add">Server hinzufügen</string>
-    <string name="mcp_add_help">Die Adresse eines MCP-Servers (Streamable HTTP), zum Beispiel http://server:8000/mcp. ON-FireAI kann dann seine Werkzeuge benutzen. Bei riskanten fragt es vorher nach.</string>
+    <string name="mcp_add_help">Die Adresse eines MCP-Servers (Streamable HTTP), zum Beispiel http://server:8000/mcp. ON-FireAI kann dann seine Tools benutzen. Bei riskanten fragt es vorher nach.</string>
     <string name="mcp_key">Schlüssel (optional)</string>
-    <string name="mcp_tools">%1$d Werkzeuge</string>
+    <string name="mcp_tools">%1$d Tools</string>
     <string name="mcp_off">Aus</string>
     <string name="mcp_error">%1$s</string>
     <string name="mcp_none">Noch keiner</string>

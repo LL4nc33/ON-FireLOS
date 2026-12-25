@@ -299,7 +299,7 @@ index 4247ced..9044d7d 100644
      <string name="status_bar_title">Statusleiste</string>
      <string name="status_bar_quick_qs_pulldown_title">Schnelles Öffnen</string>
 +    <string name="status_bar_auto_hide_title">In Apps ausblenden</string>
-+    <string name="status_bar_auto_hide_summary">Mehr Platz für Apps. Vom oberen Rand nach unten wischen zeigt sie an; auf dem Startbildschirm bleibt sie sichtbar</string>
++    <string name="status_bar_auto_hide_summary">Mehr Platz für Apps. Wische vom oberen Rand nach unten, um sie einzublenden. Auf dem Startbildschirm bleibt sie sichtbar</string>
      <string name="status_bar_quick_qs_pulldown_summary">Herunterziehen der Benachrichtigungsleiste am %1$s Rand öffnet die Schnelleinstellungen</string>
      <string name="status_bar_quick_qs_pulldown_summary_left">linken</string>
      <string name="status_bar_quick_qs_pulldown_summary_right">rechten</string>

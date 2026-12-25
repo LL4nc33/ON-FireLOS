@@ -802,7 +802,7 @@ index 00000000..1e9cd8c3
 +<?xml version="1.0" encoding="utf-8"?>
 +<!-- ON-FireLOS (settingslib-ime-always-on.py). -->
 +<resources>
-+    <string name="onfirelos_ime_always_on">Die einzige Tastatur bleibt immer an</string>
++    <string name="onfirelos_ime_always_on">Die einzige Tastatur lässt sich nicht ausschalten</string>
 +</resources>
 diff --git a/packages/SettingsLib/res/values-de/onfirelos_strings.xml b/packages/SettingsLib/res/values-de/onfirelos_strings.xml
 new file mode 100644

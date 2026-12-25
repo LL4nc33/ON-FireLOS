@@ -1374,16 +1374,16 @@ index 0000000..77b3a07
 +     limitations under the License.
 +-->
 +<resources>
-+    <string name="edge_gestures_title">Randgesten</string>
-+    <string name="edge_gestures_summary">Vom linken Rand hineinwischen geht zurück, vom rechten Rand vor</string>
-+    <string name="edge_gestures_long_swipe_title">Apps mit langem Wischen wechseln</string>
-+    <string name="edge_gestures_long_swipe_summary">Langes Wischen von links öffnet die zuvor benutzte App, von rechts wieder zurück</string>
-+    <string name="edge_gestures_width_title">Randbereich</string>
++    <string name="edge_gestures_title">Gesten am Bildschirmrand</string>
++    <string name="edge_gestures_summary">Wische vom linken Rand, um zurückzugehen, und vom rechten Rand, um vorzugehen</string>
++    <string name="edge_gestures_long_swipe_title">Mit langem Wischen die App wechseln</string>
++    <string name="edge_gestures_long_swipe_summary">Von links öffnet sich die zuletzt benutzte App, von rechts geht es wieder zurück</string>
++    <string name="edge_gestures_width_title">Breite des Randbereichs</string>
 +    <string name="edge_gestures_width_narrow">Schmal</string>
 +    <string name="edge_gestures_width_medium">Mittel</string>
 +    <string name="edge_gestures_width_wide">Breit</string>
 +    <string name="battery_protection_title">Akku schonen</string>
-+    <string name="battery_protection_summary" formatted="false">Lädt nur bis 80 % – für ein Tablet, das dauerhaft am Strom hängt</string>
++    <string name="battery_protection_summary" formatted="false">Lädt nur bis 80 %. Gut für ein Tablet, das dauerhaft am Strom hängt</string>
 +</resources>
 diff --git a/res/values-de/onfirelos_tts_strings.xml b/res/values-de/onfirelos_tts_strings.xml
 new file mode 100644
@@ -1396,7 +1396,7 @@ index 0000000..9e8389b
 +<resources>
 +    <string name="onfirelos_tts_more_voices">Mehr Stimmen</string>
 +    <string name="onfirelos_tts_google">Sprachdienste von Google</string>
-+    <string name="onfirelos_tts_google_summary">Die natürlichste Stimme, aus dem Play-Katalog über Aurora Store</string>
++    <string name="onfirelos_tts_google_summary">Klingt am natürlichsten. Du bekommst sie im Aurora Store</string>
 +</resources>
 diff --git a/res/values-de/strings.xml b/res/values-de/strings.xml
 index 4680513..bedcd59 100644

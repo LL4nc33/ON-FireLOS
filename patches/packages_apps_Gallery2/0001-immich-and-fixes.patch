@@ -1547,7 +1547,7 @@ index 0000000..7ba61d5
 +    <string name="immich_upload_failed">%1$d konnten nicht hochgeladen werden</string>
 +    <string name="immich_already_there">Schon auf dem Server: %1$d</string>
 +    <string name="immich_not_set_up">Richte zuerst Immich in der Galerie ein</string>
-+    <string name="immich_error_auth">Immich nimmt den API-Schlüssel nicht an</string>
++    <string name="immich_error_auth">Immich hat den API-Schlüssel abgelehnt</string>
 +    <string name="immich_error_unreachable">Server nicht erreichbar (%1$s)</string>
 +    <string name="immich_server_section">Server</string>
 +    <string name="immich_server_hint">Adresse, z. B. http://192.168.1.10:2283</string>
