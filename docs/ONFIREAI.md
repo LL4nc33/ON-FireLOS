@@ -492,7 +492,7 @@ Google's services); it speaks German with its network voice, so only online
   - The model is not part of the ROM: it took the room Google's apps and an update's
     backup need in the system partition. It is loaded once, only when wanted: the switch
     *Understand German/English on the tablet* at the end of the setup (on by default on a
-    German or English tablet), *Erkennungsmodell* / *Speech model on the tablet* under Listening in the
+    German or English tablet), *Offline-Spracherkennung* / *Speech model on the tablet* under Listening in the
     settings, or choosing *On the tablet* there. On a tablet set
     to a third language nothing is loaded on its own; those go through a Whisper server. Each file is checked against its size and SHA-256 before it counts; a
     broken-off download goes on where it stopped (also after a restart), a wrong file is
