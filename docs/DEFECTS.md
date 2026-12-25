@@ -926,6 +926,7 @@ light mode, plus a review of all patches for UI faults. What it turned up:
 | **White notifications at night** | `NotificationColorUtil.shouldUseDark()` treats the default background as white, whatever the theme. A dark card alone would have put dark text on it | the default resolved to the theme's background before the text colour is picked; night colours for card, action row and list; SystemUI refreshes cards already shown when the mode switches (it read their colours once) |
 | **Files: green bar at night** | `values-sw720dp` outranks `values-night`, so the tablet's own value won over the night one | `values-sw720dp-night` |
 | **Calendar side panel unreadable at night** | the mini month and the calendar list are light Holo nine-patches; with white text on them the numbers vanished | night drawables and a night copy of the layout |
+| **Calendar dimmed the wrong days at night** | in the dark theme the past was drawn lighter than what is still to come | the two night colours swapped: the past is darker now, up to the current minute, as in the light theme |
 | **Dark green buttons on dark grey** | Settings dialogs use a DeviceDefault theme that takes the light accent even with the dark overlay on | at night the light accent resolves to the dark one |
 | **Recorder** | titles and icons on its two coloured halves were 34% black; its notification's *Stop* was coloured `#f8f8f8` and could hardly be read on either background | light text on the halves, the notification in the accent |
 | **Contacts at night** | the search's back arrow and *Add contacts* used the toolbar colour, dark grey at night | night copies of the two layouts |
@@ -1359,6 +1360,14 @@ Tested: 6 resets in a row, 3 with the browser killed in the middle of
 the lockup. No reboot, system_server, launcher and SystemUI kept their
 processes, nothing crashed, and the driver was back at its usual memory
 within a minute each time.
+
+Added in 1.32, found by kyd12345 on XDA
+([post](https://xdaforums.com/posts/90840482/)) in the same driver: the debug
+dump written after a GPU fault read the registers once without the power lock,
+so power management could switch the GPU off in the middle of it, and one error
+path returned without giving the lock back. The dump now always takes the lock
+and always releases it. Taken over from reading the code; the faults themselves
+were not reproduced here.
 
 ### Browser: YouTube from 720p, and videos that stopped
 

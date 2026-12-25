@@ -1,0 +1,45 @@
+diff --git a/drivers/misc/mediatek/gpu/mt8173/1.5_ED3830101/services/server/common/pvrsrv.c b/drivers/misc/mediatek/gpu/mt8173/1.5_ED3830101/services/server/common/pvrsrv.c
+index f537c9d..27ac169 100644
+--- a/drivers/misc/mediatek/gpu/mt8173/1.5_ED3830101/services/server/common/pvrsrv.c
++++ b/drivers/misc/mediatek/gpu/mt8173/1.5_ED3830101/services/server/common/pvrsrv.c
+@@ -2647,8 +2647,15 @@ IMG_VOID IMG_CALLCONV PVRSRVDebugRequest(IMG_UINT32 ui32VerbLevel, DUMPDEBUG_PRI
+ 
+ 	PVR_DUMPDEBUG_LOG(("------------[ PVR DBG: START ]------------"));
+ 
++	/* ON-FireLOS: level 0 is for RGXStart only, which holds the power lock.
++	 * Clients may ask for it too, so give them the locked low level. */
++	if (ui32VerbLevel == DEBUG_REQUEST_VERBOSITY_LOW_NO_POWER_LOCK)
++	{
++		ui32VerbLevel = DEBUG_REQUEST_VERBOSITY_LOW;
++	}
++
+ 	/* For each verbosity level */
+-	for (j=0;j<(ui32VerbLevel+1);j++)
++	for (j=DEBUG_REQUEST_VERBOSITY_LOW;j<=ui32VerbLevel;j++)
+ 	{
+ 		/* For each requester */
+ 		for (i=0;i<g_psDebugTable->ui32RequestCount;i++)
+diff --git a/drivers/misc/mediatek/gpu/mt8173/1.5_ED3830101/services/server/devices/rgx/rgxdebug.c b/drivers/misc/mediatek/gpu/mt8173/1.5_ED3830101/services/server/devices/rgx/rgxdebug.c
+index 8a6e198..ce99ecb 100644
+--- a/drivers/misc/mediatek/gpu/mt8173/1.5_ED3830101/services/server/devices/rgx/rgxdebug.c
++++ b/drivers/misc/mediatek/gpu/mt8173/1.5_ED3830101/services/server/devices/rgx/rgxdebug.c
+@@ -2517,7 +2517,9 @@ IMG_VOID RGXDumpDebugInfo(DUMPDEBUG_PRINTF_FUNC *pfnDumpDebugPrintf,
+ {
+ 	IMG_UINT32 i;
+ 
+-	for(i=0;i<=DEBUG_REQUEST_VERBOSITY_MAX;i++)
++	/* ON-FireLOS: not from level 0, that one reads the registers without the
++	 * power lock while the GPU may be powering down. */
++	for(i=DEBUG_REQUEST_VERBOSITY_LOW;i<=DEBUG_REQUEST_VERBOSITY_MAX;i++)
+ 	{
+ 		RGXDebugRequestProcess(pfnDumpDebugPrintf, psDevInfo, i);
+ 	}
+@@ -3027,7 +3029,7 @@ IMG_VOID RGXDebugRequestProcess(DUMPDEBUG_PRINTF_FUNC *pfnDumpDebugPrintf,
+ 			if (eError != PVRSRV_OK)
+ 			{
+ 				PVR_DPF((PVR_DBG_ERROR, "RGXDebugRequestProcess: Error retrieving RGX power state. No debug info dumped."));
+-				return;
++				goto Exit; /* ON-FireLOS: returning here kept the power lock. */
+ 			}
+ 
+ 			bRGXPoweredON = (ePowerState == PVRSRV_DEV_POWER_STATE_ON);
