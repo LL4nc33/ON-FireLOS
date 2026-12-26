@@ -1501,6 +1501,24 @@ supported" and leaves it to the scan Android already makes every 20 minutes in
 that state; switching the screen on searches at once, as before (reconnected
 within 5s in the test).
 
+### ON-FireAI started by itself with a single wake word
+
+With "Alexa" as the wake word ON-FireAI came up 3 times in one day without anyone having
+said it. The keyword model was pushed towards the word (boost 1.5, the
+library's default is 1.0) and let it pass easily (threshold 0.2): in 28h of German speech
+from public recordings (14.3h, once clean and once with noise) it heard "Alexa" 36 times
+where nobody said it. From 1.32 a single word gets 0.5 and 0.25: 2 times, and the
+word itself is heard about as often (295 of 315 instead of 293; in loud noise 204
+instead of 225). A phrase such as "Hey Fire" keeps the old values: it never
+started by itself in that speech, and the push helps it to be heard.
+
+### API keys were readable while typed
+
+In ON-FireAI's setup and settings the fields for API keys and tokens showed the key in
+clear text instead of dots. `setSingleLine()` was called after
+`setInputType()`, and it replaces the dots with its own plain display. The order is
+turned round from 1.32.
+
 ## Found, documented, not fixed
 
 ### No newer browser engine for Android 9

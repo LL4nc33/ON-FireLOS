@@ -713,8 +713,9 @@ public class SettingsActivity extends Activity {
         final EditText field = new EditText(this);
         field.setText(value);
         field.setSelection(field.getText().length());
-        field.setInputType(inputType);
+        // Before the type: afterwards it would undo the dots of a password field.
         field.setSingleLine(true);
+        field.setInputType(inputType);
         final FrameLayout box = new FrameLayout(this);
         box.setPadding(mPage.dp(24), mPage.dp(8), mPage.dp(24), 0);
         box.addView(field);

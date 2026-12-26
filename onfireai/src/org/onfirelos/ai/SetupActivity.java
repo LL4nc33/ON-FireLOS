@@ -138,8 +138,9 @@ public class SetupActivity extends Activity {
         final EditText e = new EditText(this);
         e.setHint(hint);
         e.setText(value);
-        e.setInputType(type);
+        // Before the type: afterwards it would undo the dots of a password field.
         e.setSingleLine(true);
+        e.setInputType(type);
         // A password field falls back to monospace; keep the page's type.
         e.setTypeface(Typeface.DEFAULT);
         e.setBackgroundResource(R.drawable.field_bg);
@@ -393,7 +394,7 @@ public class SetupActivity extends Activity {
         // Without the keyword model in this build, the row would only be a dead switch.
         final Switch wake = WakeWord.available() ? new Switch(this) : null;
         if (wake != null) {
-            wake.setText(R.string.setup_wake);
+            wake.setText(getString(R.string.setup_wake, WakeWord.word(this)));
             wake.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
             wake.setTextColor(getColor(R.color.on_background));
             wake.setChecked(WakeWord.wanted(this));

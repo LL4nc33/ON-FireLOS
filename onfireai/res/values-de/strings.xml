@@ -405,7 +405,7 @@
     <string name="setup_listen_line">Damit ich dich verstehe, brauche ich einen Whisper-Server, zum Beispiel faster-whisper auf deinem Rechner. Ohne ihn kannst du mir schreiben. Du kannst ihn jederzeit später eintragen.</string>
     <string name="setup_whisper_hint">Whisper-Server (optional)</string>
     <string name="setup_whisper_help">Ein Server mit /v1/audio/transcriptions. Mit einer Grafikkarte versteht er dich in unter 1 Sekunde.</string>
-    <string name="setup_wake">Mit „Hey Fire“ starten</string>
+    <string name="setup_wake">Mit „%1$s“ starten</string>
     <string name="setup_wake_help">Bis du das sagst, verlässt nichts das Tablet. Um den Akku zu schonen, geht das zunächst nur beim Laden.</string>
     <string name="setup_back">Zurück</string>
     <string name="setup_done">Fertig</string>

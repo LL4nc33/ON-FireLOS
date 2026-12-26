@@ -333,6 +333,22 @@ listening.
   hears a word depends on where it falls in its processing steps, and what one
   cuts badly the other catches (offline with recorded words: 63 instead of 56
   of 75). One word heard by both counts once.
+- A single word starts by accident more easily than a phrase, so from 1.32 the model
+  gets less of a push towards it (boost 0.5 and threshold 0.25; a phrase keeps 1.5
+  and 0.2). Measured offline with public recordings, the two listeners as on the
+  tablet. False starts are from the 14.3h of German speech in FLEURS:
+
+  | word | setting | heard, clean | heard, loud noise | false starts |
+  |---|---|---|---|---|
+  | "Alexa" | before | 293 of 315 | 225 | 36 in 28h (with and without noise) |
+  | "Alexa" | 1.32 | 295 | 204 | 2 in 28h |
+  | "Jarvis" | before | 334 of 384 | 254 | 2 in 14h |
+  | "Jarvis" | 1.32 | 324 | 233 | 1 in 14h |
+  | "Hey Fire", "Hey Jarvis" | unchanged | not measured | not measured | 0 in 14h |
+
+  Why a phrase keeps its push: recordings of another one, "view glass", were heard
+  385 instead of 374 of 399 times with it. "Computer" is a German word too: said in a conversation, it starts ON-FireAI.
+  With a phrase such as "Hey Computer" that does not happen as easily.
 - Over the tablet's own music: the speaker is a few cm from the microphone, so
   music at half volume arrives louder than a voice across the room (measured
   on the test device: music 600-1000, a voice 450, room 150; without help 7 of 40

@@ -319,7 +319,13 @@ public class WakeWord extends Service {
         config.modelConfig.modelType = "zipformer2";
         config.modelConfig.numThreads = 1;
         config.keywordsFile = "wakewords.txt";
-        config.keywordsThreshold = Prefs.get(this).getFloat(Prefs.WAKE_THRESHOLD, 0.2f);
+        // A single word needs little help: with 1.5 / 0.2 "Alexa" started 36 times in 28 h of
+        // German speech, with 0.5 / 0.25 twice, and is heard about as often. A phrase never
+        // started by itself and is heard less often without the help.
+        final boolean phrase = word(this).trim().contains(" ");
+        config.keywordsScore = phrase ? 1.5f : 0.5f;
+        config.keywordsThreshold = Prefs.get(this).getFloat(Prefs.WAKE_THRESHOLD,
+                phrase ? 0.2f : 0.25f);
         return config;
     }
 

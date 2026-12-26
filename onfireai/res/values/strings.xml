@@ -410,7 +410,7 @@
     <string name="setup_listen_line">To understand you I need a Whisper server, e.g. faster-whisper on your computer. Without one you can write to me; it can be added any time.</string>
     <string name="setup_whisper_hint">Whisper server (optional)</string>
     <string name="setup_whisper_help">A server with /v1/audio/transcriptions. Best with a graphics card: then it understands you in under a second.</string>
-    <string name="setup_wake">Listen for “Hey Fire”</string>
+    <string name="setup_wake">Listen for “%1$s”</string>
     <string name="setup_wake_help">The word is recognised here on the tablet; nothing leaves it before. By default only while charging.</string>
     <string name="setup_back">Back</string>
     <string name="setup_done">Done</string>
