@@ -9,7 +9,8 @@ This erases everything on the tablet and is not undone with two clicks.
 - **Amazon's services are gone afterwards.** Prime Video, Alexa, FreeTime, the
   Appstore and anything you bought there. Kindle and Prime Video exist as apps
   in the Play catalogue, which the built-in Aurora Store reaches; whether they
-  run without Google's services was not tested here.
+  run without Google's services was not tested here. What streaming apps need
+  from the tablet is in [Status](STATUS.md), *Streaming: Widevine L1*.
 - **Unlocking touches the preloader.** If power is lost while that happens, the
   device cannot be recovered without a serial cable and a Linux machine. So:
   battery above 30%, cable straight into the computer, not through a hub.

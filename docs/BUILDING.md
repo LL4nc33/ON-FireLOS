@@ -37,6 +37,15 @@ first build, not after - and build:
 cd /root/los16 && source build/envsetup.sh && breakfast suez && mka bacon
 ```
 
+Start every build with the same `PATH`. `build/make/core/ccache.mk` takes the
+compiler wrapper from `which ccache`. On Ubuntu 22.04 `/bin` is a link to `/usr/bin`,
+so with `/bin` first in `PATH` (as some container tools start a shell) the wrapper is
+`/bin/ccache` instead of `/usr/bin/ccache`. The build then says
+`CC_WRAPPER ("/usr/bin/ccache" -> "/bin/ccache")`, every compile command is a new one
+and ninja builds them all again. With
+`export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin` in front,
+a build after a small change runs about 200 steps in 5 minutes.
+
 The order matters twice. The device tree's list of drivers to extract
 (`proprietary-files.txt`) is changed by this project's patch - Amazon's copy of
 an audio effect library is left out in favour of the one built from source -

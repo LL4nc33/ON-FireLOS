@@ -16083,7 +16083,7 @@ index 36defa3..5692d43 100644
 +# compress 2.5:1 to 3:1, so 512 MB of ZRAM hold about 1.5 GB.
 +/dev/block/zram0    none    swap    defaults    zramsize=1073741824,max_comp_streams=4
 diff --git a/rootdir/etc/init.mt8173.rc b/rootdir/etc/init.mt8173.rc
-index 40e69c4..552ab89 100755
+index 40e69c4..5fda430 100755
 --- a/rootdir/etc/init.mt8173.rc
 +++ b/rootdir/etc/init.mt8173.rc
 @@ -1,5 +1,33 @@
@@ -16401,7 +16401,7 @@ index 40e69c4..552ab89 100755
      oneshot
  
  # IMG GPU init
-@@ -910,13 +1051,22 @@ service rpmb_svc /vendor/bin/rpmb_svc
+@@ -910,13 +1051,41 @@ service rpmb_svc /vendor/bin/rpmb_svc
      group system drmrpc
      disabled
  
@@ -16427,6 +16427,25 @@ index 40e69c4..552ab89 100755
 +# percent, 0 = off. The kernel stops charging there and resumes 5 % below.
 +on property:persist.sys.charge_limit=*
 +    write /sys/devices/mediatek,battery_common/Charge_Limit ${persist.sys.charge_limit}
++
++# ON-FireLOS: HD streaming (Settings > Display): 1 = Widevine L1, 0 = L3,
++# unset = the default from the build. liboemcrypto reads
++# mtk_in_house_tee_support when the Widevine HAL starts. On boot the property
++# is set before the HAL starts (persistent properties are loaded before
++# early-boot, the HAL starts in boot); a change later restarts the HAL.
++on early-boot && property:persist.sys.widevine_hd=0
++    setprop mtk_in_house_tee_support 0
++
++on early-boot && property:persist.sys.widevine_hd=1
++    setprop mtk_in_house_tee_support 1
++
++on property:sys.boot_completed=1 && property:persist.sys.widevine_hd=0 && property:mtk_in_house_tee_support=1
++    setprop mtk_in_house_tee_support 0
++    restart drm-widevine-hal-1-0
++
++on property:sys.boot_completed=1 && property:persist.sys.widevine_hd=1 && property:mtk_in_house_tee_support=0
++    setprop mtk_in_house_tee_support 1
++    restart drm-widevine-hal-1-0
 diff --git a/rootdir/etc/onfirelos-cache.rc b/rootdir/etc/onfirelos-cache.rc
 new file mode 100644
 index 0000000..58b48a2
@@ -18731,7 +18750,7 @@ index ea85342..9cc5c96 100644
  # Graphics
  TARGET_LD_SHIM_LIBS += \
 diff --git a/system.prop b/system.prop
-index 3deef57..db5d822 100644
+index 3deef57..ccef5b1 100644
 --- a/system.prop
 +++ b/system.prop
 @@ -1,5 +1,3 @@
@@ -18750,7 +18769,7 @@ index 3deef57..db5d822 100644
  ro.board.platform=mt8173
  ro.camera.sound.forced=0
  ro.carrier=wifi-only
-@@ -27,3 +28,51 @@ service.wcn.coredump.mode=2
+@@ -27,3 +28,53 @@ service.wcn.coredump.mode=2
  service.wcn.driver.ready=no
  wifi.direct.interface=p2p0
  wifi.interface=wlan0
@@ -18790,13 +18809,15 @@ index 3deef57..db5d822 100644
 +# CameraSource takes real YUV data in shared memory.
 +ro.camera.recording.yuv_only=true
 +
-+# ON-FireLOS: Widevine L1. liboemcrypto only uses MediaTek's TEE (L1) when this
++# ON-FireLOS: Widevine. liboemcrypto only uses MediaTek's TEE (L1) when this
 +# property is 1 - without the "ro." its strings spell. With 0 Widevine reports L3
 +# and the normal decoders do the work. L1 needs the secure decoders from Fire OS 5
 +# (OMX.MTK.VIDEO.DECODER.*.secure); what they need on Android 9 is in
 +# libshims/oemcrypto.cpp, frameworks/av (OMXNodeInstance.cpp), the allocator patch
 +# in patches/hardware/interfaces and sepolicy/onfirelos.te.
-+mtk_in_house_tee_support=1
++# The default is L3, the level streaming apps were confirmed with. L1 is switched
++# on in Settings > Display > HD streaming (persist.sys.widevine_hd, init.mt8173.rc).
++mtk_in_house_tee_support=0
 +
 +# ON-FireLOS: this tablet has no modem, so Build.getRadioVersion() is null.
 +# Aurora Store (4.8.5 and later) drops a device profile without it, claims to be

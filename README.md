@@ -12,7 +12,7 @@ later.
 - **App list** with your most used apps on top, its own swipe apart from the app switcher
 - **Camera** (photo, video), Bluetooth, 5GHz Wi-Fi
 - **Browser ON-Jelly (Chromium 138):** passkeys without Google, ad blocking, web apps, reader, picture in picture
-- **YouTube** smooth up to 1080p, **Widevine L3** for streaming apps (SD)
+- **YouTube** smooth up to 1080p, streaming apps with Widevine L3 and **L1 as a switch** in Settings
 - **Clock with weather**, *Today* widget, network location without Google
 - **Gallery** with Immich backup
 - **No Google needed:** Droid-ify, Aurora Store
@@ -72,7 +72,9 @@ later.
 ## Requirements
 
 - FireHD10 2017 (KFSUWI), **unlocked with TWRP** via
-  [amonet](https://xdaforums.com/t/unlock-root-twrp-unbrick-fire-hd-10-2017-suez.3913639/)
+  [amonet](https://xdaforums.com/t/unlock-root-twrp-unbrick-fire-hd-10-2017-suez.3913639/).
+  Newer Fire OS versions are above what the unlock can do: check the 3 bootloader
+  versions in [docs/INSTALLATION.md](docs/INSTALLATION.md) first
 - A computer with [`adb`](https://developer.android.com/tools/releases/platform-tools)
 
 ## Install

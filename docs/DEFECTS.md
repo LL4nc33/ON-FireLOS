@@ -1276,6 +1276,9 @@ Now: L1, system ID 7472 - Amazon's keybox survived the unlock - and HDCP up to
 2.2, with SELinux enforcing and no denial. 8 users on XDA reported SD only
 ([post](https://xdaforums.com/posts/86447993/), [post](https://xdaforums.com/posts/87497527/)).
 
+That was the licence side only. Video with L1 did not play until 1.33: see
+*Widevine L1: the secure decoders from Fire OS 5 on Android 9* below.
+
 ### Battery apps showed 0mA
 
 The fuel gauge measures the current in and out of the battery, counts the
@@ -1510,7 +1513,8 @@ from public recordings (14.3h, once clean and once with noise) it heard "Alexa" 
 where nobody said it. From 1.32 a single word gets 0.5 and 0.25: 2 times, and the
 word itself is heard about as often (295 of 315 instead of 293; in loud noise 204
 instead of 225). A phrase such as "Hey Fire" keeps the old values: it never
-started by itself in that speech, and the push helps it to be heard.
+started by itself in that speech, and the push helps it to be heard. In daily use
+since 1.32 it has not come up by itself again.
 
 ### API keys were readable while typed
 
@@ -1518,6 +1522,155 @@ In ON-FireAI's setup and settings the fields for API keys and tokens showed the 
 clear text instead of dots. `setSingleLine()` was called after
 `setInputType()`, and it replaces the dots with its own plain display. The order is
 turned round from 1.32.
+
+### A bright line above and left of the notification cards on the lock screen
+
+One pixel of undimmed wallpaper showed above and left of the cards (#7).
+`NotificationStackScrollLayout` drew the rounded background behind them in
+`SRC` mode. Its anti-aliased edge pixels replaced the dimming scrim instead of
+blending with it, and the GPU fills such pixels only at the top and on the
+left. The background is now always blended normally; the scrim leaves that area
+out anyway, so the colour inside stays the same. Measured on the device: the row
+above the card is (75, 97, 95) next to (76, 98, 96) in the scrim, before it was
+(186, 241, 236). Shrinking the area the scrim leaves out had not helped.
+
+### An update could leave GApps restored only in part
+
+Reported after an update from 1.28 to 1.29 with GApps added by hand: an endless
+boot animation (#4). `backuptool.sh` saves the added files, the new system is
+written over the partition, and the files are copied back. Nothing compared
+their size with the room that is left, and failed copies went unnoticed.
+
+The sizes in the releases' transfer lists: 1.26 to 1.30 fill 1344MiB of the
+partition's 1589MiB, 245MiB stay free, and 16MiB of those nobody can write:
+ext4 keeps them back, in TWRP too (tried). OpenGApps lists pico at about 257MiB
+without Google's speech engine and 319MiB with it, less the apps it replaces;
+measured, it took about 250MB without it. So there was not enough room. 1.31
+fills about 1215MiB and leaves about 355MiB.
+
+That this was the cause of the report is likely, not proven: 1.27 to 1.28
+worked for the same person, and all of these versions are the same size.
+
+Fixed for the future in 2 places. The package compares the saved files with the
+new system's size (second line of `system.transfer.list`) and stops with
+`E3010` before it writes. The updater does the same before the download and
+before the restart, with a message that names both sizes.
+
+Tested on a Fire HD 10 (2017) with placeholder files and an `addon.d` script in place
+of real GApps: 366MiB, more than the 354MiB left: the package stopped with `E3010`,
+TWRP went back to its menu without a loop, the tablet started unchanged and the updater
+reported the failed update. 298MiB: the update went through, the files came back byte
+for byte. The updater warned before the download and again before the restart.
+
+### Aurora Store: "There was a problem parsing the package"
+
+Reported on XDA for 1.31 ([post](https://xdaforums.com/posts/90878447/)): most apps
+from Aurora Store downloaded, then failed to install. Reproduced with Telegram.
+
+The package Google sent needs Android 12L (`Requires newer sdk version #32`). Aurora
+had told Google it was a Pixel 9a with Android 15. From 4.8.5 on (in the ROM since
+1.31) Aurora checks the tablet's own profile and requires `Build.RADIO`, the modem's
+version. This tablet has no modem, `Build.getRadioVersion()` is null, so Aurora
+dropped the profile and used its default, the Pixel.
+
+From 1.33 the ROM sets `gsm.version.baseband=unknown`. Aurora then reports the tablet
+as it is (Android 9, 240dpi), and Telegram installs.
+
+### Widevine L1: the secure decoders from Fire OS 5 on Android 9
+
+Reported on XDA ([post](https://xdaforums.com/posts/90860558/), #5): Netflix plays,
+Prime Video does not. Netflix asks for L3 by itself. Prime Video goes by the level the
+tablet reports, and that was L1 from 1.23 on: Amazon's keybox survived the unlock, but
+nothing could be decoded with it.
+
+With L1 the picture never leaves the TEE. Widevine decrypts into protected memory,
+`OMX.MTK.VIDEO.DECODER.AVC.secure` and `.HEVC.secure` decode from there into protected
+buffers, and the display reads those. Both decoders are from Fire OS 5 (Android 5.1).
+On Android 9, 5 things stood in the way:
+
+| | what happened | fix |
+|---|---|---|
+| 1 | The decoder names its input buffer by a number from the TEE and puts it in `pBuffer`. Android 9 only carries a native handle to the player and the DRM HAL (`LWOmxNode::allocateSecureBuffer` drops the rest), so there was nothing to decrypt into: `queueCSDInputBuffer failed w/ error -22` | `OMXNodeInstance` wraps the number in a native handle. `libshim_oemcrypto` takes it out again in front of MediaTek's `MTK_MODULAR_DRM_Crypto_DecryptCTR`. `liboemcrypto` finds that function with `dlsym`, so the shim answers `dlsym` |
+| 2 | `OnEmptyBufferDone` reads a fence out of the input buffer when the output port is in metadata mode. Here the buffer is a number, not memory: `media.codec` crashed in `retrieveFenceFromMeta_l` | skipped for these buffers |
+| 3 | The allocator service may not open `/dev/trustzone`: `MTKSecureAlloc: open tz_uree fail`, `dequeueBuffer failed: NO_MEMORY` | one rule in `sepolicy/onfirelos.te` |
+| 4 | The allocator service frees its copy of a buffer as soon as it has answered. Ordinary memory stays alive through the file descriptor, the TEE counts references to protected memory by number only. When the service was faster than SurfaceFlinger's import, the memory was gone: `UREE_ReferenceSecurechunkmem failed`, then `alloc_mva_sec failed` and `DISP_CMDQ_SECURE violation` in the kernel log for every frame in that buffer, on screen as green frames. 9 of 125 buffers in 6 of 11 playbacks | the service keeps protected buffers for 1s (`patches/hardware/interfaces/0005` in the device tree) |
+| 5 | Both decoders were missing in `media_codecs_mediatek_video.xml` | declared as Fire OS did |
+
+Tested on a Fire HD 10 (2017) with Google's Widevine test clips (`wvmedia/cenc`, licence
+from Google's test proxy), played by a small app into a `SurfaceView`, SELinux enforcing:
+
+| | result |
+|---|---|
+| H.264 and H.265 with all 5 fixes | 22 playbacks, 345 protected buffers, none lost, no error in the kernel log |
+| 1920x856, both codecs | 500 frames in 8.3s, 60 per second |
+| change between 854x380 and 1920x856 in the running decoder | plays on, both codecs, both directions |
+| 6 playbacks in a row | open files, threads and memory of the allocator, SurfaceFlinger, `media.codec`, the composer and `mediadrmserver` unchanged |
+
+A screenshot cannot show a protected picture (`FB is protected: PERMISSION_DENIED`), so
+the picture was checked by eye on the tablet. What a run leaves in the logs is checked
+with the kernel log followed for the whole playback.
+
+1 streaming app was tested, Pluto TV 17.6.0 from the Play catalogue, a film for about
+3 minutes: `OEMCrypto_Initialize Level 1 success`, `OMX.MTK.VIDEO.DECODER.AVC.secure`,
+10 protected buffers, none lost, no error in the kernel log, new frames on the video
+layer the whole time. The stream stayed at 426x240, and it did the same with L3 and the
+ordinary decoder, so that is the service and not the level. The picture itself was not
+looked at: the app's window refuses screenshots with either level.
+
+Not tested: Prime Video itself (no account at hand), other apps, and VP9 with L1, which
+is therefore not declared.
+
+1 message stays: the decoder sets `mtk_sec_enable=svp_mode` on every protected playback.
+Nothing in the system reads it, SELinux refuses it, the log gets 1 denial.
+
+#### The way back: a switch between L1 and L3
+
+Nothing falls back by itself. An app asks for the level once when it starts; if L1
+then fails, it shows an error and does not try L3. Up to here the only way back was a
+command as root that lasted until the next restart.
+
+Now: *Settings > Display > HD streaming*. On is L1, off is L3 with the ordinary
+decoders (SD). The switch writes `persist.sys.widevine_hd`. Init sets
+`mtk_in_house_tee_support` from it, which `liboemcrypto` reads when the Widevine HAL
+starts: on boot in `early-boot`, before the HAL starts, later together with a restart
+of the HAL (`drm-widevine-hal-1-0`). An app that is playing has to be started again.
+While the switch was never used, the default of the build applies (`system.prop`).
+That default is L3: a wrong L3 costs HD, a wrong L1 costs the picture, and L1 is
+proven with test clips and 1 app only.
+
+Tested on a Fire HD 10 (2017) with the test app and clips from above, SELinux
+enforcing, the level not forced by the app:
+
+| | result |
+|---|---|
+| never used, after a flash | L3, the switch shows off |
+| off | the app gets L3, H.264 and H.265 play with `OMX.MTK.VIDEO.DECODER.AVC` and `.HEVC`, picture on the screenshot |
+| on | L1, `.AVC.secure` and `.HEVC.secure`, 480p and 1080p, no buffer lost, no error in the kernel log |
+| restart with off, restart with on | the level is kept, the HAL starts 1 time on boot and is not restarted after it |
+| off and on within 1s | the HAL stays in `restarting` for a few seconds (init spaces 2 restarts 5s apart), then L1 plays |
+
+1 run failed: the first one right after the test app was installed ended at the licence
+request, before any decoding. The next run, a run in a new process and the first run
+after a restart passed; not reproduced, cause not found.
+
+### H.265: zoomed picture after a change of resolution
+
+Found while testing L1, and the same without DRM: after a change from 854x380 to
+1920x856 in the running decoder the screen showed the top left 854x380 of the larger
+picture, blown up. H.264 and VP9 were right, so YouTube never showed it.
+
+`OMX.MTK.VIDEO.DECODER.HEVC` announces the new crop before it asks for new buffers
+(`PortSettingsChanged` for `0x7f00001c`, then for the port). `ACodec` asks for the crop
+again when the new buffers are in place, and at that moment the decoder still answers
+with the old one. The other way round, from large to small, the old crop did not fit
+the new buffers and `ACodec` fell back to the whole buffer, 4 lines too many.
+
+`ACodec` now asks a MediaTek decoder once more with the first frame out of the new
+buffers. By then the answer is right.
+
+Tested on a Fire HD 10 (2017) with screenshots, L3 and unprotected clips: H.265, H.264
+and VP9, each from small to large and back. The whole picture in all 6 cases, with L1
+the same crop in the log.
 
 ## Found, documented, not fixed
 
@@ -1654,17 +1807,6 @@ contains both. A failure there points at memory, not at logic. All 97
 packages still ended at `status=speed`, so nothing was left uncompiled. One
 abort in more than a hundred compilations; watched, not chased.
 
-### A bright line above and left of the notification cards on the lock screen
-
-One pixel of undimmed wallpaper showed above and left of the cards (#7).
-`NotificationStackScrollLayout` drew the rounded background behind them in
-`SRC` mode. Its anti-aliased edge pixels replaced the dimming scrim instead of
-blending with it, and the GPU fills such pixels only at the top and on the
-left. The background is now always blended normally; the scrim leaves that area
-out anyway, so the colour inside stays the same. Measured on the device: the row
-above the card is (75, 97, 95) next to (76, 98, 96) in the scrim, before it was
-(186, 241, 236). Shrinking the area the scrim leaves out had not helped.
-
 ## Looked wrong, was not
 
 ### Headphones distorted above 80%
@@ -1704,107 +1846,3 @@ entry still dated from the day before although the APK was newer. Deleting
 the entry and restarting fixed it. A flashed ROM rebuilds the cache with its
 new fingerprint, so this only concerns testing by hand: after copying a system
 app, delete its cache entry too.
-
-### An update could leave GApps restored only in part
-
-Reported after an update from 1.28 to 1.29 with GApps added by hand: an endless
-boot animation (#4). `backuptool.sh` saves the added files, the new system is
-written over the partition, and the files are copied back. Nothing compared
-their size with the room that is left, and failed copies went unnoticed.
-
-The sizes in the releases' transfer lists: 1.26 to 1.30 fill 1344MiB of the
-partition's 1589MiB, 245MiB stay free, and 16MiB of those nobody can write:
-ext4 keeps them back, in TWRP too (tried). OpenGApps lists pico at about 257MiB
-without Google's speech engine and 319MiB with it, less the apps it replaces;
-measured, it took about 250MB without it. So there was not enough room. 1.31
-fills about 1215MiB and leaves about 355MiB.
-
-That this was the cause of the report is likely, not proven: 1.27 to 1.28
-worked for the same person, and all of these versions are the same size.
-
-Fixed for the future in 2 places. The package compares the saved files with the
-new system's size (second line of `system.transfer.list`) and stops with
-`E3010` before it writes. The updater does the same before the download and
-before the restart, with a message that names both sizes.
-
-Tested on a Fire HD 10 (2017) with placeholder files and an `addon.d` script in place
-of real GApps: 366MiB, more than the 354MiB left: the package stopped with `E3010`,
-TWRP went back to its menu without a loop, the tablet started unchanged and the updater
-reported the failed update. 298MiB: the update went through, the files came back byte
-for byte. The updater warned before the download and again before the restart.
-
-### Aurora Store: "There was a problem parsing the package"
-
-Reported on XDA for 1.31 ([post](https://xdaforums.com/posts/90878447/)): most apps
-from Aurora Store downloaded, then failed to install. Reproduced with Telegram.
-
-The package Google sent needs Android 12L (`Requires newer sdk version #32`). Aurora
-had told Google it was a Pixel 9a with Android 15. From 4.8.5 on (in the ROM since
-1.31) Aurora checks the tablet's own profile and requires `Build.RADIO`, the modem's
-version. This tablet has no modem, `Build.getRadioVersion()` is null, so Aurora
-dropped the profile and used its default, the Pixel.
-
-From 1.33 the ROM sets `gsm.version.baseband=unknown`. Aurora then reports the tablet
-as it is (Android 9, 240dpi), and Telegram installs.
-
-### Widevine L1: the secure decoders from Fire OS 5 on Android 9
-
-Reported on XDA ([post](https://xdaforums.com/posts/90860558/), #5): Netflix plays,
-Prime Video does not. Netflix asks for L3 by itself. Prime Video goes by the level the
-tablet reports, and that was L1 from 1.23 on: Amazon's keybox survived the unlock, but
-nothing could be decoded with it.
-
-With L1 the picture never leaves the TEE. Widevine decrypts into protected memory,
-`OMX.MTK.VIDEO.DECODER.AVC.secure` and `.HEVC.secure` decode from there into protected
-buffers, and the display reads those. Both decoders are from Fire OS 5 (Android 5.1).
-On Android 9, 5 things stood in the way:
-
-| | what happened | fix |
-|---|---|---|
-| 1 | The decoder names its input buffer by a number from the TEE and puts it in `pBuffer`. Android 9 only carries a native handle to the player and the DRM HAL (`LWOmxNode::allocateSecureBuffer` drops the rest), so there was nothing to decrypt into: `queueCSDInputBuffer failed w/ error -22` | `OMXNodeInstance` wraps the number in a native handle. `libshim_oemcrypto` takes it out again in front of MediaTek's `MTK_MODULAR_DRM_Crypto_DecryptCTR`. `liboemcrypto` finds that function with `dlsym`, so the shim answers `dlsym` |
-| 2 | `OnEmptyBufferDone` reads a fence out of the input buffer when the output port is in metadata mode. Here the buffer is a number, not memory: `media.codec` crashed in `retrieveFenceFromMeta_l` | skipped for these buffers |
-| 3 | The allocator service may not open `/dev/trustzone`: `MTKSecureAlloc: open tz_uree fail`, `dequeueBuffer failed: NO_MEMORY` | one rule in `sepolicy/onfirelos.te` |
-| 4 | The allocator service frees its copy of a buffer as soon as it has answered. Ordinary memory stays alive through the file descriptor, the TEE counts references to protected memory by number only. When the service was faster than SurfaceFlinger's import, the memory was gone: `UREE_ReferenceSecurechunkmem failed`, then `alloc_mva_sec failed` and `DISP_CMDQ_SECURE violation` in the kernel log for every frame in that buffer, on screen as green frames. 9 of 125 buffers in 6 of 11 playbacks | the service keeps protected buffers for 1s (`patches/hardware/interfaces/0005` in the device tree) |
-| 5 | Both decoders were missing in `media_codecs_mediatek_video.xml` | declared as Fire OS did |
-
-Tested on a Fire HD 10 (2017) with Google's Widevine test clips (`wvmedia/cenc`, licence
-from Google's test proxy), played by a small app into a `SurfaceView`, SELinux enforcing:
-
-| | result |
-|---|---|
-| H.264 and H.265 with all 5 fixes | 22 playbacks, 345 protected buffers, none lost, no error in the kernel log |
-| 1920x856, both codecs | 500 frames in 8.3s, 60 per second |
-| change between 854x380 and 1920x856 in the running decoder | plays on, both codecs, both directions |
-| 6 playbacks in a row | open files, threads and memory of the allocator, SurfaceFlinger, `media.codec`, the composer and `mediadrmserver` unchanged |
-
-A screenshot cannot show a protected picture (`FB is protected: PERMISSION_DENIED`), so
-the picture was checked by eye on the tablet. What a run leaves in the logs is checked
-with the kernel log followed for the whole playback.
-
-Not tested: Prime Video itself and other apps (no account at hand), and VP9 with L1,
-which is therefore not declared.
-
-1 message stays: the decoder sets `mtk_sec_enable=svp_mode` on every protected playback.
-Nothing in the system reads it, SELinux refuses it, the log gets 1 denial.
-
-Back to L3 without a new build, until the next restart, as root:
-`setprop mtk_in_house_tee_support 0; stop drm-widevine-hal-1-0; start drm-widevine-hal-1-0`
-
-### H.265: zoomed picture after a change of resolution
-
-Found while testing L1, and the same without DRM: after a change from 854x380 to
-1920x856 in the running decoder the screen showed the top left 854x380 of the larger
-picture, blown up. H.264 and VP9 were right, so YouTube never showed it.
-
-`OMX.MTK.VIDEO.DECODER.HEVC` announces the new crop before it asks for new buffers
-(`PortSettingsChanged` for `0x7f00001c`, then for the port). `ACodec` asks for the crop
-again when the new buffers are in place, and at that moment the decoder still answers
-with the old one. The other way round, from large to small, the old crop did not fit
-the new buffers and `ACodec` fell back to the whole buffer, 4 lines too many.
-
-`ACodec` now asks a MediaTek decoder once more with the first frame out of the new
-buffers. By then the answer is right.
-
-Tested on a Fire HD 10 (2017) with screenshots, L3 and unprotected clips: H.265, H.264
-and VP9, each from small to large and back. The whole picture in all 6 cases, with L1
-the same crop in the log.

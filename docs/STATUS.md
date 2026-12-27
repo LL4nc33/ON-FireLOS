@@ -225,13 +225,21 @@ desktop Linux build, not for Android.
 
 ## Streaming: Widevine L1
 
-Widevine reports **L1** and can use it from 1.33: protected video is decoded by the
-secure H.264 and H.265 decoders, up to 1080p. From 1.23 to 1.32 it reported L1 as well
-(Amazon's keybox survived the unlock), but those decoders took no input on Android 9
-and apps that rely on the level played nothing: see DEFECTS.md, *Widevine L1: the
-secure decoders from Fire OS 5 on Android 9*. Tested with Google's Widevine test
-clips, not with the streaming apps themselves. Apps may also check the Play
-certification (below), and Netflix keeps its own list of devices and asks for L3.
+From 1.33 Widevine reports **L3** by default: streaming apps play in SD with the
+ordinary decoders. **L1** is a switch, *Settings > Display > HD streaming*. With it
+protected video is decoded by the secure H.264 and H.265 decoders, up to 1080p. The
+switch stays over restarts; if an app shows no picture with L1, switch it off again.
+
+From 1.23 to 1.32 Widevine reported L1 (Amazon's keybox survived the unlock), but the
+secure decoders took no input on Android 9 and apps that rely on the level played
+nothing: see DEFECTS.md, *Widevine L1: the secure decoders from Fire OS 5 on Android 9*.
+
+L1 was tested with Google's Widevine test clips and with 1 streaming app, Pluto TV
+17.6.0: it opens L1, decodes with the secure decoder and plays, at 426x240 with L1 and
+with L3 alike. Other streaming apps were not tested with L1, which is why L3 is the
+default. Whether an app gives HD with L1 is its service's decision: apps may also check
+the Play certification (below), and Netflix keeps its own list of devices and asks for
+L3.
 
 ## Play certification
 
