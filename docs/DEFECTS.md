@@ -1718,7 +1718,70 @@ reason was not looked for. Not measured: lower brightness, where there is less t
 The composer reports video layers only, so video apps get the mode and video in the
 browser does not.
 
+### The codec list promised 4096x2304, the decoders take 1920
+
+`media_codecs_mediatek_video.xml` declared the hardware decoders for H.264, H.265 and
+VP9 up to 4096x2304. The driver refuses anything wider than 1920 when a decoder is set
+up (`configureCodec returning error -22`). An app that trusted the list picked the
+hardware decoder for a 1440p file and got an error, where it could have taken a smaller
+stream or the software decoder. Reported on XDA
+([post](https://xdaforums.com/posts/90880008/)).
+
+Measured on a Fire HD 10 (2017) in the video player, 1.34:
+
+| | 1920x1080, 1920x1200 | 1080x1920 | 2048x1152 | 2560x1440 |
+|---|---|---|---|---|
+| H.264 | plays | plays | refused | refused |
+| H.265 | plays | fails after the start | not tried | refused |
+| VP9 | plays (1080p) | plays | not tried | refused |
+
+From 1.34 the list says what the driver takes: H.265 up to 1920x1216, H.264 and VP9 up
+to 1920 in either direction and no more 16x16 blocks than 1920x1216 has. With it the
+2048x1152 and 2560x1440 clips play in the video player in all 3 formats, on the
+software decoders; 1080p and 1920x1200 stay on the hardware.
+
+What it does not mend:
+- H.265 1080x1920 still fails in players that take a size for supported when its
+  rotation is (ExoPlayer does). Phones store upright video as 1920x1080 with a rotation
+  flag, which is not affected.
+- The browser has no software decoder for H.265, so H.265 above 1920 shows nothing
+  there, as a file and over WebRTC.
+- How smooth 1440p is on the software decoders was not measured.
+
+Seen on the way: H.264 2560x1440 over WebRTC plays on the hardware decoder with a whole
+picture. The browser sets the decoder up at 640x480 and the stream then changes the
+size, so the 1920 limit is a check at set-up, not what the chip can do. H.265 does not
+get through that way.
+
 ## Found, documented, not fixed
+
+### H.265 with coding blocks smaller than 64: shifted bands at some widths
+
+Reported on XDA ([post](https://xdaforums.com/posts/90863465/), #3) with 1.30: an H.265
+camera stream, 800x448, came out in shifted bands with a green bar at the bottom. A
+first try to reproduce it failed, because the test encoder used its default block size
+of 64. The reporter then found the trigger himself
+([post](https://xdaforums.com/posts/90880008/)): the encoder's largest coding block
+(CTU). With it the fault reproduces every time, with plain files, in the browser as
+MP4, MSE and WebRTC alike.
+
+| H.265 clip | block 64 | block 32 | block 16 |
+|---|---|---|---|
+| 800x448 | whole | shifted | shifted |
+| 480x272 | | shifted | |
+| 1440x816 | | shifted | |
+| 1280x720 | whole | whole | |
+
+So it takes both: blocks smaller than 64 and a width that is no multiple of 64.
+MediaTek's decoder hands out the picture in tiles of 16x32. Its component always works
+with a width rounded up to 64 for H.265 (`u4StrideAlign(64)` in its log, the buffer is
+832 wide for 800 in every case), so readers expect 52 tiles in a row. With blocks of 32
+or 16 the picture arrives 50 tiles wide. Every row of tiles is then read 2 tiles off,
+and the end of the buffer stays empty, which is the green bar.
+
+Not fixed: both sides of the mismatch are in the vendor's closed decoder. Until then:
+H.264, or a width that is a multiple of 64 (640, 1280, 1920), or an encoder with blocks
+of 64 (x265's default). Cameras often use 32.
 
 ### No newer browser engine for Android 9
 
@@ -1852,19 +1915,6 @@ and an induction analysis ran earlier in the pass list, and the default list
 contains both. A failure there points at memory, not at logic. All 97
 packages still ended at `status=speed`, so nothing was left uncompiled. One
 abort in more than a hundred compilations; watched, not chased.
-
-### H.265 camera stream over WebRTC: reported corrupted, not reproduced
-
-Reported on XDA ([post](https://xdaforums.com/posts/90863465/), #3) with 1.30: an H.265
-camera stream, 800x448, shown through WebRTC in Fully Kiosk Browser on a Home Assistant
-dashboard, came out in shifted bands with a green bar at the bottom. H.264 from another
-camera was fine.
-
-Not reproduced. A test sender (go2rtc, H.265 800x448, 832x448 and 1280x720, H.264
-800x448) plays clean over WebRTC on 1.32 and 1.33, in the browser and in Fully Kiosk
-Browser 62, also with 2 H.265 streams at once, with the same decoder and the same log
-lines as in the report. What differs is the camera's own stream and the Home Assistant
-frontend. The reporter was asked for the camera model and its codec settings.
 
 ## Looked wrong, was not
 

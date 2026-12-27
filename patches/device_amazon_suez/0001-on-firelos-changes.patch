@@ -10133,10 +10133,25 @@ index 2a7e596..abc357e 100644
          <name>android.hardware.renderscript</name>
          <transport arch="32+64">passthrough</transport>
 diff --git a/media/media_codecs_mediatek_video.xml b/media/media_codecs_mediatek_video.xml
-index 9cc3a6f..20f9032 100644
+index 9cc3a6f..e317a7d 100644
 --- a/media/media_codecs_mediatek_video.xml
 +++ b/media/media_codecs_mediatek_video.xml
-@@ -91,6 +91,13 @@ Only the three quirks included above are recognized at this point:
+@@ -84,13 +84,27 @@ Only the three quirks included above are recognized at this point:
+             <Quirk name="requires-allocate-on-output-ports" />
+             <Limit name="concurrent-instances" max="12" />
+         </MediaCodec>
++        <!-- ON-FireLOS: the sizes this driver really takes, measured on a Fire HD 10
++             (2017). The list said 4096x2304 for all 3; the driver refuses anything wider
++             than 1920 when the codec is set up (2048x1152 and 2560x1440 tried), and apps
++             that trusted the list got an error instead of picking a smaller stream or
++             another decoder. H.264 and VP9 play 1920x1200 and 1080x1920, so they are
++             limited by the number of 16x16 blocks of 1920x1216; H.265 fails at 1080x1920
++             and gets the plain size. -->
+         <MediaCodec name="OMX.MTK.VIDEO.DECODER.HEVC" type="video/hevc" >
+-            <Limit name="size" min="64x64" max="4096x2304" />
++            <Limit name="size" min="64x64" max="1920x1216" />
+             <Quirk name="requires-allocate-on-input-ports" />
+             <Quirk name="requires-allocate-on-output-ports" />
              <Feature name="adaptive-playback"/>
              <Limit name="concurrent-instances" max="12" />
          </MediaCodec>
@@ -10150,7 +10165,16 @@ index 9cc3a6f..20f9032 100644
          <MediaCodec name="OMX.MTK.VIDEO.DECODER.MPEG4" type="video/mp4v-es" >
              <Limit name="size" min="16x16" max="1920x1088" />
              <Quirk name="requires-allocate-on-input-ports" />
-@@ -112,6 +119,12 @@ Only the three quirks included above are recognized at this point:
+@@ -106,12 +120,20 @@ Only the three quirks included above are recognized at this point:
+             <Limit name="concurrent-instances" max="12" />
+         </MediaCodec>
+         <MediaCodec name="OMX.MTK.VIDEO.DECODER.AVC" type="video/avc" >
+-            <Limit name="size" min="64x64" max="4096x2304" />
++            <Limit name="size" min="64x64" max="1920x1920" />
++            <Limit name="block-size" value="16x16" />
++            <Limit name="block-count" range="1-9120" />
+             <Quirk name="requires-allocate-on-input-ports" />
+             <Quirk name="requires-allocate-on-output-ports" />
              <Feature name="adaptive-playback"/>
              <Limit name="concurrent-instances" max="12" />
          </MediaCodec>
@@ -10163,7 +10187,18 @@ index 9cc3a6f..20f9032 100644
          <MediaCodec name="OMX.MTK.VIDEO.DECODER.VPX" type="video/x-vnd.on2.vp8" >
              <Limit name="size" min="64x64" max="1920x1088" />
              <Quirk name="requires-allocate-on-input-ports" />
-@@ -145,15 +158,12 @@ Only the three quirks included above are recognized at this point:
+@@ -120,7 +142,9 @@ Only the three quirks included above are recognized at this point:
+             <Limit name="concurrent-instances" max="12" />
+         </MediaCodec>
+         <MediaCodec name="OMX.MTK.VIDEO.DECODER.VP9" type="video/x-vnd.on2.vp9" >
+-            <Limit name="size" min="64x64" max="4096x2304" />
++            <Limit name="size" min="64x64" max="1920x1920" />
++            <Limit name="block-size" value="16x16" />
++            <Limit name="block-count" range="1-9120" />
+             <Quirk name="requires-allocate-on-input-ports" />
+             <Quirk name="requires-allocate-on-output-ports" />
+             <Feature name="adaptive-playback"/>
+@@ -145,15 +169,12 @@ Only the three quirks included above are recognized at this point:
              <Quirk name="requires-allocate-on-output-ports" />
              <Limit name="concurrent-instances" max="20" />
          </MediaCodec>
