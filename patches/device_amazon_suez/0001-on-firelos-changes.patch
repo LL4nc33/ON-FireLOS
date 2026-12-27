@@ -1,5 +1,5 @@
 diff --git a/BoardConfig.mk b/BoardConfig.mk
-index 0134616..bc5daa4 100644
+index 0134616..cfd9dff 100644
 --- a/BoardConfig.mk
 +++ b/BoardConfig.mk
 @@ -1,4 +1,26 @@
@@ -153,7 +153,7 @@ index 0134616..bc5daa4 100644
 +# ON-FireLOS: the bundled apps this ROM reworks carry it in their version
 +# name, after their own number (app-versions.py): "ON-FireLOS 1.01 (20261108)".
 +# ONFIRELOS_VERSION is the release number, counted up per release.
-+ONFIRELOS_VERSION := 1.33
++ONFIRELOS_VERSION := 1.34
 +ONFIRELOS_APP_VERSION := ON-FireLOS $(ONFIRELOS_VERSION) ($(shell date +%Y%m%d))
 diff --git a/bluetooth/libbt-vendor/mtk.c b/bluetooth/libbt-vendor/mtk.c
 index eaf233b..f60137e 100644
@@ -18084,10 +18084,10 @@ index 801b168..0215759 100644
 +/(vendor|system/vendor)/bin/msensord             u:object_r:msensord_exec:s0
 diff --git a/sepolicy/genfs_contexts b/sepolicy/genfs_contexts
 new file mode 100644
-index 0000000..f0dc9f6
+index 0000000..df4ec18
 --- /dev/null
 +++ b/sepolicy/genfs_contexts
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,54 @@
 +# The battery nodes were completely unlabelled - everything just
 +# "sysfs". AOSP explicitly says in public/hal_health.te: "Vendors should
 +# mark sysfs_batteryinfo on all files read by health HAL service." This
@@ -18138,12 +18138,16 @@ index 0000000..f0dc9f6
 +genfscon sysfs /autok u:object_r:sysfs_autok:s0
 +# ON-FireLOS: the touch controller wake switch (double tap to wake)
 +genfscon sysfs /devices/soc/11007000.i2c/i2c-7/7-0038/ftsgesturewakeup u:object_r:sysfs_touch_wake:s0
++
++# The panel's backlight mode (off, still, mov). init writes it when the composer
++# reports a video; as plain "sysfs" init may not touch it (init.te neverallow).
++genfscon sysfs /devices/soc/soc:MTKFB@bf200000/backlight_mode u:object_r:sysfs_leds:s0
 diff --git a/sepolicy/onfirelos.te b/sepolicy/onfirelos.te
 new file mode 100644
-index 0000000..f673e41
+index 0000000..c6c57d5
 --- /dev/null
 +++ b/sepolicy/onfirelos.te
-@@ -0,0 +1,548 @@
+@@ -0,0 +1,553 @@
 +# ==========================================================================
 +# ON-FireLOS: services that ran in the init domain without a label of
 +# their own.
@@ -18692,11 +18696,16 @@ index 0000000..f673e41
 +# L1: the keybox comes through MediaTek's key service kisd (abstract socket "kisd");
 +# denied, the TEE answered "Bad address" and Widevine fell back to L3.
 +allow hal_drm_widevine kisd:unix_stream_socket connectto;
++
++# --- Video backlight mode ----------------------------------------------------
++# hwcomposer sets sys.hwc.video_mode while a video layer is shown, as on Fire OS.
++type hwc_video_prop, property_type;
++set_prop(hal_graphics_composer_default, hwc_video_prop)
 diff --git a/sepolicy/property_contexts b/sepolicy/property_contexts
-index 5d4e5cd..2a159db 100644
+index 5d4e5cd..e8c61f6 100644
 --- a/sepolicy/property_contexts
 +++ b/sepolicy/property_contexts
-@@ -1 +1,9 @@
+@@ -1 +1,13 @@
  trustkernel.   u:object_r:tkcore_prop:s0
 +
 +# ON-FireLOS: own type for the USB product IDs. They are set in
@@ -18706,6 +18715,10 @@ index 5d4e5cd..2a159db 100644
 +ro.usb.pid.        u:object_r:usb_pid_prop:s0
 +ro.usb.vid         u:object_r:usb_pid_prop:s0
 +ro.amzn_                u:object_r:amzn_prop:s0
++
++# ON-FireLOS: the composer reports a video layer here; init switches the panel's
++# backlight mode on it (init.mt8173.rc).
++sys.hwc.video_mode      u:object_r:hwc_video_prop:s0
 diff --git a/sepolicy/tkcore_daemon.te b/sepolicy/tkcore_daemon.te
 index 7e8d200..a784648 100644
 --- a/sepolicy/tkcore_daemon.te

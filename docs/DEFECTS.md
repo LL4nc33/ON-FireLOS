@@ -1672,6 +1672,52 @@ Tested on a Fire HD 10 (2017) with screenshots, L3 and unprotected clips: H.265,
 and VP9, each from small to large and back. The whole picture in all 6 cases, with L1
 the same crop in the log.
 
+### A thin green line under 720p video in the browser
+
+Under every 720p video in the browser the last row of the picture was green, 1 to 2
+pixels on the screen. MediaTek's decoders put the picture into a larger buffer:
+1280x720 comes in 1280x736 with H.264 and in 1280x768 with H.265, and H.265 800 wide in
+832. The rest of the buffer is zero, which is green in YUV. Chromium takes its frames
+through the NDK's `AImageReader`, asks `AImage_getCropRect` where the picture is and
+samples the buffer as a texture up to that edge. The colour has half the resolution, so
+at the edge it came half from the padding. With 448 rows or 832 wide there is no
+padding and no line; H.265 800 wide had the line on the right.
+
+From 1.34 `AImage_getCropRect` reports the picture 2 pixels smaller on the sides that
+have padding behind them, for the vendor's decoder formats only (0x7F000001 and up). 2
+of 720 rows are not shown. Video apps that draw to a surface never had the line and are
+not touched, and the size apps read from the format stays.
+
+Tested with screenshots on a Fire HD 10 (2017), before and after: H.264 1280x720 as
+WebRTC, MSE and MP4, H.265 1280x720, H.265 800x448 (right edge), and H.264 800x448 and
+H.265 832x448 as cases without padding. 4 of the 7 had the line before, none after.
+H.264 and H.265 1920x1080 (buffer 1088 rows) are clean with the fix too; they were not
+captured before it. Not tested: YouTube itself.
+
+A first attempt changed the crop `GLConsumer` hands to texture users. It did nothing: on
+Android 9 Chromium does not take that way.
+
+### The panel's video backlight mode was never switched on
+
+Fire OS lets the panel adapt its backlight to the picture while a video plays (CABC,
+mode "mov"). The parts were all there: the kernel's `backlight_mode` node, 2 triggers in
+`init.mt8173.rc` on `sys.hwc.video_mode`, and the composer, which sets that property
+while a video layer is on the screen. SELinux stopped both halves: the composer may not
+set a system property (the log said `Unable to set property "sys.hwc.video_mode"`), and
+init may not write a sysfs file without a label of its own.
+
+From 1.34 the property has a type of its own that the composer may set, and the node is
+labelled `sysfs_leds`. In the gallery's video player the mode goes to "mov" when the
+video starts and back to "off" when it ends.
+
+Measured on a Fire HD 10 (2017) with a film at full brightness on a USB port, the mode
+switched by hand, 60s each: 572, 626 and 679mA from the battery with the mode off, 468,
+478 and 478mA with "mov", about 0.6W less. Watching the film, the owner saw no
+difference in the picture. The values with the mode off rose from round to round, the
+reason was not looked for. Not measured: lower brightness, where there is less to save.
+The composer reports video layers only, so video apps get the mode and video in the
+browser does not.
+
 ## Found, documented, not fixed
 
 ### No newer browser engine for Android 9
@@ -1806,6 +1852,19 @@ and an induction analysis ran earlier in the pass list, and the default list
 contains both. A failure there points at memory, not at logic. All 97
 packages still ended at `status=speed`, so nothing was left uncompiled. One
 abort in more than a hundred compilations; watched, not chased.
+
+### H.265 camera stream over WebRTC: reported corrupted, not reproduced
+
+Reported on XDA ([post](https://xdaforums.com/posts/90863465/), #3) with 1.30: an H.265
+camera stream, 800x448, shown through WebRTC in Fully Kiosk Browser on a Home Assistant
+dashboard, came out in shifted bands with a green bar at the bottom. H.264 from another
+camera was fine.
+
+Not reproduced. A test sender (go2rtc, H.265 800x448, 832x448 and 1280x720, H.264
+800x448) plays clean over WebRTC on 1.32 and 1.33, in the browser and in Fully Kiosk
+Browser 62, also with 2 H.265 streams at once, with the same decoder and the same log
+lines as in the report. What differs is the camera's own stream and the Home Assistant
+frontend. The reporter was asked for the camera model and its codec settings.
 
 ## Looked wrong, was not
 

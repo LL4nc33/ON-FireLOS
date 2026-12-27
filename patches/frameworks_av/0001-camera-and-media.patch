@@ -3615,6 +3615,34 @@ index 2d6f31b..b0c60db 100644
  
  private:
      void updatePortParams();
+diff --git a/media/ndk/NdkImage.cpp b/media/ndk/NdkImage.cpp
+index 20b1667..2f2b5bd 100644
+--- a/media/ndk/NdkImage.cpp
++++ b/media/ndk/NdkImage.cpp
+@@ -686,6 +686,23 @@ media_status_t AImage_getCropRect(const AImage* image, /*out*/AImageCropRect* re
+     rect->top = 0;
+     rect->right = width;
+     rect->bottom = height;
++    // ON-FireLOS: the vendor's video decoders (formats 0x7F000001 and up) put the
++    // picture into a larger buffer and leave the padding green. Chromium samples the
++    // buffer as a texture up to this rectangle's edge, where the colour then comes half
++    // from the padding: a green line under 720p video. Report the picture 2 pixels
++    // smaller on the sides that have padding behind them.
++    AHardwareBuffer* hardwareBuffer = nullptr;
++    if (image->getHardwareBuffer(&hardwareBuffer) == AMEDIA_OK && hardwareBuffer != nullptr) {
++        const GraphicBuffer* graphicBuffer = reinterpret_cast<const GraphicBuffer*>(hardwareBuffer);
++        if (graphicBuffer->getPixelFormat() >= 0x7F000000) {
++            if (height > 2 && static_cast<uint32_t>(height) < graphicBuffer->getHeight()) {
++                rect->bottom = height - 2;
++            }
++            if (width > 2 && static_cast<uint32_t>(width) < graphicBuffer->getWidth()) {
++                rect->right = width - 2;
++            }
++        }
++    }
+     return AMEDIA_OK;
+ }
+ 
 diff --git a/services/audioflinger/Android.mk b/services/audioflinger/Android.mk
 index 7419e64..609698f 100644
 --- a/services/audioflinger/Android.mk
