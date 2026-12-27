@@ -1,3 +1,19 @@
+diff --git a/core/java/android/app/Notification.java b/core/java/android/app/Notification.java
+index cf491905..a053a4ac 100644
+--- a/core/java/android/app/Notification.java
++++ b/core/java/android/app/Notification.java
+@@ -7963,7 +7963,10 @@ public class Notification implements Parcelable
+             int actionsInCompact = mActionsToShowInCompact == null
+                     ? 0
+                     : Math.min(mActionsToShowInCompact.length, MAX_MEDIA_BUTTONS_IN_COMPACT);
+-            if (!mBuilder.mN.hasLargeIcon() && actionCount <= actionsInCompact) {
++            // ON-FireLOS: with a media session the expanded view has more to show than the
++            // buttons, System UI puts the seek bar there. So it is built without a cover too.
++            if (!mBuilder.mN.hasLargeIcon() && actionCount <= actionsInCompact
++                    && mToken == null) {
+                 return null;
+             }
+             RemoteViews big = mBuilder.applyStandardTemplate(
 diff --git a/core/java/android/preference/PreferenceGroupAdapter.java b/core/java/android/preference/PreferenceGroupAdapter.java
 index bee45ab0..36d77765 100644
 --- a/core/java/android/preference/PreferenceGroupAdapter.java
@@ -795,7 +811,7 @@ index 00000000..ea23bc43
 +</resources>
 diff --git a/packages/SettingsLib/res/values-de/onfirelos_ime_strings.xml b/packages/SettingsLib/res/values-de/onfirelos_ime_strings.xml
 new file mode 100644
-index 00000000..1e9cd8c3
+index 00000000..e8823648
 --- /dev/null
 +++ b/packages/SettingsLib/res/values-de/onfirelos_ime_strings.xml
 @@ -0,0 +1,5 @@
@@ -3117,6 +3133,46 @@ index 00000000..2217f90b
 +        </shape>
 +    </item>
 +</ripple>
+diff --git a/packages/SystemUI/res/drawable/onfirelos_media_seek_thumb.xml b/packages/SystemUI/res/drawable/onfirelos_media_seek_thumb.xml
+new file mode 100644
+index 00000000..bbf7ed3e
+--- /dev/null
++++ b/packages/SystemUI/res/drawable/onfirelos_media_seek_thumb.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- ON-FireLOS: the thumb of the seek bar in the media notification. Tinted at runtime. -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
++    <size android:width="18dp" android:height="18dp" />
++    <solid android:color="#ffffffff" />
++</shape>
+diff --git a/packages/SystemUI/res/drawable/onfirelos_media_seek_track.xml b/packages/SystemUI/res/drawable/onfirelos_media_seek_track.xml
+new file mode 100644
+index 00000000..2a48ae85
+--- /dev/null
++++ b/packages/SystemUI/res/drawable/onfirelos_media_seek_track.xml
+@@ -0,0 +1,22 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- ON-FireLOS: the track of the seek bar in the media notification. Tinted at runtime. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:id="@android:id/background"
++        android:gravity="center_vertical|fill_horizontal">
++        <shape android:shape="rectangle">
++            <corners android:radius="3dp" />
++            <size android:height="6dp" />
++            <solid android:color="#ffffffff" />
++        </shape>
++    </item>
++    <item android:id="@android:id/progress"
++        android:gravity="center_vertical|fill_horizontal">
++        <scale android:scaleWidth="100%">
++            <shape android:shape="rectangle">
++                <corners android:radius="3dp" />
++                <size android:height="6dp" />
++                <solid android:color="#ffffffff" />
++            </shape>
++        </scale>
++    </item>
++</layer-list>
 diff --git a/packages/SystemUI/res/drawable/onfirelos_recording_chip.xml b/packages/SystemUI/res/drawable/onfirelos_recording_chip.xml
 new file mode 100644
 index 00000000..ee479802
@@ -3352,6 +3408,60 @@ index 00000000..b6a3b938
 +    </LinearLayout>
 +
 +</LinearLayout>
+diff --git a/packages/SystemUI/res/layout/onfirelos_media_seek.xml b/packages/SystemUI/res/layout/onfirelos_media_seek.xml
+new file mode 100644
+index 00000000..57697b9a
+--- /dev/null
++++ b/packages/SystemUI/res/layout/onfirelos_media_seek.xml
+@@ -0,0 +1,48 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- ON-FireLOS: the seek bar and the two times of the expanded media notification. It
++     sits between the text and the buttons; its margins take the place of the gap that
++     is there without it, so the notification looks as before when it is gone. -->
++<com.android.systemui.statusbar.notification.MediaSeekView
++    xmlns:android="http://schemas.android.com/apk/res/android"
++    android:id="@+id/onfirelos_media_seek"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:layout_marginTop="-12dp"
++    android:layout_marginBottom="23dp"
++    android:orientation="vertical">
++    <SeekBar
++        android:id="@+id/onfirelos_media_seek_bar"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:paddingStart="16dp"
++        android:paddingEnd="16dp"
++        android:paddingTop="10dp"
++        android:paddingBottom="8dp"
++        android:minHeight="6dp"
++        android:maxHeight="6dp"
++        android:progressDrawable="@drawable/onfirelos_media_seek_track"
++        android:thumb="@drawable/onfirelos_media_seek_thumb"
++        android:splitTrack="false" />
++    <FrameLayout
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:layout_marginStart="16dp"
++        android:layout_marginEnd="16dp">
++        <TextView
++            android:id="@+id/onfirelos_media_seek_elapsed"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_gravity="start"
++            android:fontFeatureSettings="tnum"
++            android:singleLine="true"
++            android:textSize="12sp" />
++        <TextView
++            android:id="@+id/onfirelos_media_seek_total"
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_gravity="end"
++            android:fontFeatureSettings="tnum"
++            android:singleLine="true"
++            android:textSize="12sp" />
++    </FrameLayout>
++</com.android.systemui.statusbar.notification.MediaSeekView>
 diff --git a/packages/SystemUI/res/layout/onfirelos_recording_chip.xml b/packages/SystemUI/res/layout/onfirelos_recording_chip.xml
 new file mode 100644
 index 00000000..239f72f4
@@ -8412,6 +8522,678 @@ index c7ce51b2..02fc2630 100644
              boolean wasPluggedIn = mPowerPluggedIn;
              mPowerPluggedInWired = status.isPluggedInWired() && isChargingOrFull;
              mPowerPluggedIn = status.isPluggedIn() && isChargingOrFull;
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/MediaBackdrop.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/MediaBackdrop.java
+new file mode 100644
+index 00000000..74cd8081
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/MediaBackdrop.java
+@@ -0,0 +1,137 @@
++/*
++ * Copyright (C) 2026 ON-FireLOS
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License
++ */
++
++package com.android.systemui.statusbar.notification;
++
++import android.graphics.Bitmap;
++import android.graphics.Canvas;
++import android.graphics.Color;
++import android.graphics.ColorFilter;
++import android.graphics.Paint;
++import android.graphics.PixelFormat;
++import android.graphics.Rect;
++import android.graphics.drawable.Drawable;
++
++import java.util.Arrays;
++
++/**
++ * The background of the expanded media notification: the cover over the whole card, cut to
++ * its shape, under a wash of the notification's own colour. The wash is as thin as the
++ * text allows: a cover that is even under the text shows through at more than half, one
++ * with patches in the text's own tone is covered further, until the text reads.
++ */
++class MediaBackdrop extends Drawable {
++    private static final int SAMPLE = 40;
++    private static final float WASH_MIN = 0.45f;
++    private static final float WASH_MAX = 0.80f;
++    /** The contrast the title keeps against the patches of the cover nearest to its tone. */
++    private static final float CONTRAST = 4f;
++    /** Which part of a cover that is too tall shows: a little above its middle. */
++    private static final float FOCUS = 0.42f;
++
++    private final Bitmap mCover;
++    private final Rect mSource = new Rect();
++    private final Paint mPaint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
++    private final Paint mWash = new Paint();
++
++    /** Null where the cover cannot be read. */
++    static MediaBackdrop from(Bitmap cover, int color, int textColor) {
++        try {
++            return new MediaBackdrop(cover, color, wash(cover, color, textColor));
++        } catch (RuntimeException e) {
++            return null;
++        }
++    }
++
++    /** How much of the card's colour has to lie over this cover for the text to read. */
++    private static float wash(Bitmap cover, int color, int textColor) {
++        Bitmap small = Bitmap.createScaledBitmap(cover, SAMPLE, SAMPLE, true);
++        if (small.getConfig() != Bitmap.Config.ARGB_8888) {
++            small = small.copy(Bitmap.Config.ARGB_8888, false);
++        }
++        // The middle half of its height: about what a card three times as wide as tall
++        // shows of a square cover.
++        final int rows = SAMPLE / 2;
++        final int[] pixels = new int[SAMPLE * rows];
++        small.getPixels(pixels, 0, SAMPLE, 0, SAMPLE / 4, SAMPLE, rows);
++        final float[] tones = new float[pixels.length];
++        for (int i = 0; i < pixels.length; i++) {
++            tones[i] = Color.luminance(pixels[i] | 0xff000000);
++        }
++        Arrays.sort(tones);
++        final float text = Color.luminance(textColor | 0xff000000);
++        final float card = Color.luminance(color | 0xff000000);
++        // The twentieth of the cover that is nearest to the text's tone.
++        final int edge = tones.length / 20;
++        final float nearest = text < card ? tones[edge] : tones[tones.length - 1 - edge];
++        final double cardValue = Math.pow(card, 1 / 2.2);
++        final double nearestValue = Math.pow(nearest, 1 / 2.2);
++        for (float wash = WASH_MIN; wash < WASH_MAX; wash += 0.05f) {
++            final double mixed = Math.pow(wash * cardValue + (1 - wash) * nearestValue, 2.2);
++            final double contrast = (Math.max(mixed, text) + 0.05)
++                    / (Math.min(mixed, text) + 0.05);
++            if (contrast >= CONTRAST) {
++                return wash;
++            }
++        }
++        return WASH_MAX;
++    }
++
++    private MediaBackdrop(Bitmap cover, int color, float wash) {
++        mCover = cover;
++        mWash.setColor((color & 0x00ffffff) | Math.round(wash * 255) << 24);
++    }
++
++    @Override
++    protected void onBoundsChange(Rect bounds) {
++        final int width = mCover.getWidth();
++        final int height = mCover.getHeight();
++        if (bounds.isEmpty() || width == 0 || height == 0) {
++            return;
++        }
++        final float shape = (float) bounds.width() / bounds.height();
++        if ((float) width / height < shape) {
++            final int shown = Math.max(1, Math.round(width / shape));
++            final int top = Math.round((height - shown) * FOCUS);
++            mSource.set(0, top, width, top + shown);
++        } else {
++            final int shown = Math.max(1, Math.round(height * shape));
++            final int left = (width - shown) / 2;
++            mSource.set(left, 0, left + shown, height);
++        }
++    }
++
++    @Override
++    public void draw(Canvas canvas) {
++        if (!mCover.isRecycled() && !mSource.isEmpty()) {
++            canvas.drawBitmap(mCover, mSource, getBounds(), mPaint);
++        }
++        canvas.drawRect(getBounds(), mWash);
++    }
++
++    @Override
++    public void setAlpha(int alpha) {
++    }
++
++    @Override
++    public void setColorFilter(ColorFilter colorFilter) {
++    }
++
++    @Override
++    public int getOpacity() {
++        return PixelFormat.TRANSLUCENT;
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/MediaSeekView.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/MediaSeekView.java
+new file mode 100644
+index 00000000..53b82a48
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/MediaSeekView.java
+@@ -0,0 +1,323 @@
++/*
++ * Copyright (C) 2026 ON-FireLOS
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License
++ */
++
++package com.android.systemui.statusbar.notification;
++
++import android.content.Context;
++import android.content.res.ColorStateList;
++import android.graphics.Bitmap;
++import android.media.MediaMetadata;
++import android.media.session.MediaController;
++import android.media.session.MediaSession;
++import android.media.session.PlaybackState;
++import android.os.SystemClock;
++import android.util.AttributeSet;
++import android.view.MotionEvent;
++import android.widget.LinearLayout;
++import android.widget.SeekBar;
++import android.widget.TextView;
++
++import com.android.systemui.R;
++
++import java.util.Locale;
++
++/**
++ * The seek bar of the expanded media notification, with the position and the length under
++ * it. It follows the notification's media session: the position runs while the bar is on
++ * the screen and something plays, a drag seeks where the player allows it, and the whole
++ * thing is gone while the session tells no length (a radio stream). It also hands out the
++ * session's cover.
++ */
++public class MediaSeekView extends LinearLayout implements SeekBar.OnSeekBarChangeListener {
++
++    private SeekBar mBar;
++    private TextView mElapsed;
++    private TextView mTotal;
++
++    private MediaSession.Token mToken;
++    private MediaController mController;
++    private PlaybackState mState;
++    private long mDuration;
++    private Bitmap mArt;
++    private Runnable mArtListener;
++
++    private boolean mListening;
++    private boolean mShown;
++    private boolean mTracking;
++    private boolean mTicking;
++
++    private final Runnable mTick = new Runnable() {
++        @Override
++        public void run() {
++            mTicking = false;
++            showPosition();
++            schedule();
++        }
++    };
++
++    private final MediaController.Callback mCallback = new MediaController.Callback() {
++        @Override
++        public void onPlaybackStateChanged(PlaybackState state) {
++            mState = state;
++            refresh();
++        }
++
++        @Override
++        public void onMetadataChanged(MediaMetadata metadata) {
++            setMetadata(metadata);
++            refresh();
++            if (mArtListener != null) {
++                mArtListener.run();
++            }
++        }
++
++        @Override
++        public void onSessionDestroyed() {
++            stopListening();
++            mState = null;
++            mArt = null;
++            refresh();
++            if (mArtListener != null) {
++                mArtListener.run();
++            }
++        }
++    };
++
++    public MediaSeekView(Context context, AttributeSet attrs) {
++        super(context, attrs);
++    }
++
++    @Override
++    protected void onFinishInflate() {
++        super.onFinishInflate();
++        mBar = findViewById(R.id.onfirelos_media_seek_bar);
++        mElapsed = findViewById(R.id.onfirelos_media_seek_elapsed);
++        mTotal = findViewById(R.id.onfirelos_media_seek_total);
++        mBar.setOnSeekBarChangeListener(this);
++        // A drag on the bar is a seek: neither a swipe of the notification nor a pull on
++        // the shade.
++        mBar.setOnTouchListener((v, event) -> {
++            if (event.getActionMasked() == MotionEvent.ACTION_DOWN && v.isEnabled()) {
++                v.getParent().requestDisallowInterceptTouchEvent(true);
++            }
++            return false;
++        });
++    }
++
++    /** The session to follow; null for none. */
++    public void bind(MediaSession.Token token) {
++        if (token == null ? mToken != null : !token.equals(mToken)) {
++            stopListening();
++            mToken = token;
++            mController = token == null ? null : new MediaController(getContext(), token);
++        }
++        if (mController == null) {
++            mState = null;
++            mArt = null;
++        } else if (isAttachedToWindow()) {
++            startListening();
++        } else {
++            // Not on the screen yet, but the notification is measured with or without the
++            // bar right away.
++            mState = mController.getPlaybackState();
++            setMetadata(mController.getMetadata());
++        }
++        refresh();
++    }
++
++    /** The notification's text colour: bar, thumb and times follow it. */
++    public void setColor(int color) {
++        final int rgb = color & 0x00ffffff;
++        mBar.setProgressTintList(ColorStateList.valueOf(0xff000000 | rgb));
++        mBar.setThumbTintList(ColorStateList.valueOf(0xff000000 | rgb));
++        mBar.setProgressBackgroundTintList(ColorStateList.valueOf(0x40000000 | rgb));
++        mElapsed.setTextColor(0xb3000000 | rgb);
++        mTotal.setTextColor(0xb3000000 | rgb);
++    }
++
++    @Override
++    protected void onAttachedToWindow() {
++        super.onAttachedToWindow();
++        startListening();
++        refresh();
++    }
++
++    @Override
++    protected void onDetachedFromWindow() {
++        stopListening();
++        super.onDetachedFromWindow();
++    }
++
++    @Override
++    public void onVisibilityAggregated(boolean isVisible) {
++        super.onVisibilityAggregated(isVisible);
++        mShown = isVisible;
++        if (isVisible) {
++            showPosition();
++            schedule();
++        } else {
++            removeCallbacks(mTick);
++            mTicking = false;
++        }
++    }
++
++    private void startListening() {
++        if (mListening || mController == null) {
++            return;
++        }
++        mController.registerCallback(mCallback);
++        mListening = true;
++        mState = mController.getPlaybackState();
++        setMetadata(mController.getMetadata());
++    }
++
++    private void stopListening() {
++        if (mListening) {
++            mController.unregisterCallback(mCallback);
++            mListening = false;
++        }
++        removeCallbacks(mTick);
++        mTicking = false;
++    }
++
++    private void setMetadata(MediaMetadata metadata) {
++        mDuration = metadata == null ? 0 : metadata.getLong(MediaMetadata.METADATA_KEY_DURATION);
++        Bitmap art = null;
++        if (metadata != null) {
++            art = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART);
++            if (art == null) {
++                art = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
++            }
++        }
++        mArt = art;
++    }
++
++    /** The cover the session tells, or null. */
++    public Bitmap getArt() {
++        return mArt;
++    }
++
++    /** Called when the session tells another cover (or none) between two updates. */
++    public void setArtListener(Runnable listener) {
++        mArtListener = listener;
++    }
++
++    private boolean hasPosition() {
++        return mController != null && mState != null && mDuration > 0
++                && mState.getState() != PlaybackState.STATE_NONE;
++    }
++
++    private void refresh() {
++        final boolean has = hasPosition();
++        final int visibility = has ? VISIBLE : GONE;
++        if (getVisibility() != visibility) {
++            setVisibility(visibility);
++        }
++        if (!has) {
++            removeCallbacks(mTick);
++            mTicking = false;
++            return;
++        }
++        mBar.setMax((int) Math.min(mDuration, Integer.MAX_VALUE));
++        mTotal.setText(time(mDuration));
++        final boolean seekable = (mState.getActions() & PlaybackState.ACTION_SEEK_TO) != 0;
++        if (mBar.isEnabled() != seekable) {
++            mBar.setEnabled(seekable);
++        }
++        // Nothing to grab where the player does not seek.
++        mBar.getThumb().mutate().setAlpha(seekable ? 255 : 0);
++        showPosition();
++        schedule();
++    }
++
++    private boolean playing() {
++        final int state = mState.getState();
++        return state == PlaybackState.STATE_PLAYING
++                || state == PlaybackState.STATE_FAST_FORWARDING
++                || state == PlaybackState.STATE_REWINDING;
++    }
++
++    /** Where the player is now: the position it told last, carried on at its speed. */
++    private long position() {
++        long position = mState.getPosition();
++        final long told = mState.getLastPositionUpdateTime();
++        if (playing() && told > 0) {
++            position += (long) ((SystemClock.elapsedRealtime() - told)
++                    * mState.getPlaybackSpeed());
++        }
++        return Math.max(0, Math.min(position, mDuration));
++    }
++
++    private void showPosition() {
++        if (mTracking || !hasPosition()) {
++            return;
++        }
++        final long position = position();
++        mBar.setProgress((int) Math.min(position, Integer.MAX_VALUE));
++        mElapsed.setText(time(position));
++    }
++
++    /** The next step, when the second changes. Only while it shows and something plays. */
++    private void schedule() {
++        if (mTicking || !mShown || !mListening || !hasPosition() || !playing()) {
++            return;
++        }
++        final float speed = Math.abs(mState.getPlaybackSpeed());
++        if (speed < 0.1f) {
++            return;
++        }
++        final long toNext = (long) ((1000 - position() % 1000) / speed) + 20;
++        mTicking = true;
++        postDelayed(mTick, Math.max(200, Math.min(toNext, 1020)));
++    }
++
++    @Override
++    public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
++        if (fromUser) {
++            mElapsed.setText(time(progress));
++        }
++    }
++
++    @Override
++    public void onStartTrackingTouch(SeekBar bar) {
++        mTracking = true;
++    }
++
++    @Override
++    public void onStopTrackingTouch(SeekBar bar) {
++        mTracking = false;
++        if (mController == null || mState == null) {
++            return;
++        }
++        final long to = bar.getProgress();
++        mController.getTransportControls().seekTo(to);
++        // Stay there until the player tells its new position.
++        mState = new PlaybackState.Builder(mState).setState(mState.getState(), to,
++                mState.getPlaybackSpeed(), SystemClock.elapsedRealtime()).build();
++        schedule();
++    }
++
++    private static String time(long ms) {
++        final long seconds = ms / 1000;
++        final long hours = seconds / 3600;
++        final long minutes = seconds % 3600 / 60;
++        if (hours > 0) {
++            return String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes,
++                    seconds % 60);
++        }
++        return String.format(Locale.getDefault(), "%d:%02d", minutes, seconds % 60);
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/NotificationMediaTemplateViewWrapper.java b/packages/SystemUI/src/com/android/systemui/statusbar/notification/NotificationMediaTemplateViewWrapper.java
+index 548f006c..9347ee70 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/NotificationMediaTemplateViewWrapper.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/NotificationMediaTemplateViewWrapper.java
+@@ -16,9 +16,20 @@
+ 
+ package com.android.systemui.statusbar.notification;
+ 
++import android.app.Notification;
+ import android.content.Context;
++import android.graphics.Bitmap;
++import android.graphics.drawable.BitmapDrawable;
++import android.media.session.MediaSession;
++import android.view.Gravity;
++import android.view.LayoutInflater;
+ import android.view.View;
++import android.view.ViewGroup;
++import android.widget.ImageView;
++import android.widget.LinearLayout;
++import android.widget.TextView;
+ 
++import com.android.systemui.R;
+ import com.android.systemui.statusbar.ExpandableNotificationRow;
+ import com.android.systemui.statusbar.TransformableView;
+ 
+@@ -36,6 +47,166 @@ public class NotificationMediaTemplateViewWrapper extends NotificationTemplateVi
+ 
+     private void resolveViews() {
+         mActions = mView.findViewById(com.android.internal.R.id.media_actions);
++        setUpPlayer();
++    }
++
++    /** The tag of the expanded media template (notification_template_material_big_media). */
++    private static final String BIG_MEDIA_TAG = "bigMediaNarrow";
++    private static final int ACTION_SIZE_DP = 56;
++    private static final int ACTION_PADDING_DP = 12;
++    private static final int ACTION_GAP_DP = 8;
++
++    /**
++     * ON-FireLOS: the expanded media notification as a small player. A seek bar with the
++     * position and the length goes between the text and the buttons, and the buttons get
++     * larger and move to the middle. The template comes from the framework and is filled
++     * anew with every update, so this runs after each of them.
++     */
++    private void setUpPlayer() {
++        if (!(mActions instanceof ViewGroup)) {
++            return;
++        }
++        if (!BIG_MEDIA_TAG.equals(mView.getTag())) {
++            // The small view stays as it is, but a picture larger than its button is
++            // made to fit instead of running over its neighbours.
++            final ViewGroup small = (ViewGroup) mActions;
++            for (int i = 0; i < small.getChildCount(); i++) {
++                final View button = small.getChildAt(i);
++                if (button instanceof ImageView
++                        && ((ImageView) button).getDrawable() instanceof BitmapDrawable) {
++                    ((ImageView) button).setScaleType(ImageView.ScaleType.CENTER_INSIDE);
++                }
++            }
++            return;
++        }
++        final View column = mView.findViewById(
++                com.android.internal.R.id.notification_main_column);
++        if (column == null || !(column.getParent() instanceof LinearLayout)) {
++            return;
++        }
++        final LinearLayout parent = (LinearLayout) column.getParent();
++        MediaSeekView seek = parent.findViewById(R.id.onfirelos_media_seek);
++        if (seek == null) {
++            seek = (MediaSeekView) LayoutInflater.from(mRow.getContext()).inflate(
++                    R.layout.onfirelos_media_seek, parent, false);
++            parent.addView(seek, parent.indexOfChild(column) + 1);
++        }
++        final MediaSession.Token token = mRow.getStatusBarNotification().getNotification()
++                .extras.getParcelable(Notification.EXTRA_MEDIA_SESSION);
++        seek.bind(token);
++        seek.setArtListener(this::updateCover);
++        final TextView title = mView.findViewById(com.android.internal.R.id.title);
++        if (title != null) {
++            seek.setColor(title.getCurrentTextColor());
++        }
++
++        final float density = mView.getResources().getDisplayMetrics().density;
++        final int size = Math.round(ACTION_SIZE_DP * density);
++        final int padding = Math.round(ACTION_PADDING_DP * density);
++        final int gap = Math.round(ACTION_GAP_DP * density);
++        final ViewGroup actions = (ViewGroup) mActions;
++        if (actions.getLayoutParams() instanceof LinearLayout.LayoutParams) {
++            final LinearLayout.LayoutParams lp =
++                    (LinearLayout.LayoutParams) actions.getLayoutParams();
++            if (lp.gravity != Gravity.CENTER_HORIZONTAL) {
++                lp.gravity = Gravity.CENTER_HORIZONTAL;
++                actions.setLayoutParams(lp);
++            }
++        }
++        if (actions.getPaddingStart() != 0) {
++            actions.setPaddingRelative(0, actions.getPaddingTop(), 0,
++                    actions.getPaddingBottom());
++        }
++        for (int i = 0; i < actions.getChildCount(); i++) {
++            final View button = actions.getChildAt(i);
++            if (!(button.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) {
++                continue;
++            }
++            final ViewGroup.MarginLayoutParams lp =
++                    (ViewGroup.MarginLayoutParams) button.getLayoutParams();
++            if (lp.width != size || lp.getMarginStart() != gap / 2) {
++                lp.width = size;
++                lp.height = size;
++                lp.setMarginStart(gap / 2);
++                lp.setMarginEnd(gap / 2);
++                button.setLayoutParams(lp);
++                button.setPadding(padding, padding, padding, padding);
++                if (button instanceof ImageView) {
++                    // Drawn icons grow with the button. Pictures only shrink: a small
++                    // one blown up is blurred.
++                    final ImageView image = (ImageView) button;
++                    image.setScaleType(image.getDrawable() instanceof BitmapDrawable
++                            ? ImageView.ScaleType.CENTER_INSIDE
++                            : ImageView.ScaleType.FIT_CENTER);
++                }
++            }
++        }
++    }
++
++    private Bitmap mArt;
++    private MediaBackdrop mBackdrop;
++    private int mBackdropColor;
++    private int mBackdropTextColor;
++    private boolean mOwnCover;
++
++    /**
++     * ON-FireLOS: the cover in the expanded media notification. Where the session tells
++     * one, it is the background of the whole card, in place of the framework's picture,
++     * which is a square of the card's height at its end and would lie under the seek bar.
++     * Without a cover from the session everything stays as it was.
++     */
++    private void updateCover() {
++        if (!BIG_MEDIA_TAG.equals(mView.getTag())) {
++            return;
++        }
++        final MediaSeekView seek = mView.findViewById(R.id.onfirelos_media_seek);
++        final View column = mView.findViewById(
++                com.android.internal.R.id.notification_main_column);
++        final View stock = mView.findViewById(com.android.internal.R.id.right_icon);
++        final TextView title = mView.findViewById(com.android.internal.R.id.title);
++        if (seek == null || column == null || title == null) {
++            return;
++        }
++        final Bitmap art = seek.getArt();
++        final int color = getCustomBackgroundColor();
++        if (art == null || color == 0) {
++            if (mOwnCover) {
++                mOwnCover = false;
++                mArt = null;
++                mBackdrop = null;
++                mView.setBackground(null);
++            }
++            return;
++        }
++
++        final int textColor = title.getCurrentTextColor();
++        if (art != mArt || mBackdrop == null || color != mBackdropColor
++                || textColor != mBackdropTextColor) {
++            mArt = art;
++            mBackdropColor = color;
++            mBackdropTextColor = textColor;
++            mBackdrop = MediaBackdrop.from(art, color, textColor);
++        }
++        if (mBackdrop == null) {
++            return;
++        }
++        mOwnCover = true;
++        // The framework shows its picture again with every update, and keeps the text
++        // clear of it.
++        if (stock != null && stock.getVisibility() != View.GONE) {
++            stock.setVisibility(View.GONE);
++        }
++        final ViewGroup.MarginLayoutParams columnParams =
++                (ViewGroup.MarginLayoutParams) column.getLayoutParams();
++        final int marginEnd = mView.getResources().getDimensionPixelSize(
++                com.android.internal.R.dimen.notification_content_margin_end);
++        if (columnParams.getMarginEnd() != marginEnd) {
++            columnParams.setMarginEnd(marginEnd);
++            column.setLayoutParams(columnParams);
++        }
++        if (mView.getBackground() != mBackdrop) {
++            mView.setBackground(mBackdrop);
++        }
+     }
+ 
+     @Override
+@@ -44,6 +215,7 @@ public class NotificationMediaTemplateViewWrapper extends NotificationTemplateVi
+         // the transformation types and we need to have our values set by then.
+         resolveViews();
+         super.onContentUpdated(row);
++        updateCover();
+     }
+ 
+     @Override
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardBouncer.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardBouncer.java
 index f19ccf21..aa2ee6a1 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardBouncer.java
