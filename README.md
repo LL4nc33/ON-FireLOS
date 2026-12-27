@@ -1,26 +1,52 @@
-<p align="center"><img src="screenshots/bootanimation.png" width="320" alt="ON FIRE, logo, LINEAGE OS"></p>
+<p align="center"><img src="docs/images/logo.svg" width="440" alt="ON FIRE, LineageOS's three rings with a pixel face in the middle, LINEAGE OS"></p>
 
-# ON-FireLOS
+<h1 align="center">ON-FireLOS</h1>
 
-A custom ROM for the **Amazon FireHD10 (2017)**, codename `suez`, based on
-LineageOS 16 (Android 9).
-Tuned so a tablet from 2017 is a pleasure to use again - nearly 10 years
-later.
+<p align="center">
+  LineageOS 16 (Android 9) for the <b>Amazon Fire HD 10 (2017)</b>, codename <code>suez</code>.<br>
+  Tuned so a tablet from 2017 is a pleasure to use again, nearly 10 years later.
+</p>
 
-- **Android 9** instead of Fire OS 5
+<p align="center">
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/LL4nc33/ON-FireLOS?label=release&color=167c80" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Android-9-167c80" alt="Android 9">
+  <img src="https://img.shields.io/badge/device-suez-167c80" alt="Device: suez">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-167c80" alt="License: Apache-2.0"></a>
+</p>
+
+<p align="center">
+  <a href="../../releases/latest"><b>Download</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="docs/STATUS.md">What works</a> ·
+  <a href="docs/ONFIREAI.md">Assistant</a> ·
+  <a href="https://xdaforums.com/t/rom-9-unofficial-on-firelos-lineageos-16-0-for-amazon-fire-hd-10-7th-gen-2017-suez.4811719/">XDA thread</a>
+</p>
+
+<p align="center"><img src="docs/images/tour.svg" width="760" alt="A tour of the tablet: home screen, settings, display settings, system updates, the browser"></p>
+
+## What you get
+
+**The system**
+- **Android 9** instead of Fire OS 5, with no Amazon apps and no lock screen ads
 - **New design:** large titles, cards, light and dark
 - **App list** with your most used apps on top, its own swipe apart from the app switcher
-- **Camera** (photo, video), Bluetooth, 5GHz Wi-Fi
+- **System updates** built in, with what's new and a version history; the browser also updates on its own between releases
+- **Fast:** boots in 25s, 1GB compressed RAM
+- Game controllers, edge swipes, double tap to wake, battery protection
+
+**Apps without Google**
+- **Droid-ify** and **Aurora Store** built in, no Google account needed
 - **Browser ON-Jelly (Chromium 138):** passkeys without Google, ad blocking, web apps, reader, picture in picture
-- **YouTube** smooth up to 1080p, streaming apps with Widevine L3 and **L1 as a switch** in Settings
 - **Clock with weather**, *Today* widget, network location without Google
 - **Gallery** with Immich backup
-- **No Google needed:** Droid-ify, Aurora Store
-- **No Amazon:** no apps, no lock screen ads
-- **System updates** built in with what's new and a version history, tested on a Fire HD 10 (2017); the browser also updates on its own between releases
-- **Fast:** boots in 25s, 1GB compressed RAM
-- **Assistant (optional):** [ON-FireAI](docs/ONFIREAI.md) with wake word, speech recognition on the tablet (German and English), Home Assistant control and a doorbell window
-- Game controllers, edge swipes, double tap to wake, battery protection
+- **Camera** (photo, video), Bluetooth, 5GHz Wi-Fi
+
+**Video**
+- **YouTube** smooth up to 1080p
+- Streaming apps with Widevine L3, and **L1 as a switch** in *Settings → Display → HD streaming*
+
+**Assistant (optional)**
+- [ON-FireAI](docs/ONFIREAI.md) with wake word, speech recognition on the tablet (German and English), Home Assistant control and a doorbell window
 
 <details>
 <summary>What was tuned under the hood</summary>
@@ -57,21 +83,9 @@ later.
 **Measured on a Fire HD 10 (2017):** scrolling at 73c with 1.88% janky frames.
 </details>
 
-<p align="center">
-  <img src="screenshots/home.png" width="240" alt="Home screen: the long-press menu with system usage open, the Today widget with weather, time and date">
-  <img src="screenshots/settings.png" width="240" alt="Settings with a large title and cards">
-  <img src="screenshots/display.png" width="240" alt="Display settings: light, dark or automatic, brightness slider">
-</p>
-<p align="center">
-  <img src="screenshots/quick-settings.png" width="500" alt="Quick settings: tiles, brightness slider and the light/dark button">
-</p>
-<p align="center">
-  <img src="screenshots/tablet-about.png" width="300" alt="About tablet: Android 9, LineageOS 16.0, build of 2026-11-08">
-</p>
-
 ## Requirements
 
-- FireHD10 2017 (KFSUWI), **unlocked with TWRP** via
+- Fire HD 10 2017 (KFSUWI), **unlocked with TWRP** via
   [amonet](https://xdaforums.com/t/unlock-root-twrp-unbrick-fire-hd-10-2017-suez.3913639/).
   Newer Fire OS versions are above what the unlock can do: check the 3 bootloader
   versions in [docs/INSTALLATION.md](docs/INSTALLATION.md) first
@@ -116,7 +130,21 @@ that memory stays free for your apps.
 - Heavy WebGL pages can freeze the GPU driver;
   large `backdrop-filter: blur` areas make scrolling stutter. Both are limits of
   the PowerVR driver, not fixable in the ROM.
-- Untested: USB OTG.
+- USB OTG: reported working on XDA with a USB guitar amp (the first detection can hang, replugging helps); not tested here.
+
+## Documentation
+
+| | |
+|---|---|
+| [Status](docs/STATUS.md) | What works, part by part, and what was tested |
+| [Installation](docs/INSTALLATION.md) | The long version: unlock limits, wipe, GApps, updates |
+| [ON-FireAI](docs/ONFIREAI.md) | The assistant: setup, servers, wake word, Home Assistant |
+| [Defects](docs/DEFECTS.md) | Every fault found on the way, its cause and its fix |
+| [Performance](docs/PERFORMANCE.md) | What was measured and tuned |
+| [Camera](docs/CAMERA.md) | How the camera was brought back |
+| [Design](docs/DESIGN.md) | The rules behind the look |
+| [Kernel CVEs](docs/KERNEL-CVES.md) | The security fixes backported to the 3.18 kernel |
+| [Building](docs/BUILDING.md) | Building the ROM yourself, step by step |
 
 ## Discussion
 
@@ -147,18 +175,49 @@ cd /root/los16 && source build/envsetup.sh && breakfast suez && mka bacon
 
 ## Credits and licence
 
-[LineageOS](https://github.com/LineageOS), the
+**Base:** [LineageOS](https://github.com/LineageOS), the
 [lineage16-suez](https://github.com/lineage16-suez) device tree and kernel,
 [amonet](https://github.com/chaosmaster/amonet) (xyzz, chaosmaster and
-contributors), TWRP, [OpenGApps](https://opengapps.org). Weather data by
-[Open-Meteo.com](https://open-meteo.com) (CC BY 4.0), ad blocking with
-[StevenBlack's hosts](https://github.com/StevenBlack/hosts) (MIT). Built in:
+contributors), TWRP, [OpenGApps](https://opengapps.org). The kernel's security
+fixes are upstream Linux commits as collected by
+[DivestOS Kernel_Patches](https://github.com/Divested-Mobile/Kernel_Patches).
+
+**Built in, each under its own licence:**
 [Droid-ify](https://github.com/Droid-ify/client),
 [Aurora Store](https://gitlab.com/AuroraOSS/AuroraStore) and
-[eSpeak NG](https://github.com/espeak-ng/espeak-ng), each under its own licence
-(GPL-3.0), as published on F-Droid.
+[eSpeak NG](https://github.com/espeak-ng/espeak-ng) (GPL-3.0, as published on
+F-Droid). ON-Jelly is based on LineageOS's Jelly and uses
+[Readability](https://github.com/mozilla/readability) (Apache-2.0), the
+[Public Suffix List](https://publicsuffix.org) (MPL-2.0), androidx.webkit
+(Apache-2.0) and [StevenBlack's hosts](https://github.com/StevenBlack/hosts)
+(MIT). The gallery plays video with
+[ExoPlayer](https://github.com/google/ExoPlayer) (Apache-2.0).
 
-Own code Apache-2.0 ([LICENSE](LICENSE)), kernel patches GPL-2.0. This
-repository holds no proprietary binaries; a build pulls the drivers from your
-own tablet. The ROM zip, like any ROM for this device, contains Amazon's and
-MediaTek's drivers.
+**ON-FireAI:** [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)
+(Apache-2.0) with ONNX Runtime (MIT), its keyword model (Apache-2.0),
+[Silero VAD](https://github.com/snakers4/silero-vad) (MIT) and
+[Speex](https://www.speex.org)'s echo canceller (BSD). The speech recognition
+models are NVIDIA's
+[stt_de_fastconformer_hybrid_large_pc](https://huggingface.co/nvidia/stt_de_fastconformer_hybrid_large_pc)
+and [parakeet-tdt_ctc-110m](https://huggingface.co/nvidia/parakeet-tdt_ctc-110m)
+(CC BY 4.0), converted by the sherpa-onnx project.
+
+**Data and services:** weather by [Open-Meteo.com](https://open-meteo.com)
+(CC BY 4.0), network location by [beaconDB](https://beacondb.net), weather
+warnings by [Bright Sky](https://brightsky.dev) (DWD) and GeoSphere Austria,
+exchange rates by [Frankfurter](https://frankfurter.dev), public holidays by
+[Nager.Date](https://date.nager.at), radio stations by
+[radio-browser.info](https://www.radio-browser.info), pictures from Wikipedia
+and Wikimedia Commons. The setup's time zone map follows Natural Earth.
+
+**Thanks** to the people on XDA whose findings went into the ROM: madwiz92
+(Passpoint), psi78 (video rescaling), kyd12345 (GPU power lock), and to
+calvinpn, Harakiri23, Haraldo654, Darkdusk, dave9621 and smartypantsuk for
+their reports and tests.
+
+Own code Apache-2.0 ([LICENSE](LICENSE)), kernel patches GPL-2.0. Third-party
+code in this repository keeps its own licence: Speex (BSD), Readability and
+the sherpa-onnx Java classes (Apache-2.0), the Public Suffix List (MPL-2.0).
+This repository holds no proprietary binaries; a build pulls the drivers from
+your own tablet. The ROM zip, like any ROM for this device, contains Amazon's
+and MediaTek's drivers.
