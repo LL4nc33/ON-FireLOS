@@ -2011,7 +2011,7 @@ index d8b0fe7..4808228 100644
  
  /*
 diff --git a/media/libstagefright/ACodec.cpp b/media/libstagefright/ACodec.cpp
-index 014dfa9..e29c44a 100644
+index 014dfa9..d8d099f 100644
 --- a/media/libstagefright/ACodec.cpp
 +++ b/media/libstagefright/ACodec.cpp
 @@ -60,6 +60,10 @@
@@ -2081,6 +2081,43 @@ index 014dfa9..e29c44a 100644
                          if (rect.nLeft < 0 || rect.nTop < 0 ||
                              rect.nWidth == 0 || rect.nHeight == 0 ||
                              rect.nLeft + rect.nWidth > videoDef->nFrameWidth ||
+@@ -6125,6 +6153,25 @@ bool ACodec::BaseState::onOMXFillBufferDone(
+ 
+             sp<MediaCodecBuffer> buffer = info->mData;
+ 
++            // ON-FireLOS: MediaTek's HEVC decoder announces a new crop before it asks
++            // for new buffers, and still answers with the old one while they are being
++            // set up. After a switch from 854x380 to 1920x856 the player kept showing
++            // the top left 854x380 of the larger picture, blown up. With the first
++            // frame out of the new buffers the answer is right, so ask once more.
++            if (mCodec->mCropCheckPending && rangeLength > 0) {
++                mCodec->mCropCheckPending = false;
++                sp<AMessage> fresh = mCodec->mBaseOutputFormat->dup();
++                int32_t l, t, r, b, ol, ot, oright, ob;
++                if (mCodec->getPortFormat(kPortIndexOutput, fresh) == OK
++                        && fresh->findRect("crop", &l, &t, &r, &b)
++                        && (!mCodec->mOutputFormat->findRect("crop", &ol, &ot, &oright, &ob)
++                                || l != ol || t != ot || r != oright || b != ob)) {
++                    ALOGI("[%s] crop after port change is (%d, %d, %d, %d)",
++                            mCodec->mComponentName.c_str(), l, t, r, b);
++                    mCodec->mOutputFormat = fresh;
++                }
++            }
++
+             if (mCodec->mOutputFormat != mCodec->mLastOutputFormat && rangeLength > 0) {
+                 // pretend that output format has changed on the first frame (we used to do this)
+                 if (mCodec->mBaseOutputFormat == mCodec->mOutputFormat) {
+@@ -7972,6 +8019,10 @@ bool ACodec::OutputPortSettingsChangedState::onOMXEvent(
+                 mCodec->sendFormatChange();
+ #endif
+ 
++                // ON-FireLOS: see onOMXFillBufferDone.
++                mCodec->mCropCheckPending = mCodec->mIsVideo && !mCodec->mIsEncoder
++                        && !strncmp(mCodec->mComponentName.c_str(), "OMX.MTK.", 8);
++
+                 ALOGV("[%s] Output port now reenabled.", mCodec->mComponentName.c_str());
+ 
+                 if (mCodec->mExecutingState->active()) {
 diff --git a/media/libstagefright/Android.bp b/media/libstagefright/Android.bp
 index d8f96fd..cd5672a 100644
 --- a/media/libstagefright/Android.bp
@@ -3368,6 +3405,20 @@ index 0000000..a619bc8
 +#define VENC_ENABLE_FLAG    (0x08967)
 +
 +#endif  // __DP_DATA_TYPE_H__
+diff --git a/media/libstagefright/include/media/stagefright/ACodec.h b/media/libstagefright/include/media/stagefright/ACodec.h
+index 97d15a7..0387514 100644
+--- a/media/libstagefright/include/media/stagefright/ACodec.h
++++ b/media/libstagefright/include/media/stagefright/ACodec.h
+@@ -234,6 +234,9 @@ private:
+     sp<ANativeWindow> mNativeWindow;
+     int mNativeWindowUsageBits;
+     android_native_rect_t mLastNativeWindowCrop;
++    // ON-FireLOS: ask a MediaTek decoder for its crop again with the first frame
++    // after the output port was rebuilt, see onOMXFillBufferDone.
++    bool mCropCheckPending = false;
+     int32_t mLastNativeWindowDataSpace;
+     HDRStaticInfo mLastHDRStaticInfo;
+     sp<AMessage> mConfigFormat;
 diff --git a/media/libstagefright/include/media/stagefright/ColorConverter.h b/media/libstagefright/include/media/stagefright/ColorConverter.h
 index 2d06111..5d9782d 100644
 --- a/media/libstagefright/include/media/stagefright/ColorConverter.h
@@ -3397,10 +3448,30 @@ index 2d06111..5d9782d 100644
  
  }  // namespace android
 diff --git a/media/libstagefright/omx/OMXNodeInstance.cpp b/media/libstagefright/omx/OMXNodeInstance.cpp
-index cfab2da..75d46a4 100644
+index cfab2da..e5b33b8 100644
 --- a/media/libstagefright/omx/OMXNodeInstance.cpp
 +++ b/media/libstagefright/omx/OMXNodeInstance.cpp
-@@ -1804,8 +1804,19 @@ int OMXNodeInstance::retrieveFenceFromMeta_l(
+@@ -1582,8 +1582,17 @@ status_t OMXNodeInstance::allocateSecureBuffer(
+         *native_handle = NativeHandle::create(
+                 (native_handle_t *)header->pBuffer, false /* ownsHandle */);
+     } else {
+-        *buffer_data = header->pBuffer;
+-        *native_handle = NULL;
++        // ON-FireLOS: the secure decoders from Fire OS 5 put the number the TEE gave their
++        // buffer into pBuffer. Only a native handle gets across to the player and the DRM
++        // HAL, so the number travels in one; libshim_oemcrypto takes it out again.
++        *buffer_data = NULL;
++        native_handle_t *wrapped = native_handle_create(0 /* numFds */, 1 /* numInts */);
++        if (wrapped == NULL) {
++            *native_handle = NULL;
++        } else {
++            wrapped->data[0] = static_cast<int>(reinterpret_cast<uintptr_t>(header->pBuffer));
++            *native_handle = NativeHandle::create(wrapped, true /* ownsHandle */);
++        }
+     }
+ 
+     addActiveBuffer(portIndex, *buffer);
+@@ -1804,8 +1813,19 @@ int OMXNodeInstance::retrieveFenceFromMeta_l(
              nativeMeta.nFenceFd = -1;
          }
          if (metaSize < sizeof(nativeMeta) && fenceFd >= 0) {
@@ -3422,6 +3493,22 @@ index cfab2da..75d46a4 100644
              fenceFd = -1;
          }
      }
+@@ -2299,7 +2319,14 @@ OMX_ERRORTYPE OMXNodeInstance::OnEmptyBufferDone(
+     if (instance->mDying) {
+         return OMX_ErrorNone;
+     }
+-    int fenceFd = instance->retrieveFenceFromMeta_l(pBuffer, kPortIndexOutput);
++    // ON-FireLOS: an input buffer of the secure decoders from Fire OS 5 holds a number
++    // from the TEE in pBuffer, not memory. Reading a fence out of it crashed the codec
++    // service as soon as the output port was in metadata mode.
++    int fenceFd = -1;
++    if (instance->mPortMode[kPortIndexInput] != IOMX::kPortModePresetSecureBuffer
++            || instance->mSecureBufferType[kPortIndexInput] == kSecureBufferTypeNativeHandle) {
++        fenceFd = instance->retrieveFenceFromMeta_l(pBuffer, kPortIndexOutput);
++    }
+ 
+     omx_message msg;
+     msg.type = omx_message::EMPTY_BUFFER_DONE;
 diff --git a/media/libstagefright/omx/OMXUtils.cpp b/media/libstagefright/omx/OMXUtils.cpp
 index f7b569d..4ec234f 100644
 --- a/media/libstagefright/omx/OMXUtils.cpp

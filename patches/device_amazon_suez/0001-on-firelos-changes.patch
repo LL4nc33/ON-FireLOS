@@ -1796,7 +1796,7 @@ literal 0
 HcmV?d00001
 
 diff --git a/device.mk b/device.mk
-index 85bcaab..8828ee7 100644
+index 85bcaab..896aad2 100644
 --- a/device.mk
 +++ b/device.mk
 @@ -4,6 +4,17 @@ VENDOR := vendor/amazon/suez
@@ -1828,7 +1828,17 @@ index 85bcaab..8828ee7 100644
      $(DEVICE)/media/mtk_omx_core.cfg:system/etc/mtk_omx_core.cfg
  
  PRODUCT_COPY_FILES += \
-@@ -170,10 +183,76 @@ PRODUCT_COPY_FILES += \
+@@ -140,7 +153,8 @@ PRODUCT_PACKAGES += \
+     libshim_sensor \
+     libshim_xlog \
+     libshim_camera \
+-    libshim_audio
++    libshim_audio \
++    libshim_oemcrypto
+ 
+ # Wifi
+ PRODUCT_PACKAGES += \
+@@ -170,10 +184,76 @@ PRODUCT_COPY_FILES += \
      $(DEVICE)/seccomp/mediaextractor-seccomp.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/mediaextractor.policy
  
  # call dalvik heap config
@@ -9459,6 +9469,89 @@ index 0000000..7672e22
 +key 0x13c   BUTTON_MODE
 +# Touchpad press
 +key 0x13d   BUTTON_1
+diff --git a/libshims/Android.mk b/libshims/Android.mk
+index 4aa4037..eb52206 100644
+--- a/libshims/Android.mk
++++ b/libshims/Android.mk
+@@ -41,6 +41,15 @@ LOCAL_MODULE_CLASS := SHARED_LIBRARIES
+ LOCAL_PROPRIETARY_MODULE := true
+ include $(BUILD_SHARED_LIBRARY)
+ 
++include $(CLEAR_VARS)
++LOCAL_SRC_FILES := oemcrypto.cpp
++LOCAL_MODULE := libshim_oemcrypto
++LOCAL_SHARED_LIBRARIES := libcutils libdl liblog
++LOCAL_MODULE_CLASS := SHARED_LIBRARIES
++LOCAL_PROPRIETARY_MODULE := true
++LOCAL_MULTILIB := 32
++include $(BUILD_SHARED_LIBRARY)
++
+ include $(CLEAR_VARS)
+ LOCAL_SRC_FILES := binder.cpp
+ LOCAL_MODULE := libshim_binder
+diff --git a/libshims/oemcrypto.cpp b/libshims/oemcrypto.cpp
+new file mode 100644
+index 0000000..6bd9fd7
+--- /dev/null
++++ b/libshims/oemcrypto.cpp
+@@ -0,0 +1,57 @@
++// The secure decoders from Fire OS 5 name a secure buffer by a number the TEE gave
++// them. Android 9 only carries a native_handle to the DRM HAL, so OMXNodeInstance
++// wraps the number in one (numInts = 1) and this takes it out again, right before
++// MediaTek's library hands it to the TEE.
++//
++// liboemcrypto finds MediaTek's functions with dlsym, so the shim answers that call
++// and hands out its own decrypt function in place of the real one.
++#define LOG_TAG "shim_oemcrypto"
++
++#include <cutils/native_handle.h>
++#include <dlfcn.h>
++#include <log/log.h>
++#include <stddef.h>
++#include <stdint.h>
++#include <string.h>
++
++// OEMCrypto_DestBufferDesc, the part for secure buffers.
++struct DestBuffer {
++    uint32_t type;
++    void *handle;
++    size_t max_length;
++    size_t offset;
++};
++
++static const uint32_t kSecure = 1;
++static const int kInvalidContext = 29;  // OEMCrypto_ERROR_INVALID_CONTEXT
++
++typedef int (*DecryptCTR)(uint32_t, const uint8_t *, size_t, bool, const uint8_t *, size_t,
++                          const DestBuffer *, uint8_t);
++
++static DecryptCTR gDecrypt;
++
++static int decrypt(uint32_t session, const uint8_t *data, size_t length, bool encrypted,
++        const uint8_t *iv, size_t blockOffset, const DestBuffer *out, uint8_t flags) {
++    if (out == nullptr || out->type != kSecure || out->handle == nullptr) {
++        return gDecrypt(session, data, length, encrypted, iv, blockOffset, out, flags);
++    }
++    const native_handle_t *h = static_cast<const native_handle_t *>(out->handle);
++    if (h->version != sizeof(native_handle_t) || h->numFds != 0 || h->numInts != 1) {
++        ALOGE("unexpected secure buffer handle");
++        return kInvalidContext;
++    }
++    DestBuffer secure = *out;
++    secure.handle = reinterpret_cast<void *>(static_cast<uintptr_t>(h->data[0]));
++    return gDecrypt(session, data, length, encrypted, iv, blockOffset, &secure, flags);
++}
++
++// dlvsym without a version is dlsym; calling dlsym here would end up in this function.
++extern "C" void *dlsym(void *handle, const char *name) {
++    void *real = dlvsym(handle, name, nullptr);
++    if (real != nullptr && name != nullptr
++            && strcmp(name, "MTK_MODULAR_DRM_Crypto_DecryptCTR") == 0) {
++        gDecrypt = reinterpret_cast<DecryptCTR>(real);
++        return reinterpret_cast<void *>(&decrypt);
++    }
++    return real;
++}
 diff --git a/libshims/ui.cpp b/libshims/ui.cpp
 index 044a196..5bad64d 100644
 --- a/libshims/ui.cpp
@@ -10040,10 +10133,37 @@ index 2a7e596..abc357e 100644
          <name>android.hardware.renderscript</name>
          <transport arch="32+64">passthrough</transport>
 diff --git a/media/media_codecs_mediatek_video.xml b/media/media_codecs_mediatek_video.xml
-index 9cc3a6f..204bb57 100644
+index 9cc3a6f..20f9032 100644
 --- a/media/media_codecs_mediatek_video.xml
 +++ b/media/media_codecs_mediatek_video.xml
-@@ -145,15 +145,12 @@ Only the three quirks included above are recognized at this point:
+@@ -91,6 +91,13 @@ Only the three quirks included above are recognized at this point:
+             <Feature name="adaptive-playback"/>
+             <Limit name="concurrent-instances" max="12" />
+         </MediaCodec>
++        <!-- ON-FireLOS: the decoders for Widevine L1, as Fire OS declared them. -->
++        <MediaCodec name="OMX.MTK.VIDEO.DECODER.HEVC.secure" type="video/hevc" >
++            <Limit name="size" min="64x64" max="1920x1088" />
++            <Quirk name="requires-allocate-on-input-ports" />
++            <Feature name="secure-playback" required="true" />
++            <Feature name="adaptive-playback" />
++        </MediaCodec>
+         <MediaCodec name="OMX.MTK.VIDEO.DECODER.MPEG4" type="video/mp4v-es" >
+             <Limit name="size" min="16x16" max="1920x1088" />
+             <Quirk name="requires-allocate-on-input-ports" />
+@@ -112,6 +119,12 @@ Only the three quirks included above are recognized at this point:
+             <Feature name="adaptive-playback"/>
+             <Limit name="concurrent-instances" max="12" />
+         </MediaCodec>
++        <MediaCodec name="OMX.MTK.VIDEO.DECODER.AVC.secure" type="video/avc" >
++            <Limit name="size" min="64x64" max="1920x1088" />
++            <Quirk name="requires-allocate-on-input-ports" />
++            <Feature name="secure-playback" required="true" />
++            <Feature name="adaptive-playback" />
++        </MediaCodec>
+         <MediaCodec name="OMX.MTK.VIDEO.DECODER.VPX" type="video/x-vnd.on2.vp8" >
+             <Limit name="size" min="64x64" max="1920x1088" />
+             <Quirk name="requires-allocate-on-input-ports" />
+@@ -145,15 +158,12 @@ Only the three quirks included above are recognized at this point:
              <Quirk name="requires-allocate-on-output-ports" />
              <Limit name="concurrent-instances" max="20" />
          </MediaCodec>
@@ -15240,6 +15360,112 @@ index 0000000..44c1930
 +         }
 +     }
 + 
+diff --git a/patches/hardware/interfaces/0005-allocator-keep-protected-buffers-for-a-second.patch b/patches/hardware/interfaces/0005-allocator-keep-protected-buffers-for-a-second.patch
+new file mode 100644
+index 0000000..e569d05
+--- /dev/null
++++ b/patches/hardware/interfaces/0005-allocator-keep-protected-buffers-for-a-second.patch
+@@ -0,0 +1,100 @@
++From: ON-FireLOS
++Subject: [PATCH] allocator: keep protected buffers for a second
++
++The allocator service frees its copy of a buffer as soon as it has answered.
++MediaTek's TEE counts references to protected memory by number, not by file
++descriptor: if the service is faster than the caller's import, the memory is
++gone and the secure decoder (Widevine L1) cannot use that buffer.
++---
++diff --git a/graphics/allocator/2.0/utils/passthrough/include/allocator-passthrough/2.0/Gralloc0Hal.h b/graphics/allocator/2.0/utils/passthrough/include/allocator-passthrough/2.0/Gralloc0Hal.h
++index 6c179be..d60b8cd 100644
++--- a/graphics/allocator/2.0/utils/passthrough/include/allocator-passthrough/2.0/Gralloc0Hal.h
+++++ b/graphics/allocator/2.0/utils/passthrough/include/allocator-passthrough/2.0/Gralloc0Hal.h
++@@ -20,7 +20,12 @@
++ #warning "Gralloc0Hal.h included without LOG_TAG"
++ #endif
++ 
+++#include <algorithm>
+++#include <chrono>
++ #include <cstring>  // for strerror
+++#include <mutex>
+++#include <thread>
+++#include <unordered_set>
++ 
++ #include <allocator-hal/2.0/AllocatorHal.h>
++ #include <hardware/gralloc.h>
++@@ -108,6 +113,12 @@ class Gralloc0HalImpl : public Hal {
++             return error;
++         }
++ 
+++        // ON-FireLOS: see freeBuffers.
+++        if (descriptorInfo.usage & GRALLOC_USAGE_PROTECTED) {
+++            std::lock_guard<std::mutex> lock(mProtectedMutex);
+++            mProtected.insert(buffers.cbegin(), buffers.cend());
+++        }
+++
++         *outStride = stride;
++         *outBuffers = std::move(buffers);
++ 
++@@ -115,15 +126,47 @@ class Gralloc0HalImpl : public Hal {
++     }
++ 
++     void freeBuffers(const std::vector<const native_handle_t*>& buffers) override {
+++        // ON-FireLOS: the allocator service frees its copy of a buffer right after it
+++        // has answered, while the caller is still importing its own. Ordinary memory
+++        // stays alive through the file descriptor. Protected memory on MediaTek's TEE
+++        // is counted by number only: if this copy goes first, the memory is released
+++        // and the caller's import fails (UREE_ReferenceSecurechunkmem failed), so the
+++        // secure decoder cannot use that buffer. Measured on a Fire HD 10 (2017): 9 of
+++        // 125 buffers lost, in 6 of 11 playbacks. Protected buffers therefore stay for
+++        // a second.
+++        std::vector<const native_handle_t*> later;
+++        {
+++            std::lock_guard<std::mutex> lock(mProtectedMutex);
+++            for (auto buffer : buffers) {
+++                if (mProtected.erase(buffer) != 0) {
+++                    later.push_back(buffer);
+++                }
+++            }
+++        }
++         for (auto buffer : buffers) {
++-            int result = mDevice->free(mDevice, buffer);
++-            if (result != 0) {
++-                ALOGE("failed to free buffer %p: %d", buffer, result);
+++            if (std::find(later.cbegin(), later.cend(), buffer) == later.cend()) {
+++                freeOneBuffer(mDevice, buffer);
++             }
++         }
+++        if (!later.empty()) {
+++            alloc_device_t* device = mDevice;
+++            std::thread([device, later]() {
+++                std::this_thread::sleep_for(std::chrono::seconds(1));
+++                for (auto buffer : later) {
+++                    freeOneBuffer(device, buffer);
+++                }
+++            }).detach();
+++        }
++     }
++ 
++    protected:
+++    static void freeOneBuffer(alloc_device_t* device, const native_handle_t* buffer) {
+++        int result = device->free(device, buffer);
+++        if (result != 0) {
+++            ALOGE("failed to free buffer %p: %d", buffer, result);
+++        }
+++    }
+++
++     Error allocateOneBuffer(const mapper::V2_0::IMapper::BufferDescriptorInfo& info,
++                             const native_handle_t** outBuffer, uint32_t* outStride) {
++         if (info.layerCount > 1 || (info.usage >> 32) != 0) {
++@@ -147,6 +190,10 @@ class Gralloc0HalImpl : public Hal {
++     }
++ 
++     alloc_device_t* mDevice = nullptr;
+++
+++    // ON-FireLOS: protected buffers this service still holds, see freeBuffers.
+++    std::mutex mProtectedMutex;
+++    std::unordered_set<const native_handle_t*> mProtected;
++ };
++ 
++ }  // namespace detail
 diff --git a/power/Android.bp b/power/Android.bp
 new file mode 100644
 index 0000000..7b86cea
@@ -17895,10 +18121,10 @@ index 0000000..f0dc9f6
 +genfscon sysfs /devices/soc/11007000.i2c/i2c-7/7-0038/ftsgesturewakeup u:object_r:sysfs_touch_wake:s0
 diff --git a/sepolicy/onfirelos.te b/sepolicy/onfirelos.te
 new file mode 100644
-index 0000000..1637c7f
+index 0000000..f673e41
 --- /dev/null
 +++ b/sepolicy/onfirelos.te
-@@ -0,0 +1,544 @@
+@@ -0,0 +1,548 @@
 +# ==========================================================================
 +# ON-FireLOS: services that ran in the init domain without a label of
 +# their own.
@@ -18289,6 +18515,10 @@ index 0000000..1637c7f
 +# The graphics composer talks to the TrustZone (protected paths).
 +allow hal_graphics_composer_default tee_device:chr_file rw_file_perms;
 +
++# Widevine L1: gralloc asks the TEE for the memory of a protected video frame
++# (MTKSecureAlloc), in the allocator's process.
++allow hal_graphics_allocator_default tee_device:chr_file rw_file_perms;
++
 +# SurfaceFlinger also probes the PowerVR debugfs location.
 +
 +# --- msensord -------------------------------------------------------------
@@ -18486,8 +18716,22 @@ index 0000000..136b6bc
 +# own the service ends up on default_android_vndservice, and according to
 +# domain.te:519 nobody may register anything on that.
 +audiosignalprocessor    u:object_r:audiosignalprocessor_service:s0
+diff --git a/shims.mk b/shims.mk
+index ea85342..9cc5c96 100644
+--- a/shims.mk
++++ b/shims.mk
+@@ -45,7 +45,8 @@ TARGET_LD_SHIM_LIBS += \
+ TARGET_LD_SHIM_LIBS += \
+ 	/vendor/bin/amzn_dha_hmac|libshim_crypto.so \
+ 	/vendor/bin/amzn_dha_tool|libshim_crypto.so \
+-	/vendor/lib/mediadrm/libwvdrmengine.so|libshim_crypto.so
++	/vendor/lib/mediadrm/libwvdrmengine.so|libshim_crypto.so \
++	/vendor/lib/liboemcrypto.so|libshim_oemcrypto.so
+ 
+ # Graphics
+ TARGET_LD_SHIM_LIBS += \
 diff --git a/system.prop b/system.prop
-index 3deef57..ab7d687 100644
+index 3deef57..db5d822 100644
 --- a/system.prop
 +++ b/system.prop
 @@ -1,5 +1,3 @@
@@ -18506,7 +18750,7 @@ index 3deef57..ab7d687 100644
  ro.board.platform=mt8173
  ro.camera.sound.forced=0
  ro.carrier=wifi-only
-@@ -27,3 +28,50 @@ service.wcn.coredump.mode=2
+@@ -27,3 +28,51 @@ service.wcn.coredump.mode=2
  service.wcn.driver.ready=no
  wifi.direct.interface=p2p0
  wifi.interface=wlan0
@@ -18546,12 +18790,13 @@ index 3deef57..ab7d687 100644
 +# CameraSource takes real YUV data in shared memory.
 +ro.camera.recording.yuv_only=true
 +
-+# ON-FireLOS: Widevine L3. liboemcrypto only uses MediaTek's TEE (L1) when this
-+# property is 1 - without the "ro." its strings spell. L1 itself works, but the
-+# secure decoders from Fire OS 5 (OMX.MTK.VIDEO.DECODER.*.secure) take no input
-+# on Android 9, so apps that go by the level (Prime Video) play nothing. With 0
-+# Widevine reports L3 and the normal decoders do the work.
-+mtk_in_house_tee_support=0
++# ON-FireLOS: Widevine L1. liboemcrypto only uses MediaTek's TEE (L1) when this
++# property is 1 - without the "ro." its strings spell. With 0 Widevine reports L3
++# and the normal decoders do the work. L1 needs the secure decoders from Fire OS 5
++# (OMX.MTK.VIDEO.DECODER.*.secure); what they need on Android 9 is in
++# libshims/oemcrypto.cpp, frameworks/av (OMXNodeInstance.cpp), the allocator patch
++# in patches/hardware/interfaces and sepolicy/onfirelos.te.
++mtk_in_house_tee_support=1
 +
 +# ON-FireLOS: this tablet has no modem, so Build.getRadioVersion() is null.
 +# Aurora Store (4.8.5 and later) drops a device profile without it, claims to be

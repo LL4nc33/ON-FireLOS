@@ -1747,23 +1747,64 @@ dropped the profile and used its default, the Pixel.
 From 1.33 the ROM sets `gsm.version.baseband=unknown`. Aurora then reports the tablet
 as it is (Android 9, 240dpi), and Telegram installs.
 
-### Prime Video: L1 without a working secure decoder
+### Widevine L1: the secure decoders from Fire OS 5 on Android 9
 
 Reported on XDA ([post](https://xdaforums.com/posts/90860558/), #5): Netflix plays,
-Prime Video does not. Netflix asks for L3 by itself.
+Prime Video does not. Netflix asks for L3 by itself. Prime Video goes by the level the
+tablet reports, and that was L1 from 1.23 on: Amazon's keybox survived the unlock, but
+nothing could be decoded with it.
 
-Reproduced without the app, with Google's Widevine test clips, decoded to memory
-without a window:
+With L1 the picture never leaves the TEE. Widevine decrypts into protected memory,
+`OMX.MTK.VIDEO.DECODER.AVC.secure` and `.HEVC.secure` decode from there into protected
+buffers, and the display reads those. Both decoders are from Fire OS 5 (Android 5.1).
+On Android 9, 5 things stood in the way:
 
-| | H.264 | H.265 |
+| | what happened | fix |
 |---|---|---|
-| L1, `OMX.MTK.VIDEO.DECODER.*.secure` | fails at the first `dequeueInputBuffer` | the same |
-| L3, `OMX.MTK.VIDEO.DECODER.*` | 300 frames in 1.6s | 300 frames in 1.4s |
+| 1 | The decoder names its input buffer by a number from the TEE and puts it in `pBuffer`. Android 9 only carries a native handle to the player and the DRM HAL (`LWOmxNode::allocateSecureBuffer` drops the rest), so there was nothing to decrypt into: `queueCSDInputBuffer failed w/ error -22` | `OMXNodeInstance` wraps the number in a native handle. `libshim_oemcrypto` takes it out again in front of MediaTek's `MTK_MODULAR_DRM_Crypto_DecryptCTR`. `liboemcrypto` finds that function with `dlsym`, so the shim answers `dlsym` |
+| 2 | `OnEmptyBufferDone` reads a fence out of the input buffer when the output port is in metadata mode. Here the buffer is a number, not memory: `media.codec` crashed in `retrieveFenceFromMeta_l` | skipped for these buffers |
+| 3 | The allocator service may not open `/dev/trustzone`: `MTKSecureAlloc: open tz_uree fail`, `dequeueBuffer failed: NO_MEMORY` | one rule in `sepolicy/onfirelos.te` |
+| 4 | The allocator service frees its copy of a buffer as soon as it has answered. Ordinary memory stays alive through the file descriptor, the TEE counts references to protected memory by number only. When the service was faster than SurfaceFlinger's import, the memory was gone: `UREE_ReferenceSecurechunkmem failed`, then `alloc_mva_sec failed` and `DISP_CMDQ_SECURE violation` in the kernel log for every frame in that buffer, on screen as green frames. 9 of 125 buffers in 6 of 11 playbacks | the service keeps protected buffers for 1s (`patches/hardware/interfaces/0005` in the device tree) |
+| 5 | Both decoders were missing in `media_codecs_mediatek_video.xml` | declared as Fire OS did |
 
-The license is granted in all 4 cases. A secure decoder normally gets a window, and
-the test has none, so the L1 rows alone prove little. But it is the same call that
-fails in the report, where Prime Video did have a window.
+Tested on a Fire HD 10 (2017) with Google's Widevine test clips (`wvmedia/cenc`, licence
+from Google's test proxy), played by a small app into a `SurfaceView`, SELinux enforcing:
 
-From 1.33 `mtk_in_house_tee_support` is 0, so Widevine reports L3 and the normal
-decoders do the work, in SD. Prime Video itself was not tried here, the reporter
-confirmed that it plays with L3.
+| | result |
+|---|---|
+| H.264 and H.265 with all 5 fixes | 22 playbacks, 345 protected buffers, none lost, no error in the kernel log |
+| 1920x856, both codecs | 500 frames in 8.3s, 60 per second |
+| change between 854x380 and 1920x856 in the running decoder | plays on, both codecs, both directions |
+| 6 playbacks in a row | open files, threads and memory of the allocator, SurfaceFlinger, `media.codec`, the composer and `mediadrmserver` unchanged |
+
+A screenshot cannot show a protected picture (`FB is protected: PERMISSION_DENIED`), so
+the picture was checked by eye on the tablet. What a run leaves in the logs is checked
+with the kernel log followed for the whole playback.
+
+Not tested: Prime Video itself and other apps (no account at hand), and VP9 with L1,
+which is therefore not declared.
+
+1 message stays: the decoder sets `mtk_sec_enable=svp_mode` on every protected playback.
+Nothing in the system reads it, SELinux refuses it, the log gets 1 denial.
+
+Back to L3 without a new build, until the next restart, as root:
+`setprop mtk_in_house_tee_support 0; stop drm-widevine-hal-1-0; start drm-widevine-hal-1-0`
+
+### H.265: zoomed picture after a change of resolution
+
+Found while testing L1, and the same without DRM: after a change from 854x380 to
+1920x856 in the running decoder the screen showed the top left 854x380 of the larger
+picture, blown up. H.264 and VP9 were right, so YouTube never showed it.
+
+`OMX.MTK.VIDEO.DECODER.HEVC` announces the new crop before it asks for new buffers
+(`PortSettingsChanged` for `0x7f00001c`, then for the port). `ACodec` asks for the crop
+again when the new buffers are in place, and at that moment the decoder still answers
+with the old one. The other way round, from large to small, the old crop did not fit
+the new buffers and `ACodec` fell back to the whole buffer, 4 lines too many.
+
+`ACodec` now asks a MediaTek decoder once more with the first frame out of the new
+buffers. By then the answer is right.
+
+Tested on a Fire HD 10 (2017) with screenshots, L3 and unprotected clips: H.265, H.264
+and VP9, each from small to large and back. The whole picture in all 6 cases, with L1
+the same crop in the log.

@@ -198,7 +198,12 @@ else
     # A leftover in the RAM-backed /tmp can take the space sideload needs.
     "$ADB" shell "rm -f $TARGET" >/dev/null 2>&1
     "$ADB" shell twrp sideload >/dev/null 2>&1 &
-    sleep 4
+    # Wait until TWRP is in sideload mode; started too early, adb sideload ends
+    # with "connection failed: closed" and nothing gets installed.
+    for _ in $(seq 1 30); do
+        [ "$("$ADB" get-state 2>/dev/null | tr -d '\r')" = "sideload" ] && break
+        sleep 1
+    done
     "$ADB" sideload "$ZIP" 2>&1 | tr -d '\r' | tail -20 | sed 's/^/         /'
     RC=${PIPESTATUS[0]}
     METHOD=sideload
