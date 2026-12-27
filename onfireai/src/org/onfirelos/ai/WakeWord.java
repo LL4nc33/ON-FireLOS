@@ -275,8 +275,29 @@ public class WakeWord extends Service {
         }
     }
 
-    /** For checks over adb: how loud an audio source hears, peak per half second. */
+    /** Set while a microphone test runs: the listener lets go of the microphone, a second
+     *  recording beside it only hears silence. */
+    private volatile boolean mMicTest;
+
+    /** For checks over adb: how loud an audio source hears, peak and level per half second.
+     *  The listener pauses meanwhile. Measured with it on a Fire HD 10 (2017), profiling
+     *  the audio HAL: the plain microphone (1), CAMCORDER (5) and UNPROCESSED (9) run
+     *  MediaTek's record enhancement, 13% of a core while the wake word listens;
+     *  VOICE_RECOGNITION (6) and HOTWORD (1999) come 21 dB quieter and run another
+     *  filter bank (libasp) that takes 21%. So the plain microphone stays. */
     private void testSource(int source) {
+        mMicTest = true;
+        try {
+            Thread.sleep(1500);
+            recordTest(source);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } finally {
+            mMicTest = false;
+        }
+    }
+
+    private void recordTest(int source) {
         final AudioRecord r = new AudioRecord(source, RATE, AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT, RATE * 2);
         if (r.getState() != AudioRecord.STATE_INITIALIZED) {
@@ -288,15 +309,17 @@ public class WakeWord extends Service {
         final StringBuilder peaks = new StringBuilder();
         final java.io.ByteArrayOutputStream raw = new java.io.ByteArrayOutputStream();
         r.startRecording();
-        for (int k = 0; k < 10; k++) {
+        for (int k = 0; k < 24; k++) {
             final int n = r.read(pcm, 0, pcm.length);
             int peak = 0;
             for (int i = 0; i < n; i++) {
                 peak = Math.max(peak, Math.abs(pcm[i]));
-                raw.write(pcm[i]);
-                raw.write(pcm[i] >> 8);
+                if (k < 10) {
+                    raw.write(pcm[i]);
+                    raw.write(pcm[i] >> 8);
+                }
             }
-            peaks.append(peak).append(' ');
+            peaks.append(peak).append(String.format(Locale.ROOT, "/%.0fdB ", db(pcm, n)));
         }
         r.stop();
         r.release();
@@ -567,7 +590,7 @@ public class WakeWord extends Service {
                     }
                 }
                 final boolean capturing = handoff != null && !handoff.done;
-                if (!capturing && !mayListen()) {
+                if (!capturing && (!mayListen() || mMicTest)) {
                     if (record != null) {
                         record.stop();
                         record.release();

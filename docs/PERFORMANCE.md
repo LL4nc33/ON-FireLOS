@@ -643,8 +643,12 @@ would produce. It carries no signal in a scripted measurement.
   (`libspeech_enh_lib`, noise reduction on every plain `MIC` recording), 10%
   resampling 48 to 16kHz. The raw input (`UNPROCESSED`) is not offered by
   this HAL, and `MTK_AUDIO_HD_REC_SUPPORT=no` in `AudioParamOptions.xml`
-  changes nothing after a restart of the HAL: the same 34%. Left as it is; on
-  battery the wake word pauses anyway.
+  changes nothing after a restart of the HAL: the same 34%. The other sources
+  do not help either (measured one by one with the listener paused, 1.34):
+  `CAMCORDER` and `UNPROCESSED` run the same enhancement, `VOICE_RECOGNITION`
+  and `HOTWORD` come 21dB quieter and run another filter bank (`libasp`),
+  which took 21% of a core with the wake word listening on it instead of 13%.
+  Left as it is; on battery the wake word pauses anyway.
 - **zram read-ahead.** `vm.page-cluster` was 3, decompressing 8 pages on every
   swap-in; now 0, the usual value for compressed swap. A small effect at
   1.8GiB, not measured separately.
