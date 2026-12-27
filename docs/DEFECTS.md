@@ -1732,3 +1732,38 @@ of real GApps: 366MiB, more than the 354MiB left: the package stopped with `E301
 TWRP went back to its menu without a loop, the tablet started unchanged and the updater
 reported the failed update. 298MiB: the update went through, the files came back byte
 for byte. The updater warned before the download and again before the restart.
+
+### Aurora Store: "There was a problem parsing the package"
+
+Reported on XDA for 1.31 ([post](https://xdaforums.com/posts/90878447/)): most apps
+from Aurora Store downloaded, then failed to install. Reproduced with Telegram.
+
+The package Google sent needs Android 12L (`Requires newer sdk version #32`). Aurora
+had told Google it was a Pixel 9a with Android 15. From 4.8.5 on (in the ROM since
+1.31) Aurora checks the tablet's own profile and requires `Build.RADIO`, the modem's
+version. This tablet has no modem, `Build.getRadioVersion()` is null, so Aurora
+dropped the profile and used its default, the Pixel.
+
+From 1.33 the ROM sets `gsm.version.baseband=unknown`. Aurora then reports the tablet
+as it is (Android 9, 240dpi), and Telegram installs.
+
+### Prime Video: L1 without a working secure decoder
+
+Reported on XDA ([post](https://xdaforums.com/posts/90860558/), #5): Netflix plays,
+Prime Video does not. Netflix asks for L3 by itself.
+
+Reproduced without the app, with Google's Widevine test clips, decoded to memory
+without a window:
+
+| | H.264 | H.265 |
+|---|---|---|
+| L1, `OMX.MTK.VIDEO.DECODER.*.secure` | fails at the first `dequeueInputBuffer` | the same |
+| L3, `OMX.MTK.VIDEO.DECODER.*` | 300 frames in 1.6s | 300 frames in 1.4s |
+
+The license is granted in all 4 cases. A secure decoder normally gets a window, and
+the test has none, so the L1 rows alone prove little. But it is the same call that
+fails in the report, where Prime Video did have a window.
+
+From 1.33 `mtk_in_house_tee_support` is 0, so Widevine reports L3 and the normal
+decoders do the work, in SD. Prime Video itself was not tried here, the reporter
+confirmed that it plays with L3.

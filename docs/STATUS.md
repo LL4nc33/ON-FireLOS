@@ -223,14 +223,14 @@ mainline `drm/imagination` kernel driver, and MT8173 support for it is still
 under review. ChromeOS's MT8173 boards ship a Vulkan library only in a 32-bit
 desktop Linux build, not for Android.
 
-## Streaming: Widevine L1
+## Streaming: Widevine L3
 
-Widevine reports **L1** (system ID 7472, Amazon's keybox, HDCP up to 2.2),
-measured on the test device with SELinux enforcing. The keybox survived the unlock.
-Up to 1.22 it was L3 at best, and not even that: see DEFECTS.md, *Widevine: L1
-was there, and L3 failed too*. Whether Netflix and Prime Video then stream in HD
-is not yet tried with the apps; they also check the Play certification
-(below), and Netflix keeps its own list of devices.
+Widevine reports **L3** from 1.33, so streaming apps play in SD. From 1.23 to 1.32
+it reported L1 (Amazon's keybox survived the unlock), but the secure decoders that
+L1 needs take no input on Android 9, and apps that rely on it played nothing: see
+DEFECTS.md, *Prime Video: L1 without a working secure decoder*. L1 can come back
+once those decoders work. Apps may also check the Play certification (below), and
+Netflix keeps its own list of devices.
 
 ## Play certification
 

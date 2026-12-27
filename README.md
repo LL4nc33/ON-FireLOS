@@ -12,7 +12,7 @@ later.
 - **App list** with your most used apps on top, its own swipe apart from the app switcher
 - **Camera** (photo, video), Bluetooth, 5GHz Wi-Fi
 - **Browser ON-Jelly (Chromium 138):** passkeys without Google, ad blocking, web apps, reader, picture in picture
-- **YouTube** smooth up to 1080p, **Widevine L1** for streaming apps
+- **YouTube** smooth up to 1080p, **Widevine L3** for streaming apps (SD)
 - **Clock with weather**, *Today* widget, network location without Google
 - **Gallery** with Immich backup
 - **No Google needed:** Droid-ify, Aurora Store
