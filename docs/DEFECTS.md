@@ -1753,8 +1753,6 @@ picture. The browser sets the decoder up at 640x480 and the stream then changes 
 size, so the 1920 limit is a check at set-up, not what the chip can do. H.265 does not
 get through that way.
 
-## Found, documented, not fixed
-
 ### H.265 with coding blocks smaller than 64: shifted bands at some widths
 
 Reported on XDA ([post](https://xdaforums.com/posts/90863465/), #3) with 1.30: an H.265
@@ -1762,8 +1760,10 @@ camera stream, 800x448, came out in shifted bands with a green bar at the bottom
 first try to reproduce it failed, because the test encoder used its default block size
 of 64. The reporter then found the trigger himself
 ([post](https://xdaforums.com/posts/90880008/)): the encoder's largest coding block
-(CTU). With it the fault reproduces every time, with plain files, in the browser as
-MP4, MSE and WebRTC alike.
+(CTU). With it the fault showed every time, with plain files, in the browser as MP4,
+MSE and WebRTC alike. Cameras often use 32.
+
+Before the fix:
 
 | H.265 clip | block 64 | block 32 | block 16 |
 |---|---|---|---|
@@ -1772,16 +1772,52 @@ MP4, MSE and WebRTC alike.
 | 1440x816 | | shifted | |
 | 1280x720 | whole | whole | |
 
-So it takes both: blocks smaller than 64 and a width that is no multiple of 64.
-MediaTek's decoder hands out the picture in tiles of 16x32. Its component always works
-with a width rounded up to 64 for H.265 (`u4StrideAlign(64)` in its log, the buffer is
-832 wide for 800 in every case), so readers expect 52 tiles in a row. With blocks of 32
-or 16 the picture arrives 50 tiles wide. Every row of tiles is then read 2 tiles off,
-and the end of the buffer stays empty, which is the green bar.
+So it took both: blocks smaller than 64 and a width that is no multiple of 64.
 
-Not fixed: both sides of the mismatch are in the vendor's closed decoder. Until then:
-H.264, or a width that is a multiple of 64 (640, 1280, 1920), or an encoder with blocks
-of 64 (x265's default). Cameras often use 32.
+MediaTek's decoder hands out the picture in tiles of 16x32 (chroma 16x16), one row of
+tiles after the other. The graphics buffer's row is the width rounded up to 64 (832 for
+800), and that is what the composer and the GPU read. The decoder writes rows as wide
+as the width rounded up to the stream's largest coding block: 800 with blocks of 32 or
+16. Every row of tiles was then read 2 tiles off, and the end of the buffer stayed
+empty, which was the green bar. Asking for a narrower buffer does not help: the
+allocator rounds the row of this format to 64 whatever width it is given.
+
+Fixed in 1.34 in `ACodec` (frameworks/av), the vendor's decoder is untouched:
+
+- `ACodec` reads the largest coding block from the stream's sequence parameter set:
+  from `csd-0` when the app passes it, from the input buffers otherwise (WebRTC sends
+  it in the stream). The last set in front of a picture counts, as it does for the
+  decoder.
+- When the decoder's rows are shorter than the buffer's, the decoder keeps all of its
+  buffers and the window gets a few more. The decoder uses its buffers as reference
+  pictures, so they cannot be put right in place. For every picture shown `ACodec`
+  copies the rows of tiles into a spare buffer, to where the readers expect them, and
+  queues that copy.
+- Such streams run with a fixed set of decoder buffers instead of buffers on demand. A
+  change of size mid-stream goes through the usual rebuild of the output port.
+- Blocks of 64, and widths where both roundings agree (640, 1280, 1920, also 816 with
+  blocks of 32), stay on the old path without a copy.
+
+Tested on a Fire HD 10 (2017), 1.34:
+
+| | result |
+|---|---|
+| Video player: 800x448 (32, 16, 64), 848x480 (32), 816x464 (16, 32), 854x480 (16), 480x272 (32, 16), 1366x768 (32), 1440x816 (32), 1280x720 (32) | whole picture, 12 of 12 |
+| Browser, MSE and WebRTC: 800x448 (32, 16, 64), 480x272 (32), 1440x816 (32), 1920x1080 (64) | whole picture |
+| A stream that changes size and block size every 5s (1280x720/32, 800x448/32, 640x360/16, 848x480/16, 800x448/64, 816x464/16), as a file, over WebRTC and over MSE | whole through every change |
+| Seek, pause, rotation, picture in picture, fullscreen in the browser, screen off and on | whole, no error |
+| 1880x1056 (32) at 60 frames per second | 60.2 frames per second, no late frame; the decoder's thread takes 19% of one core, 8% without the copy |
+| 1440x816 (32) at 15 frames per second | 15.0 frames per second, copy not measurable |
+| 8 starts in a row | no graphics buffer left over |
+
+Not covered:
+
+- A stream that keeps its size and only changes its block size from 64 to a smaller one
+  while it plays. The choice between the 2 paths is made when the buffers are set up.
+- The secure H.265 decoder (Widevine L1). Its buffers cannot be read, so it is left
+  alone, and it was not tested with such a stream.
+
+## Found, documented, not fixed
 
 ### No newer browser engine for Android 9
 

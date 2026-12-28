@@ -2011,10 +2011,18 @@ index d8b0fe7..4808228 100644
  
  /*
 diff --git a/media/libstagefright/ACodec.cpp b/media/libstagefright/ACodec.cpp
-index 014dfa9..d8d099f 100644
+index 014dfa9..6bbc0b1 100644
 --- a/media/libstagefright/ACodec.cpp
 +++ b/media/libstagefright/ACodec.cpp
-@@ -60,6 +60,10 @@
+@@ -30,6 +30,7 @@
+ 
+ #include <media/stagefright/foundation/avc_utils.h>
+ #include <media/stagefright/foundation/hexdump.h>
++#include <media/stagefright/foundation/ABitReader.h>
+ #include <media/stagefright/foundation/ABuffer.h>
+ #include <media/stagefright/foundation/ADebug.h>
+ #include <media/stagefright/foundation/AMessage.h>
+@@ -60,6 +61,10 @@
  #include "include/SharedMemoryBuffer.h"
  #include <media/stagefright/omx/OMXUtils.h>
  
@@ -2025,7 +2033,41 @@ index 014dfa9..d8d099f 100644
  namespace android {
  
  using binder::Status;
-@@ -1101,6 +1105,9 @@ status_t ACodec::setupNativeWindowSizeFormatAndUsage(
+@@ -762,7 +767,11 @@ status_t ACodec::handleSetSurface(const sp<Surface> &surface) {
+                 strerror(-err), -err);
+         return err;
+     }
+-    if (minUndequeuedBuffers > (int)mNumUndequeuedBuffers) {
++    if (mTileCopy) {
++        // ON-FireLOS: none of the decoder's buffers waits in the window, the
++        // new one gets its own spare buffers for the copies.
++        mTileSpares = minUndequeuedBuffers + 3;
++    } else if (minUndequeuedBuffers > (int)mNumUndequeuedBuffers) {
+         ALOGE("new surface holds onto more buffers (%d) than planned for (%zu)",
+                 minUndequeuedBuffers, mNumUndequeuedBuffers);
+         return BAD_VALUE;
+@@ -773,7 +782,8 @@ status_t ACodec::handleSetSurface(const sp<Surface> &surface) {
+     Vector<BufferInfo> &buffers = mBuffers[kPortIndexOutput];
+     ALOGV("setting up surface for %zu buffers", buffers.size());
+ 
+-    err = native_window_set_buffer_count(nativeWindow, buffers.size());
++    err = native_window_set_buffer_count(
++            nativeWindow, buffers.size() + (mTileCopy ? mTileSpares : 0));
+     if (err != 0) {
+         ALOGE("native_window_set_buffer_count failed: %s (%d)", strerror(-err),
+                 -err);
+@@ -822,7 +832,9 @@ status_t ACodec::handleSetSurface(const sp<Surface> &surface) {
+             }
+         }
+         // disallow further allocation
+-        (void)surface->getIGraphicBufferProducer()->allowAllocation(false);
++        if (!mTileCopy) {
++            (void)surface->getIGraphicBufferProducer()->allowAllocation(false);
++        }
+     }
+ 
+     // push blank buffers to previous window if requested
+@@ -1101,6 +1113,9 @@ status_t ACodec::setupNativeWindowSizeFormatAndUsage(
      }
  
      usage |= kVideoGrallocUsage;
@@ -2035,7 +2077,7 @@ index 014dfa9..d8d099f 100644
      *finalUsage = usage;
  
      memset(&mLastNativeWindowCrop, 0, sizeof(mLastNativeWindowCrop));
-@@ -1109,8 +1116,13 @@ status_t ACodec::setupNativeWindowSizeFormatAndUsage(
+@@ -1109,14 +1124,254 @@ status_t ACodec::setupNativeWindowSizeFormatAndUsage(
      ALOGV("gralloc usage: %#x(OMX) => %#x(ACodec)", omxUsage, usage);
      return setNativeWindowSizeFormatAndUsage(
              nativeWindow,
@@ -2049,7 +2091,347 @@ index 014dfa9..d8d099f 100644
              def.format.video.eColorFormat,
              mRotationDegrees,
              usage,
-@@ -3212,7 +3224,12 @@ status_t ACodec::setSupportedOutputFormat(bool getLegacyFlexibleFormat) {
+             reconnect);
+ }
+ 
++// ON-FireLOS: MediaTek's H.265 decoder hands out its picture in tiles of 16x32
++// (chroma 16x16), one row of tiles after the other. The buffer's row is the
++// width rounded up to 64, and that is what the composer and the GPU read. The
++// decoder itself writes rows as wide as the width rounded up to the stream's
++// largest coding block. With blocks of 64 both agree. With 32 or 16 and a
++// width such as 800 every row of tiles comes out shorter than the reader
++// expects, and the picture is cut into shifted bands. The decoder keeps its
++// buffers as reference pictures, so they cannot be put right in place: for
++// such streams ACodec holds on to all of them and queues a copy with the rows
++// where the readers look for them.
++static const uint32_t kMtkTileFormat = 0x7f000001;
++
++static bool tileBits(NALBitReader *br, size_t bits) {
++    while (bits > 0) {
++        size_t n = bits > 32 ? 32 : bits;
++        uint32_t unused;
++        if (!br->getBitsGraceful(n, &unused)) {
++            return false;
++        }
++        bits -= n;
++    }
++    return true;
++}
++
++static bool tileUE(NALBitReader *br, uint32_t *out) {
++    uint32_t zeros = 0;
++    uint32_t bit = 0;
++    for (;;) {
++        if (!br->getBitsGraceful(1, &bit)) {
++            return false;
++        }
++        if (bit != 0) {
++            break;
++        }
++        if (++zeros > 31) {
++            return false;
++        }
++    }
++    uint32_t rest = 0;
++    if (zeros > 0 && !br->getBitsGraceful(zeros, &rest)) {
++        return false;
++    }
++    *out = (1u << zeros) - 1 + rest;
++    return true;
++}
++
++// Largest coding block (16, 32 or 64) from an H.265 sequence parameter set
++// including its 2 header bytes, 0 if it cannot be read.
++static int32_t hevcCtbFromSps(const uint8_t *data, size_t size) {
++    if (size < 3) {
++        return 0;
++    }
++    NALBitReader br(data + 2, size - 2);
++    uint32_t x = 0;
++    uint32_t subLayers = 0;
++    if (!br.getBitsGraceful(4, &x) || !br.getBitsGraceful(3, &subLayers)
++            || !br.getBitsGraceful(1, &x) || !tileBits(&br, 96)) {
++        return 0;
++    }
++    uint32_t profiles = 0;
++    uint32_t levels = 0;
++    for (uint32_t i = 0; i < subLayers; i++) {
++        if (!br.getBitsGraceful(1, &x)) {
++            return 0;
++        }
++        profiles |= x << i;
++        if (!br.getBitsGraceful(1, &x)) {
++            return 0;
++        }
++        levels |= x << i;
++    }
++    if (subLayers > 0 && !tileBits(&br, 2 * (8 - subLayers))) {
++        return 0;
++    }
++    for (uint32_t i = 0; i < subLayers; i++) {
++        if ((profiles & (1u << i)) && !tileBits(&br, 88)) {
++            return 0;
++        }
++        if ((levels & (1u << i)) && !tileBits(&br, 8)) {
++            return 0;
++        }
++    }
++    uint32_t chroma = 0;
++    if (!tileUE(&br, &x) || !tileUE(&br, &chroma)
++            || (chroma == 3 && !tileBits(&br, 1))
++            || !tileUE(&br, &x) || !tileUE(&br, &x)    // width, height
++            || !br.getBitsGraceful(1, &x)) {
++        return 0;
++    }
++    if (x != 0) {                                      // conformance window
++        for (int i = 0; i < 4; i++) {
++            if (!tileUE(&br, &x)) {
++                return 0;
++            }
++        }
++    }
++    uint32_t ordering = 0;
++    if (!tileUE(&br, &x) || !tileUE(&br, &x)           // bit depths
++            || !tileUE(&br, &x)                        // picture order count
++            || !br.getBitsGraceful(1, &ordering)) {
++        return 0;
++    }
++    for (uint32_t i = ordering ? 0 : subLayers; i <= subLayers; i++) {
++        if (!tileUE(&br, &x) || !tileUE(&br, &x) || !tileUE(&br, &x)) {
++            return 0;
++        }
++    }
++    uint32_t smallest = 0;
++    uint32_t range = 0;
++    if (!tileUE(&br, &smallest) || !tileUE(&br, &range)) {
++        return 0;
++    }
++    const uint32_t log2 = smallest + 3 + range;
++    if (log2 < 4 || log2 > 6) {
++        return 0;
++    }
++    return 1 << log2;
++}
++
++// Looks for a sequence parameter set at the start of an input buffer. The
++// headers come before the picture data, so the search ends at the first slice.
++// A player may put the set from the file's header in front of a newer one
++// from the stream: the last one counts, as it does for the decoder.
++// Pictures decoded earlier still come out afterwards, so the time stamp tells
++// from which picture on the new size counts.
++void ACodec::findHevcCtb(const uint8_t *data, size_t size, int64_t timeUs) {
++    if (data == NULL || size < 6 || data[0] != 0 || data[1] != 0) {
++        return;
++    }
++    int32_t found = 0;
++    size_t i = 0;
++    while (i + 4 < size) {
++        if (data[i] != 0 || data[i + 1] != 0 || data[i + 2] != 1) {
++            i++;
++            continue;
++        }
++        const uint8_t *nal = data + i + 3;
++        const unsigned type = (nal[0] >> 1) & 0x3f;
++        if (type < 32) {
++            break;
++        }
++        size_t end = i + 3;
++        while (end + 2 < size
++                && !(data[end] == 0 && data[end + 1] == 0 && data[end + 2] == 1)) {
++            end++;
++        }
++        if (end + 2 >= size) {
++            end = size;
++        }
++        if (type == 33) {
++            const int32_t ctb = hevcCtbFromSps(nal, data + end - nal);
++            if (ctb != 0) {
++                found = ctb;
++            }
++        }
++        i = end;
++    }
++    if (found != 0 && found != mHevcCtb) {
++        ALOGI("[%s] largest coding block %d", mComponentName.c_str(), found);
++        mHevcCtb = found;
++        mHevcCtbUs = timeUs;
++    }
++}
++
++// Queues a copy of a decoded picture with the rows of tiles where the readers
++// expect them. The decoder's own buffer stays with ACodec.
++status_t ACodec::queueTileCopy(BufferInfo *info, int64_t timeUs) {
++    if (info->mFenceFd >= 0) {
++        sp<Fence> fence = new Fence(info->mFenceFd);
++        info->mFenceFd = -1;
++        fence->waitForever("ACodec::queueTileCopy");
++    }
++
++    ANativeWindowBuffer *anb = NULL;
++    status_t err = native_window_dequeue_buffer_and_wait(mNativeWindow.get(), &anb);
++    if (err != OK) {
++        ALOGE("queueTileCopy: no buffer from the window: %d", err);
++        return err;
++    }
++    sp<GraphicBuffer> to(GraphicBuffer::from(anb));
++    const sp<GraphicBuffer> &from = info->mGraphicBuffer;
++    const size_t row = from->getStride();
++    const size_t height = from->getHeight();
++
++    void *src = NULL;
++    void *dst = NULL;
++    if (to->getStride() != row || to->getHeight() != height) {
++        ALOGE("queueTileCopy: window buffer %ux%u does not match %zux%zu",
++                to->getStride(), to->getHeight(), row, height);
++        err = BAD_VALUE;
++    }
++    if (err == OK) {
++        err = from->lock(GRALLOC_USAGE_SW_READ_OFTEN, &src);
++    }
++    if (err == OK) {
++        err = to->lock(GRALLOC_USAGE_SW_WRITE_OFTEN, &dst);
++        if (err != OK) {
++            from->unlock();
++        }
++    }
++    if (err != OK) {
++        ALOGE("queueTileCopy: cannot map the buffers: %d", err);
++        mNativeWindow->cancelBuffer(mNativeWindow.get(), anb, -1);
++        return err;
++    }
++
++    if (mTileBlock != mHevcCtb && timeUs >= mHevcCtbUs) {
++        mTileBlock = mHevcCtb;
++    }
++    size_t written = row;
++    if (mTileBlock == 16 || mTileBlock == 32) {
++        written = (mTileWidth + mTileBlock - 1) / mTileBlock * mTileBlock;
++    }
++    const uint8_t *in = (const uint8_t *)src;
++    uint8_t *out = (uint8_t *)dst;
++    const size_t luma = row * height;
++    if (written >= row) {
++        memcpy(out, in, luma + luma / 2);
++    } else {
++        const size_t rows = height / 32;
++        for (size_t r = 0; r < rows; r++) {
++            memcpy(out + r * row * 32, in + r * written * 32, written * 32);
++        }
++        for (size_t r = 0; r < rows; r++) {
++            memcpy(out + luma + r * row * 16, in + luma + r * written * 16, written * 16);
++        }
++    }
++    to->unlock();
++    from->unlock();
++
++    err = mNativeWindow->queueBuffer(mNativeWindow.get(), anb, -1);
++    ALOGE_IF(err != OK, "queueTileCopy: queueBuffer failed: %d", err);
++    return err;
++}
++
+ status_t ACodec::configureOutputBuffersFromNativeWindow(
+         OMX_U32 *bufferCount, OMX_U32 *bufferSize,
+         OMX_U32 *minUndequeuedBuffers, bool preregister) {
+@@ -1196,8 +1451,35 @@ status_t ACodec::configureOutputBuffersFromNativeWindow(
+         }
+     }
+ 
++    // ON-FireLOS: see queueTileCopy(). While the stream's coding block is not
++    // known yet, the smallest one decides.
++    mTileCopy = false;
++    mTileBlock = mHevcCtb;
++    if (mHevcTiles && !storingMetadataInDecodedBuffers()
++            && !(mFlags & kFlagIsGrallocUsageProtected)
++            && (uint32_t)def.format.video.eColorFormat == kMtkTileFormat) {
++        const uint32_t block = mHevcCtb != 0 ? mHevcCtb : 16;
++        const uint32_t written =
++                (def.format.video.nFrameWidth + block - 1) / block * block;
++        if (written < (uint32_t)def.format.video.nStride) {
++            // The window gets what it keeps for itself and 3 buffers more
++            // for the copies, on top of the decoder's own.
++            int keeps = 0;
++            mNativeWindow->query(mNativeWindow.get(),
++                    NATIVE_WINDOW_MIN_UNDEQUEUED_BUFFERS, &keeps);
++            mTileCopy = true;
++            mTileWidth = def.format.video.nFrameWidth;
++            mTileSpares = keeps + 3;
++            ALOGI("[%s] %ux%u, coding block %d, row %d: showing copies",
++                    mComponentName.c_str(), def.format.video.nFrameWidth,
++                    def.format.video.nFrameHeight, mHevcCtb,
++                    def.format.video.nStride);
++        }
++    }
++
+     err = native_window_set_buffer_count(
+-            mNativeWindow.get(), def.nBufferCountActual);
++            mNativeWindow.get(),
++            def.nBufferCountActual + (mTileCopy ? mTileSpares : 0));
+ 
+     if (err != 0) {
+         ALOGE("native_window_set_buffer_count failed: %s (%d)", strerror(-err),
+@@ -1283,6 +1565,11 @@ status_t ACodec::allocateOutputBuffersFromNativeWindow() {
+         // Return the required minimum undequeued buffers to the native window.
+         cancelStart = bufferCount - minUndequeuedBuffers;
+         cancelEnd = bufferCount;
++        if (mTileCopy) {
++            // ON-FireLOS: the decoder keeps all of its buffers, the window's
++            // spare ones carry the copies.
++            cancelStart = cancelEnd;
++        }
+     }
+ 
+     for (OMX_U32 i = cancelStart; i < cancelEnd; i++) {
+@@ -1295,8 +1582,10 @@ status_t ACodec::allocateOutputBuffersFromNativeWindow() {
+         }
+     }
+ 
+-    static_cast<Surface*>(mNativeWindow.get())
+-            ->getIGraphicBufferProducer()->allowAllocation(false);
++    if (!mTileCopy) {
++        static_cast<Surface*>(mNativeWindow.get())
++                ->getIGraphicBufferProducer()->allowAllocation(false);
++    }
+ 
+     return err;
+ }
+@@ -1712,6 +2001,20 @@ status_t ACodec::configureCodec(
+     mConfigFormat = msg;
+ 
+     mIsEncoder = encoder;
++
++    // ON-FireLOS: see queueTileCopy().
++    mHevcTiles = !encoder
++            && !strcmp(mComponentName.c_str(), "OMX.MTK.VIDEO.DECODER.HEVC");
++    mHevcCtb = 0;
++    mHevcCtbUs = 0;
++    mTileBlock = 0;
++    mTileCopy = false;
++    if (mHevcTiles) {
++        sp<ABuffer> csd;
++        if (msg->findBuffer("csd-0", &csd) && csd != NULL) {
++            findHevcCtb(csd->data(), csd->size(), INT64_MIN);
++        }
++    }
+     mIsVideo = !strncasecmp(mime, "video/", 6);
+     mIsImage = !strncasecmp(mime, "image/", 6);
+ 
+@@ -1946,7 +2249,14 @@ status_t ACodec::configureCodec(
+                 return err;
+             }
+ 
+-            err = setPortMode(kPortIndexOutput, IOMX::kPortModeDynamicANWBuffer);
++            // ON-FireLOS: showing copies (queueTileCopy) needs a decoder that
++            // owns a fixed set of buffers, so no buffers on demand unless the
++            // stream is known to use coding blocks of 64.
++            if (mHevcTiles && mHevcCtb != 64) {
++                err = INVALID_OPERATION;
++            } else {
++                err = setPortMode(kPortIndexOutput, IOMX::kPortModeDynamicANWBuffer);
++            }
+             if (err != OK) {
+                 // if adaptive playback has been requested, try JB fallback
+                 // NOTE: THIS FALLBACK MECHANISM WILL BE REMOVED DUE TO ITS
+@@ -3212,7 +3522,12 @@ status_t ACodec::setSupportedOutputFormat(bool getLegacyFlexibleFormat) {
                  || format.eColorFormat == OMX_COLOR_FormatYUV420PackedPlanar
                  || format.eColorFormat == OMX_COLOR_FormatYUV420SemiPlanar
                  || format.eColorFormat == OMX_COLOR_FormatYUV420PackedSemiPlanar
@@ -2063,7 +2445,7 @@ index 014dfa9..d8d099f 100644
              break;
          }
          // find best legacy non-standard format
-@@ -4949,6 +4966,17 @@ status_t ACodec::getPortFormat(OMX_U32 portIndex, sp<AMessage> &notify) {
+@@ -4949,6 +5264,17 @@ status_t ACodec::getPortFormat(OMX_U32 portIndex, sp<AMessage> &notify) {
                              rect.nHeight = videoDef->nFrameHeight;
                          }
  
@@ -2081,7 +2463,18 @@ index 014dfa9..d8d099f 100644
                          if (rect.nLeft < 0 || rect.nTop < 0 ||
                              rect.nWidth == 0 || rect.nHeight == 0 ||
                              rect.nLeft + rect.nWidth > videoDef->nFrameWidth ||
-@@ -6125,6 +6153,25 @@ bool ACodec::BaseState::onOMXFillBufferDone(
+@@ -5883,6 +6209,10 @@ void ACodec::BaseState::onInputBufferFilled(const sp<AMessage> &msg) {
+                     info->mCodecData->setRange(offset, size);
+                 }
+ 
++                if (mCodec->mHevcTiles) {
++                    mCodec->findHevcCtb(info->mCodecData->data(), size, timeUs);
++                }
++
+                 if (flags & OMX_BUFFERFLAG_CODECCONFIG) {
+                     ALOGV("[%s] calling emptyBuffer %u w/ codec specific data",
+                          mCodec->mComponentName.c_str(), bufferID);
+@@ -6125,6 +6455,25 @@ bool ACodec::BaseState::onOMXFillBufferDone(
  
              sp<MediaCodecBuffer> buffer = info->mData;
  
@@ -2107,7 +2500,38 @@ index 014dfa9..d8d099f 100644
              if (mCodec->mOutputFormat != mCodec->mLastOutputFormat && rangeLength > 0) {
                  // pretend that output format has changed on the first frame (we used to do this)
                  if (mCodec->mBaseOutputFormat == mCodec->mOutputFormat) {
-@@ -7972,6 +8019,10 @@ bool ACodec::OutputPortSettingsChangedState::onOMXEvent(
+@@ -6262,7 +6611,7 @@ void ACodec::BaseState::onOutputBufferDrained(const sp<AMessage> &msg) {
+         // save buffers sent to the surface so we can get render time when they return
+         int64_t mediaTimeUs = -1;
+         buffer->meta()->findInt64("timeUs", &mediaTimeUs);
+-        if (mediaTimeUs >= 0) {
++        if (mediaTimeUs >= 0 && !mCodec->mTileCopy) {
+             mCodec->mRenderTracker.onFrameQueued(
+                     mediaTimeUs, info->mGraphicBuffer, new Fence(::dup(info->mFenceFd)));
+         }
+@@ -6281,10 +6630,18 @@ void ACodec::BaseState::onOutputBufferDrained(const sp<AMessage> &msg) {
+         ALOGW_IF(err != NO_ERROR, "failed to set buffer timestamp: %d", err);
+ 
+         info->checkReadFence("onOutputBufferDrained before queueBuffer");
+-        err = mCodec->mNativeWindow->queueBuffer(
++        if (mCodec->mTileCopy) {
++            // ON-FireLOS: the decoder's buffer stays here, a copy is shown.
++            err = mCodec->queueTileCopy(info, mediaTimeUs);
++        } else {
++            err = mCodec->mNativeWindow->queueBuffer(
+                     mCodec->mNativeWindow.get(), info->mGraphicBuffer.get(), info->mFenceFd);
+-        info->mFenceFd = -1;
+-        if (err == OK) {
++            info->mFenceFd = -1;
++        }
++        if (err == OK && mCodec->mTileCopy) {
++            info->mStatus = BufferInfo::OWNED_BY_US;
++            info->mIsReadFence = false;
++        } else if (err == OK) {
+             info->mStatus = BufferInfo::OWNED_BY_NATIVE_WINDOW;
+         } else {
+             ALOGE("queueBuffer failed in onOutputBufferDrained: %d", err);
+@@ -7972,6 +8329,10 @@ bool ACodec::OutputPortSettingsChangedState::onOMXEvent(
                  mCodec->sendFormatChange();
  #endif
  
@@ -3406,16 +3830,28 @@ index 0000000..a619bc8
 +
 +#endif  // __DP_DATA_TYPE_H__
 diff --git a/media/libstagefright/include/media/stagefright/ACodec.h b/media/libstagefright/include/media/stagefright/ACodec.h
-index 97d15a7..0387514 100644
+index 97d15a7..74f0fe0 100644
 --- a/media/libstagefright/include/media/stagefright/ACodec.h
 +++ b/media/libstagefright/include/media/stagefright/ACodec.h
-@@ -234,6 +234,9 @@ private:
+@@ -234,6 +234,21 @@ private:
      sp<ANativeWindow> mNativeWindow;
      int mNativeWindowUsageBits;
      android_native_rect_t mLastNativeWindowCrop;
 +    // ON-FireLOS: ask a MediaTek decoder for its crop again with the first frame
 +    // after the output port was rebuilt, see onOMXFillBufferDone.
 +    bool mCropCheckPending = false;
++
++    // ON-FireLOS: MediaTek's H.265 decoder and coding blocks smaller than 64,
++    // see queueTileCopy() in ACodec.cpp.
++    bool mHevcTiles = false;
++    bool mTileCopy = false;
++    int32_t mHevcCtb = 0;       // largest coding block last seen in the input
++    int64_t mHevcCtbUs = 0;     // time stamp of the input that brought it
++    int32_t mTileBlock = 0;     // the one the pictures coming out were made with
++    uint32_t mTileWidth = 0;
++    uint32_t mTileSpares = 0;
++    void findHevcCtb(const uint8_t *data, size_t size, int64_t timeUs);
++    status_t queueTileCopy(BufferInfo *info, int64_t timeUs);
      int32_t mLastNativeWindowDataSpace;
      HDRStaticInfo mLastHDRStaticInfo;
      sp<AMessage> mConfigFormat;
