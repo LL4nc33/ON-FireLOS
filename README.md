@@ -30,6 +30,7 @@
 - **Android 9** instead of Fire OS 5, with no Amazon apps and no lock screen ads
 - **New design:** large titles, cards, light and dark
 - **App list** with your most used apps on top, its own swipe apart from the app switcher
+- **Music player** in the notifications and on the lock screen: cover, seek bar, large buttons
 - **System updates** built in, with what's new and a version history; the browser also updates on its own between releases
 - **Fast:** boots in 25s, 1GB compressed RAM
 - Game controllers, edge swipes, double tap to wake, battery protection
@@ -43,6 +44,7 @@
 
 **Video**
 - **YouTube** smooth up to 1080p
+- **H.265** from cameras and files shows a whole picture, also over WebRTC
 - Streaming apps with Widevine L3, and **L1 as a switch** in *Settings → Display → HD streaming*
 
 **Assistant (optional)**
@@ -70,6 +72,8 @@
 - Web page graphics drawn on the GPU
 - A web page that hangs the GPU only closes that page, not the system
 - Videos no longer stop after 18 minutes (a leak in Android's media code)
+- H.265 with small coding blocks: the tile rows of MediaTek's decoder are put where they belong
+- Video apps switch the panel to its video backlight mode: 0.6W less at full brightness
 
 **Wi-Fi and standby**
 - Stays connected when the router misses a few replies
@@ -211,8 +215,8 @@ exchange rates by [Frankfurter](https://frankfurter.dev), public holidays by
 and Wikimedia Commons. The setup's time zone map follows Natural Earth.
 
 **Thanks** to the people on XDA whose findings went into the ROM: madwiz92
-(Passpoint), psi78 (video rescaling), kyd12345 (GPU power lock), and to
-calvinpn, Harakiri23, Haraldo654, Darkdusk, dave9621 and smartypantsuk for
+(Passpoint), psi78 (video rescaling), kyd12345 (GPU power lock), Haraldo654 (H.265 tile
+rows), and to calvinpn, Harakiri23, Darkdusk, dave9621 and smartypantsuk for
 their reports and tests.
 
 Own code Apache-2.0 ([LICENSE](LICENSE)), kernel patches GPL-2.0. Third-party
